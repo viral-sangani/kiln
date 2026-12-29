@@ -61,8 +61,8 @@ export default function CarouselDemo() {
           layout === "row" ? (
             <figure key={place.title} className="overflow-hidden rounded-panel border border-line-soft bg-panel dark:bg-float">
               <img src={landscape(place.sky, place.land)} alt="" draggable={false} className="block aspect-[3/2] w-full object-cover" />
-              <figcaption className="flex items-baseline justify-between gap-3 p-3">
-                <span className="truncate text-body font-medium text-ink">{place.title}</span>
+              <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 p-3">
+                <span className="text-body font-medium text-ink">{place.title}</span>
                 <span className="shrink-0 text-caption text-ink-muted">{place.note}</span>
               </figcaption>
             </figure>

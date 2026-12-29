@@ -380,7 +380,7 @@ export function AppearanceSettings({
               dragging ? "bg-signal-wash shadow-[inset_0_0_0_1.5px_var(--kiln-signal)]" : "bg-inset shadow-[inset_0_0_0_1px_var(--kiln-line-faint)]"
             }`}
           >
-            <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-control-lg bg-panel shadow-hairline">
+            <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-control-xs bg-panel shadow-hairline">
               {draft.logo ? <img src={draft.logo} alt={t.currentLogo} className="size-full object-contain" /> : <ImagePlus aria-hidden size={22} strokeWidth={1.5} className="text-ink-faint" />}
             </span>
             {/* Narrow: the text takes the row beside the tile and the buttons wrap under it. */}

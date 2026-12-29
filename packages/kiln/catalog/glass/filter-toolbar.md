@@ -136,7 +136,7 @@ export default function FilterToolbarDemo() {
         {results.map((o) => (
           <li key={o.id} className={view === "board" ? "rounded-nested bg-inset p-3" : "flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5"}>
             <span className="text-caption leading-4 tabular-nums text-ink-muted">{o.id}</span>
-            <span className={`min-w-0 truncate text-label leading-5 text-ink ${view === "board" ? "mt-1 block" : "flex-1 basis-48"}`}>{o.title}</span>
+            <span className={`min-w-0 text-label leading-5 text-ink ${view === "board" ? "mt-1 block" : "flex-1 basis-48"}`}>{o.title}</span>
             <span className={`text-caption leading-4 text-ink-muted ${view === "board" ? "mt-1 block" : "shrink-0"}`}>
               {DELIVERY_LABEL[o.delivery]} · {o.picker} · {ago(o.placed)}
             </span>

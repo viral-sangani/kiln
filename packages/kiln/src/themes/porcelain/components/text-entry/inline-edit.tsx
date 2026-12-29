@@ -90,8 +90,8 @@ const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal f
 
 // The box hangs 8 px past the text on both sides, so the text lines up with what sits above and below.
 const SIZES: Record<InlineEditVariant, { box: string; radius: string; text: string; icon: number }> = {
-  title: { box: "h-10 px-2 -mx-2", radius: "rounded-control-sm", text: "text-title font-medium leading-7 tracking-[-0.015em]", icon: 20 },
-  field: { box: "h-8 px-2 -mx-2", radius: "rounded-control-xs", text: "text-body leading-5", icon: 16 },
+  title: { box: "min-h-10 py-1.5 px-2 -mx-2", radius: "rounded-control-sm", text: "text-title font-medium leading-7 tracking-[-0.015em]", icon: 20 },
+  field: { box: "min-h-8 py-1.5 px-2 -mx-2", radius: "rounded-control-xs", text: "text-body leading-5", icon: 16 },
 };
 
 type Status = "idle" | "saving" | "saved";
@@ -267,13 +267,13 @@ export function InlineEdit({
   const pop = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 };
 
   return (
-    <div ref={rootRefs} {...rest} className={`${variant === "field" ? "flex items-start gap-3" : "flex flex-col"} min-w-0 ${className}`}>
+    <div ref={rootRefs} {...rest} className={`${variant === "field" ? "flex flex-wrap items-start gap-x-3" : "flex flex-col"} min-w-0 ${className}`}>
       {variant === "field" && label && (
         <span id={`${uid}-label`} className="w-[112px] shrink-0 truncate pt-1.5 text-label leading-5 text-ink-muted">
           {label}
         </span>
       )}
-      <div className="min-w-0 flex-1">
+      <div className={variant === "field" ? "min-w-0 flex-[1_1_11rem]" : "min-w-0 flex-1"}>
         <div className="relative flex min-w-0">
           {editing ? (
             <>
@@ -318,7 +318,7 @@ export function InlineEdit({
                 disabled ? "cursor-not-allowed opacity-50" : "cursor-text hover:bg-[color-mix(in_srgb,var(--kiln-ink)_5%,transparent)]"
               } ${focusRing}`}
             >
-              <span className={`min-w-0 flex-1 truncate ${empty ? "text-ink-faint" : "text-ink"}`}>{empty ? placeholder : current}</span>
+              <span className={`min-w-0 flex-1 wrap-anywhere line-clamp-2 ${empty ? "text-ink-faint" : "text-ink"}`}>{empty ? placeholder : current}</span>
               <span aria-hidden className="flex shrink-0 items-center">
                 <AnimatePresence mode="popLayout" initial={false}>
                   {status === "saving" ? (

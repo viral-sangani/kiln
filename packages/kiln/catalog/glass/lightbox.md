@@ -44,7 +44,7 @@ const TRIP_PHOTOS: LightboxImage[] = [
 ];
 
 export default function LightboxDemo() {
-  return <Lightbox label="Trip photos" images={TRIP_PHOTOS} columns={3} />;
+  return <Lightbox label="Trip photos" images={TRIP_PHOTOS} columns={3} className="max-w-2xl" thumbnailClassName="aspect-[4/3] [&_img]:h-full [&_img]:object-cover" />;
 }
 ```
 

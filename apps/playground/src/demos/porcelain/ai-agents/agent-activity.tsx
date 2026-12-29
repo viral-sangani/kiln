@@ -38,7 +38,7 @@ export default function AgentActivityDemo() {
   );
   return (
     <div className="flex w-full flex-col items-center gap-4">
-      <AgentActivity steps={steps} duration={working ? undefined : RUN_TIME} defaultOpen />
+      <AgentActivity steps={steps} maxHeight={480} className="rounded-panel bg-panel p-4 shadow-resting" duration={working ? undefined : RUN_TIME} defaultOpen />
       <Button size="sm" variant="secondary" leadingIcon={<Play />} onClick={() => setFinished(0)}>
         {working ? "Start over" : "Play the run"}
       </Button>

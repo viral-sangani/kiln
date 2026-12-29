@@ -83,5 +83,5 @@ const PROJECT_TABS: TabItem[] = [
 ];
 
 export default function TabsDemo() {
-  return <Tabs items={PROJECT_TABS} defaultValue="overview" label="Project sections" className="w-full max-w-md" />;
+  return <Tabs items={PROJECT_TABS} size="sm" defaultValue="overview" label="Project sections" className="w-full max-w-md" />;
 }

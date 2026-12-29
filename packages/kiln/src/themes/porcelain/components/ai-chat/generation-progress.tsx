@@ -168,7 +168,7 @@ function Fade({ text, reduce, className = "" }: { text: string; reduce: boolean;
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={text.replace(/\d+/g, "#")}
-          className="min-w-0 truncate [grid-area:1/1]"
+          className="min-w-0 wrap-anywhere [grid-area:1/1]"
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(3px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, filter: "blur(3px)" }}
@@ -408,7 +408,7 @@ export function GenerationProgress({
       <motion.div layout={!reduce ? "position" : false} className={`flex items-center gap-3 px-4 pt-4 @[400px]:px-5 @[400px]:pt-5 ${status === "done" && !(open && output) ? "pb-4 @[400px]:pb-5" : "pb-2"}`}>
         {/* The mark: a sparkle while working, a drawn check when done, the alert when it failed. */}
         <span
-          className={`relative grid size-10 shrink-0 place-items-center rounded-control-sm transition-colors duration-300 ${
+          className={`relative hidden size-10 shrink-0 place-items-center rounded-control-sm @[360px]:grid transition-colors duration-300 ${
             status === "done" ? "bg-positive-wash text-positive-ink" : status === "failed" ? "bg-critical-wash text-critical" : "bg-ai-wash"
           }`}
         >
@@ -439,7 +439,7 @@ export function GenerationProgress({
           </p>
           <p className="flex min-w-0 items-center gap-1.5 text-label leading-5 text-ink-muted">
             {status === "done" ? (
-              <span className="min-w-0 truncate">
+              <span className="min-w-0 wrap-anywhere">
                 <span className="tabular-nums">{fillLabel(words.doneIn, { time: clock(elapsed) })}</span>
                 {tokens !== undefined && (
                   <>

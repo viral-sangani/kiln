@@ -197,12 +197,12 @@ export function Combobox({
     setQuery(null);
   });
 
-  const { refs, floatingStyles } = useFloating({
+  const { refs, floatingStyles, placement } = useFloating({
     open,
     placement: "bottom-start",
     strategy: "fixed",
     middleware: [
-      offset(6),
+      offset(8),
       flip({ padding: 8 }),
       shift({ padding: 8 }),
       fitSize({
@@ -438,7 +438,7 @@ export function Combobox({
               transition={spring}
               // keeps focus in the field while the pointer picks an option
               onMouseDown={(e) => e.preventDefault()}
-              className="w-full max-w-[calc(100vw-32px)] origin-top rounded-menu bg-panel p-1.5 shadow-floating dark:bg-float"
+              className="w-full max-w-[calc(100vw-32px)] origin-top rounded-menu bg-panel p-2 shadow-floating dark:bg-float"
             >
               {menuSkin?.layer}
               <div
@@ -467,11 +467,10 @@ export function Combobox({
                         aria-disabled={o.disabled || undefined}
                         onPointerMove={() => !o.disabled && i !== active && setActive(i)}
                         onClick={() => choose(i)}
-                        className={`flex min-h-9 items-center gap-2.5 rounded-control-sm px-2.5 py-2 transition-colors ${o.disabled ? "opacity-50" : "cursor-pointer"} ${
+                        className={`flex min-h-9 shrink-0 items-center gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] px-2 py-2 transition-colors ${o.disabled ? "opacity-50" : "cursor-pointer"} ${
                           on ? (hot ? "bg-ink/[0.07]" : "bg-ink/[0.045]") : hot && !o.disabled ? "bg-ink/[0.035]" : ""
                         }`}
                       >
-                        <span className="flex size-4 shrink-0 text-ink">{on && <Check reduce={reduce} />}</span>
                         {o.icon && <span className="flex shrink-0 text-ink-muted [&_svg]:size-4">{o.icon}</span>}
                         <span className="min-w-0 flex-1">
                           <span className={`block truncate text-body leading-5 text-ink ${on ? "font-medium" : ""}`}>
@@ -488,12 +487,13 @@ export function Combobox({
                             <Highlight text={o.meta} query={q} />
                           </span>
                         )}
+                        {on && <span className="flex size-4 shrink-0 text-ink"><Check reduce={reduce} /></span>}
                       </div>
                     );
                   });
                   return g.label ? (
-                    <div key={keyAt(visibleGroups.map((x) => x.label), gi)} role="group" aria-labelledby={`${uid}-group-${gi}`} className={`flex flex-col gap-0.5 ${gi > 0 ? "mt-1 border-t border-line pt-1" : ""}`}>
-                      <div role="presentation" id={`${uid}-group-${gi}`} className="px-2.5 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-faint">
+                    <div key={keyAt(visibleGroups.map((x) => x.label), gi)} role="group" aria-labelledby={`${uid}-group-${gi}`} className={`flex shrink-0 flex-col gap-0.5 ${gi > 0 ? "mt-1 border-t border-line pt-1" : ""}`}>
+                      <div role="presentation" id={`${uid}-group-${gi}`} className="px-2 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-faint">
                         {g.label}
                       </div>
                       {rows}
@@ -531,7 +531,7 @@ export function Combobox({
             className="overflow-hidden"
           >
             {/* Keyed so an error mounts fresh as an alert and is read out when it appears. */}
-            <p key={invalid ? "error" : "hint"} id={msgId} role={invalid ? "alert" : undefined} className={`pt-1.5 text-label leading-5 ${invalid ? "text-critical-ink" : "text-ink-muted"}`}>
+            <p key={invalid ? "error" : "hint"} id={msgId} role={invalid ? "alert" : undefined} className={`pt-1.5 text-label leading-5 ${open && placement.startsWith("bottom") ? "opacity-0" : ""} ${invalid ? "text-critical-ink" : "text-ink-muted"}`}>
               {message}
             </p>
           </motion.div>

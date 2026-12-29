@@ -87,7 +87,7 @@ The [layout guidance](https://liquidglass.onemorethink.dev/docs/layout) informed
 optical controls and CSS frost on large reading surfaces. No additional upstream component code is included.
 Changes in `glass-layer.tsx` keep stationary canvases within their hosts, pin the glass when a toolbar
 scrolls horizontally and move host positioning to `material.css` so React's style injection cannot
-change the order of Tailwind layers.
+change the order of Tailwind layers. Kiln limits the renderer’s glass fusion to controls with the same parent. This keeps overlapping layers, such as a dialog and its trigger, visually separate.
 
 ### Coverage on 29 December 2026
 

@@ -372,8 +372,8 @@ export function SplitButton({
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: up ? 4 : -4, transition: { duration: 0.12 } }}
             transition={{ ...snappy, opacity: { duration: 0.12 } }}
             style={{ width: menuWidth, transformOrigin: origin }}
-            className={`absolute z-50 flex max-h-[320px] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu bg-panel p-1.5 text-start shadow-floating outline-none dark:bg-float ${
-              up ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]"
+            className={`absolute z-50 flex max-h-[320px] flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-menu bg-panel p-2 text-start shadow-floating outline-none dark:bg-float ${
+              up ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]"
             } ${align === "end" ? "right-0" : "left-0"}`}
           >
             {actions.map((a, i) => {
@@ -392,7 +392,7 @@ export function SplitButton({
                     onPointerMove={() => !a.disabled && !hot && setActive(i)}
                     onPointerLeave={() => setActive(-1)}
                     onClick={() => choose(i)}
-                    className={`flex min-h-9 cursor-pointer items-center gap-2.5 rounded-control-sm px-2.5 py-2 transition-colors duration-100 ${
+                    className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] px-2 py-2 transition-colors duration-100 ${
                       a.disabled ? "cursor-not-allowed opacity-50" : ""
                     } ${hot ? (a.destructive ? "bg-critical-wash" : "bg-ink/[0.06]") : ""}`}
                   >

@@ -94,7 +94,8 @@ export function BillingToggle({
       fullWidth={fullWidth}
       name={name}
       disabled={disabled}
-      className={className}
+      // Allow a period with a savings note to use the extra space beside the shorter label.
+      className={`${fullWidth ? "[&>[role=radio]]:flex-auto" : ""} ${className}`}
       options={options.map((option) => {
         const on = option.value === current;
         const text = on ? (option.activeBadge ?? option.badge) : option.badge;
@@ -108,7 +109,7 @@ export function BillingToggle({
             <>
               {" "}
               <span
-                className={`-mr-1.5 inline-flex shrink-0 items-center rounded-full font-medium tabular-nums transition-colors duration-200 ${
+                className={`-me-1.5 inline-flex shrink-0 items-center rounded-full font-medium tabular-nums transition-colors duration-200 ${
                   size === "lg" ? "h-6 px-2 text-label leading-5" : "h-5 px-1.5 text-caption leading-4"
                 } ${on ? TONES[tone] : "bg-ink/[0.06] text-ink-muted"}`}
               >

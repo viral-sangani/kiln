@@ -76,7 +76,7 @@ const LOAN_COLUMNS: DataTableColumn<Loan>[] = [
     ),
   },
   { key: "due", header: "Due back", sortable: true, width: 112, hideBelow: 640, cell: (row) => shortDate.format(new Date(`${row.due}T12:00`)) },
-  { key: "packets", header: "Packets", sortable: true, numeric: true, width: 96 },
+  { key: "packets", header: "Packets", sortable: true, numeric: true, width: 96, hideBelow: 400 },
 ];
 
 const STATES = [
@@ -116,7 +116,7 @@ export default function DataTableDemo() {
         onRowActivate={setOpened}
         loading={state === "loading"}
         error={state === "error" ? "The loan ledger didn’t load. Check the connection and try again." : undefined}
-        minWidth={480}
+        minWidth={260}
         footer={
           loans.length > pageSize ? <Pagination total={loans.length} page={page} onPageChange={setPage} pageSize={pageSize} variant="compact" itemLabel="loans" /> : undefined
         }

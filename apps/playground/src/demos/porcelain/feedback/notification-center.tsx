@@ -14,9 +14,9 @@ const INBOX: NotificationCenterItem[] = [
 export default function NotificationCenterDemo() {
   const [items, setItems] = useState(INBOX);
   return (
-    <div className="flex w-full items-center justify-between rounded-panel bg-panel px-4 py-3 shadow-resting">
+    <div className="flex w-full max-w-md items-center justify-between rounded-panel bg-panel py-2 pl-4 pr-2 shadow-resting">
       <span className="text-body font-medium leading-5 text-ink">Mill Lane Bakery</span>
-      <NotificationCenter notifications={items} onNotificationsChange={setItems} />
+      <NotificationCenter panelWidth={300} notifications={items} onNotificationsChange={setItems} />
     </div>
   );
 }

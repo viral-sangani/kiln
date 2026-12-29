@@ -56,7 +56,8 @@ async function visit(path, mode, width, theme = "glass") {
     clearTimeout(timeout);
     off();
   }
-  if (theme === "glass") await until(`document.querySelector('[data-kiln-stage="glass"] [data-kiln-glass]') !== null`, path + " has no glass");
+  // Charts use the theme's CSS surface. The optical tests below wait for their specific hosts.
+  await until(`document.querySelector('[data-kiln-stage="${theme}"] [data-kiln-preview]') !== null`, path + " has no preview");
   assert.equal(await evaluate("document.documentElement.classList.contains('dark')"), mode === "dark", path);
   assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true, path + " overflows");
 }
@@ -70,6 +71,7 @@ const cases = [
   ["navigation/tabs", "lens", "selection"],
   ["choice/switch", "lens", "thumb", 390],
   ["blocks/sign-in", "field", "control", 390],
+  ["blocks/page-header", "button", "primary", 390],
 ];
 
 async function check(path, role, look, width = 1280) {
@@ -198,6 +200,26 @@ async function checkSpacing(theme, mode, width) {
   console.log(name, "dashboard and menu spacing");
 }
 
+async function checkChartEntrance(theme) {
+  // Hydration starts with motion enabled even when the browser asks for reduced motion.
+  // The initial hidden SVG paths and the first column of ranks must still become visible.
+  await visit("charts/sankey-chart?play=off", "dark", 390, theme);
+  await until(`(() => {
+    const svg = document.querySelector('[data-kiln-preview] svg[role=img]');
+    const flow = svg?.querySelector("path[stroke]");
+    const label = svg?.querySelector("text");
+    return flow && label && flow.getAttribute("stroke-dasharray") !== "0 1" && Number(getComputedStyle(label).opacity) > 0;
+  })()`, theme + " Sankey flows or labels stayed hidden");
+  await visit("charts/bump-chart?play=off", "light", 390, theme);
+  await until(`(() => {
+    const points = document.querySelectorAll('[data-kiln-preview] [role=group] button[aria-pressed]');
+    return points.length && Array.from(points).every(el => Number(getComputedStyle(el).opacity) > 0);
+  })()`, theme + " rank points stayed hidden");
+  await visit("charts/bump-chart?play=off", "light", 1440, theme);
+  await until(`[...document.querySelectorAll('[data-kiln-preview] button span')].some(el =>
+    el.textContent === "Liverpool Street" && el.clientWidth > 0 && el.scrollWidth <= el.clientWidth + 1)`, theme + " rank legend clipped the station name");
+}
+
 try {
   await send("Page.enable");
   await send("Runtime.enable");
@@ -206,6 +228,7 @@ try {
     await checkSpacing(theme, "dark", 1440);
     await checkSpacing(theme, "light", 390);
     await checkSpacing(theme, "dark", 320);
+    await checkChartEntrance(theme);
   }
   assert.deepEqual(issues, []);
 } finally {

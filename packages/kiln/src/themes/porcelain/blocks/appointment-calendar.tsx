@@ -1096,7 +1096,7 @@ export function AppointmentCalendar({
                   ? shownStaff.map((s) => ({ key: s.id, day: date, staffId: s.id, items: visible.filter((a) => a.staff === s.id && sameDay(a.start, date)) }))
                   : days.map((d) => ({ key: dayKey(d), day: d, items: visible.filter((a) => sameDay(a.start, d)) }))
               }
-              minColumn={view === "week" ? 136 : view === "staff" ? 168 : 280}
+              minColumn={view === "week" ? 152 : view === "staff" ? 168 : 280}
             />
           </div>
         )}
@@ -1404,7 +1404,7 @@ function TimeGrid({ ctx, columns, minColumn }: { ctx: GridCtx; columns: Column[]
   return (
     <div style={{ minWidth: GUTTER + columns.length * minColumn }}>
       <div className="kiln-glass-bar sticky top-0 z-20 flex h-[52px] border-b border-line-soft bg-panel">
-        <div className="sticky start-0 z-10 flex shrink-0 items-center justify-end bg-inset pe-2 text-caption leading-4 text-ink-muted tabular-nums" style={{ width: GUTTER }}>
+        <div className="sticky start-0 z-10 flex shrink-0 items-center justify-end bg-sheet pe-2 text-caption leading-4 text-ink-muted tabular-nums" style={{ width: GUTTER }}>
           {/* Long offsets ("+5:30") go on a second line so they fit the gutter. */}
           {zone && zone.length > 2 ? (
             <span className="text-end leading-4">
@@ -1452,7 +1452,7 @@ function TimeGrid({ ctx, columns, minColumn }: { ctx: GridCtx; columns: Column[]
         })}
       </div>
       <div className="relative flex" style={{ height: 24 * H }}>
-        <div aria-hidden className="sticky start-0 z-10 shrink-0 bg-inset" style={{ width: GUTTER }}>
+        <div aria-hidden className="sticky start-0 z-10 shrink-0 bg-sheet" style={{ width: GUTTER }}>
           {Array.from({ length: 23 }, (_, i) => i + 1).map((h) => {
             // The current time takes the place of the hour label it falls near.
             if (showNow && now && Math.abs(minutesOf(now) - h * 60) < 20) return null;
@@ -1526,6 +1526,8 @@ function Booking({ appt: a, ctx, style }: { appt: AppointmentCalendarAppointment
   const service = ctx.serviceById.get(a.service);
   const minutes = (+a.end - +a.start) / 60_000;
   const cancelled = a.status === "cancelled";
+  const name = customer ? firstName(customer.name) : w.t.unknown;
+  const initials = customer ? customer.name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("") : name;
   const open = ctx.selected === a.id;
   return (
     <button
@@ -1541,22 +1543,28 @@ function Booking({ appt: a, ctx, style }: { appt: AppointmentCalendarAppointment
         status: statusText(w, a.status),
       })}
       onClick={(e) => ctx.onOpen(a, e.currentTarget)}
-      className={`absolute z-[1] flex cursor-pointer flex-col overflow-hidden rounded-mini ps-2.5 pe-1 text-start transition-shadow duration-150 motion-reduce:transition-none ${minutes >= 40 ? "pt-1.5" : "justify-center"} ${
+      className={`@container/booking absolute z-[1] flex cursor-pointer flex-col overflow-hidden rounded-mini ps-2.5 pe-1 text-start transition-shadow duration-150 motion-reduce:transition-none ${minutes >= 40 ? "pt-1.5" : "justify-center"} ${
         cancelled ? "border border-dashed border-line bg-inset" : "bg-[var(--staff-wash)]"
       } ${open ? "z-[2] shadow-floating ring-[1.5px] ring-inset ring-[var(--staff)]" : "hover:shadow-control"} ${focusRing}`}
       style={{ ...style, ...swatch(ctx.staffIndex.get(a.staff) ?? 0) }}
     >
       {/* The colour bar, inset with round ends. */}
       <span aria-hidden className={`absolute inset-y-1 start-1 w-[3px] rounded-full ${cancelled ? "bg-line" : "bg-[var(--staff)]"}`} />
-      {/* The name first, so a narrow lane still says who; the time, then the service, as height allows. */}
-      <span className={`truncate text-caption font-semibold leading-4 ${cancelled ? "text-ink-muted line-through" : "text-ink"}`}>{customer ? firstName(customer.name) : w.t.unknown}</span>
+      {/* Overlapping bookings share the day. Their actual lane width determines how much detail fits. */}
+      <span className={`text-caption font-semibold leading-4 ${cancelled ? "text-ink-muted line-through" : "text-ink"}`}>
+        <span className="@[3.5rem]/booking:hidden">{initials}</span>
+        <span className="hidden truncate @[3.5rem]/booking:block">{name}</span>
+      </span>
       {minutes >= 40 ? (
-        <span className="truncate text-caption leading-4 text-ink-muted tabular-nums">
-          {fillLabel(w.t.shortTimeRange, { start: formatBareClock(a.start, w.locale, w.cycle), end: formatBareClock(a.end, w.locale, w.cycle) })}
+        <span className="text-caption leading-4 text-ink-muted tabular-nums">
+          <span className="@[5.5rem]/booking:hidden">{formatBareClock(a.start, w.locale, w.cycle)}</span>
+          <span className="hidden @[5.5rem]/booking:inline">
+            {fillLabel(w.t.shortTimeRange, { start: formatBareClock(a.start, w.locale, w.cycle), end: formatBareClock(a.end, w.locale, w.cycle) })}
+          </span>
         </span>
       ) : null}
       {minutes >= 75 ? (
-        <span className="truncate text-caption leading-4 text-ink-muted">
+        <span className="hidden text-caption leading-4 text-ink-muted [overflow-wrap:anywhere] @[5rem]/booking:line-clamp-2">
           {service?.name}
           {a.status === "no-show" ? ` · ${w.t.noShow}` : ""}
         </span>

@@ -138,6 +138,7 @@ const BG_POSTS: BlogGridPost[] = [
 export default function BlogGridExample() {
   return (
     <BlogGrid
+      className="kiln-glass-panel rounded-panel"
       posts={BG_POSTS}
       description="Notes from the team behind Hourglass on design, engineering and running a small company."
       action={

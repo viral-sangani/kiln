@@ -67,15 +67,15 @@ export default function BrandMarkDemo() {
                   logo={app.name === "Ferncrest Pay" ? <FerncrestMark size={20} /> : undefined}
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-body leading-5 text-ink">{app.name}</span>
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                    <span className="text-body leading-5 text-ink">{app.name}</span>
                     {on && (
                       <Badge tone="success" size="sm" dot>
                         Connected
                       </Badge>
                     )}
                   </div>
-                  <p className="truncate text-caption leading-4 text-ink-muted">{app.about}</p>
+                  <p className="mt-0.5 text-caption leading-4 text-ink-muted">{app.about}</p>
                 </div>
                 <Button
                   size="xs"
@@ -89,10 +89,10 @@ export default function BrandMarkDemo() {
             );
           })}
         </ul>
-        <p className="flex items-center gap-1.5 border-t border-line pt-3 text-caption leading-4 text-ink-muted">
-          Clients last synced from
+        <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line pt-3 text-caption leading-4 text-ink-muted">
           <BrandMark name="Mossgate CRM" size={14} />
-          <span className="text-ink">Mossgate CRM</span>, 5 min ago
+          <span className="text-ink">Mossgate CRM</span>
+          <span>Synced 5 min ago</span>
         </p>
       </div>
     </BrandLogoProvider>

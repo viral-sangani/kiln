@@ -28,7 +28,7 @@ export default function ToolbarDemo() {
     { id: "undo", label: "Undo", icon: <Undo2 />, iconOnly: true, shortcut: ["⌘", "Z"] },
     { id: "redo", label: "Redo", icon: <Redo2 />, iconOnly: true, shortcut: ["⇧", "⌘", "Z"] },
     { type: "separator" },
-    { id: "cook", label: "Cook mode", icon: <ChefHat />, pressed: cooking, onSelect: () => setCooking((on) => !on) },
+    { id: "cook", label: "Cook", icon: <ChefHat />, pressed: cooking, onSelect: () => setCooking((on) => !on) },
     { id: "share", label: copied ? "Copied" : "Copy link", icon: copied ? <Check /> : <Link />, reserveLabels: ["Copied"], onSelect: () => setCopied(true) },
   ];
 

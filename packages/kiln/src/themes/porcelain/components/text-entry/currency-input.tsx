@@ -503,14 +503,14 @@ export function CurrencyInput({
             transition={spring}
             // keeps focus on the trigger while the pointer picks an option
             onMouseDown={(e) => e.preventDefault()}
-            className="absolute start-0 top-[calc(100%+6px)] z-30 w-full min-w-[260px] origin-top rounded-menu bg-panel p-1.5 shadow-floating"
+            className="absolute start-0 top-[calc(100%+8px)] z-30 w-full min-w-[260px] origin-top rounded-menu bg-panel p-2 shadow-floating"
           >
             {menuSkin?.layer}
             <div
               id={`${uid}-list`}
               role="listbox"
               aria-label={words.menu}
-              className="flex max-h-[280px] flex-col gap-0.5 overflow-y-auto outline-none"
+              className="flex max-h-[264px] flex-col gap-0.5 overflow-y-auto outline-none"
             >
               {currencies.map((c, i) => {
                 const on = c.code === current.code;
@@ -522,7 +522,7 @@ export function CurrencyInput({
                     aria-selected={on}
                     onPointerMove={() => i !== active && setActive(i)}
                     onClick={() => choose(i)}
-                    className={`flex min-h-9 cursor-pointer items-center gap-2.5 rounded-control-sm px-2.5 py-1.5 transition-colors ${i === active ? "bg-ink/5" : ""}`}
+                    className={`flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] px-2 py-1.5 transition-colors ${i === active ? "bg-ink/5" : ""}`}
                   >
                     <Region code={c.region} flag={c.flag} />
                     <span className="w-10 shrink-0 text-body font-medium leading-5 text-ink">{c.code}</span>
@@ -558,7 +558,7 @@ export function CurrencyInput({
             className="overflow-hidden"
           >
             {/* Keyed so an error mounts fresh as an alert and is read out when it appears. */}
-            <p key={error ? "error" : "hint"} id={msgId} role={error ? "alert" : undefined} className={`pt-1.5 text-label leading-5 ${error ? "text-critical-ink" : "text-ink-muted"}`}>
+            <p key={error ? "error" : "hint"} id={msgId} role={error ? "alert" : undefined} className={`pt-1.5 text-label leading-5 ${open ? "opacity-0" : ""} ${error ? "text-critical-ink" : "text-ink-muted"}`}>
               {message}
             </p>
           </motion.div>

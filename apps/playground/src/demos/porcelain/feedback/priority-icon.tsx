@@ -21,16 +21,16 @@ export default function PriorityIconDemo() {
   return (
     <div className={panel}>
       <ul className="flex flex-col gap-1">
-        <li className="flex items-center gap-2.5 rounded-control bg-inset px-3 py-2">
+        <li className="flex items-center gap-2.5 rounded-control-xs bg-inset px-3 py-2">
           <PriorityIcon priority={priority} />
           <span className="shrink-0 text-caption leading-4 tabular-nums text-ink-muted">KLN-142</span>
-          <span className="min-w-0 truncate text-body leading-5 text-ink">Checkout button overlaps the footer on phones</span>
+          <span className="min-w-0 text-body leading-5 text-ink">Checkout button overlaps the footer on phones</span>
         </li>
         {OTHER_ISSUES.map((issue) => (
           <li key={issue.key} className="flex items-center gap-2.5 px-3 py-2">
             <PriorityIcon priority={issue.priority} />
             <span className="shrink-0 text-caption leading-4 tabular-nums text-ink-muted">{issue.key}</span>
-            <span className="min-w-0 truncate text-body leading-5 text-ink">{issue.title}</span>
+            <span className="min-w-0 text-body leading-5 text-ink">{issue.title}</span>
           </li>
         ))}
       </ul>

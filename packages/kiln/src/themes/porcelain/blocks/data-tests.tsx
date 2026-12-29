@@ -166,8 +166,8 @@ export function DataTests({
                     <CircleX aria-hidden size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-critical-ink" />
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-mono text-label leading-5 text-ink">{test.name}</span>
-                    <span className="block truncate text-caption leading-4 text-ink-muted">
+                    <span className="block font-mono text-label leading-5 text-ink [overflow-wrap:anywhere]">{test.name}</span>
+                    <span className="block text-caption leading-4 text-ink-muted [overflow-wrap:anywhere]">
                       <span className="sr-only">{`${warn ? t.warning : t.failed} `}</span>
                       {fillLabel(t.on, { model: test.model })}
                     </span>

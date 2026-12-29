@@ -46,7 +46,7 @@ const OUTCOMES: Record<string, string> = {
 export default function SplitButtonDemo() {
   const [status, setStatus] = useState("Brown butter gnocchi · planned for Thursday");
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="group/split flex flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-3">
         <SplitButton icon={<Printer {...icon20} />} actions={PRINT_ACTIONS} onClick={() => setStatus("Printing 2 pages")} onAction={(id) => setStatus(OUTCOMES[id])} menuLabel="Other ways to print" align="start">
           Print recipe
@@ -55,7 +55,7 @@ export default function SplitButtonDemo() {
           Cook tonight
         </SplitButton>
       </div>
-      <p role="status" className="text-label text-ink-muted">
+      <p role="status" className="text-label text-ink-muted group-has-[[aria-expanded=true]]/split:opacity-0">
         {status}
       </p>
     </div>

@@ -60,6 +60,7 @@ const CT_SECTIONS: ComparisonTableSection[] = [
 export default function ComparisonTableExample() {
   return (
     <ComparisonTable
+      className="kiln-glass-panel rounded-panel"
       columns={CT_COLUMNS}
       sections={CT_SECTIONS}
       description="How Folio stacks up for teams that write and publish documentation."

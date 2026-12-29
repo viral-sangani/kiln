@@ -363,8 +363,8 @@ export function HourHeatmap({
             className="order-last w-full @md:order-none @md:w-56"
           />
         )}
-        <Button variant={table ? "primary" : "secondary"} size="sm" aria-pressed={table} leadingIcon={<Table2 />} onClick={() => setTable(!table)} className="ms-auto">
-          {text.table}
+        <Button variant={table ? "primary" : "secondary"} size="sm" aria-pressed={table} leadingIcon={<Table2 />} onClick={() => setTable(!table)} className="ms-auto @max-xs:gap-0" aria-label={text.table}>
+          <span className="hidden @xs:inline">{text.table}</span>
         </Button>
       </div>
 
@@ -375,7 +375,7 @@ export function HourHeatmap({
               {heading}
               {anyForecast ? `. ${text.forecastNote}` : ""}
             </caption>
-            <thead className="sticky top-0 bg-panel">
+            <thead className="sticky top-0 bg-sheet">
               <tr className="border-b border-line text-ink-muted">
                 <th scope="col" className="px-3 py-2 text-start font-medium">
                   <span className="sr-only">{m.rowKind === "hour" ? text.hour : m.rowKind === "week" ? text.weekOf : text.weekday}</span>

@@ -139,10 +139,13 @@ export function TopCustomers({
               <Avatar name={customer.name} src={customer.src} size="xs" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="min-w-0 truncate text-label font-medium leading-5 text-ink">
+                  <p className="min-w-0 [overflow-wrap:anywhere] text-label font-medium leading-5 text-ink">
                     <span className="sr-only">{`${fillLabel(t.rank, { rank: index + 1 })} `}</span>
                     {customer.name}
-                    <span className="font-normal text-ink-muted">{` · ${t.orders(customer.orders, customer.orders.toLocaleString(locale))}`}</span>
+                    <span className="block font-normal text-ink-muted @sm:inline">
+                      <span aria-hidden className="hidden @sm:inline"> · </span>
+                      {t.orders(customer.orders, customer.orders.toLocaleString(locale))}
+                    </span>
                   </p>
                   <p className="shrink-0 text-label font-medium leading-5 tabular-nums text-ink">{money(customer.spend, currency, locale)}</p>
                 </div>

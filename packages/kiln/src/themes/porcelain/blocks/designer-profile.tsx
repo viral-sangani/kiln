@@ -600,7 +600,7 @@ function StudyCard({ study, index, onOpen }: { study: DesignerProfileCaseStudy; 
       <span aria-hidden className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-4 pb-3.5">
         <span className="min-w-0">
           <span className="block truncate text-body-lg font-semibold leading-6 text-ink">{study.client}</span>
-          <span className="block truncate text-label leading-5 text-ink-muted">{study.title}</span>
+          <span className="line-clamp-2 text-label leading-5 text-ink-muted [overflow-wrap:anywhere]">{study.title}</span>
         </span>
         <ArrowUpRight size={20} strokeWidth={1.75} className={`mb-0.5 shrink-0 text-ink ${reduce ? "" : "transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"}`} />
       </span>

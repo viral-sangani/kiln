@@ -306,14 +306,14 @@ export function NotificationCenterPanel({
                       onClick={() => setExpandedId(open ? null : item.id)}
                       className="min-w-0 flex-1 rounded-chip text-start outline-none before:absolute before:inset-0 before:rounded-nested focus-visible:before:ring-2 focus-visible:before:ring-signal"
                     >
-                      <span className="flex items-center gap-1.5">
-                        <span className={`truncate text-body leading-5 ${item.read ? "text-ink-muted" : "font-medium text-ink"}`}>{item.title}</span>
+                      <span className="flex items-start gap-1.5">
+                        <span className={`wrap-anywhere text-body leading-5 ${item.read ? "text-ink-muted" : "font-medium text-ink"}`}>{item.title}</span>
                         <AnimatePresence initial={false}>
                           {!item.read && (
                             <motion.span
                               key="dot"
                               aria-hidden
-                              className="size-2 shrink-0 rounded-full bg-signal"
+                              className="mt-1.5 size-2 shrink-0 rounded-full bg-signal"
                               initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.3 }}
                               animate={{ opacity: 1, scale: 1 }}
                               exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.3, transition: { duration: durations.fast, delay: bulk ? cascade(index) : 0 } }}

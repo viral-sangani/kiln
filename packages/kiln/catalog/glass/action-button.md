@@ -26,15 +26,15 @@ export default function ActionButtonDemo() {
     <div className="flex w-full max-w-sm flex-col gap-3">
       <div className="flex items-center justify-between gap-3 rounded-panel bg-panel p-4 shadow-resting">
         <div className="min-w-0">
-          <p className="truncate text-body font-medium text-ink">Charred leeks with romesco</p>
+          <p className="text-body font-medium text-ink">Charred leeks with romesco</p>
           <p className="text-caption text-ink-muted">Saves to Sunday lunches</p>
         </div>
         <ActionButton size="sm" label="Save" pendingLabel="Saving" successLabel="Saved" icon={<BookmarkPlus />} onAction={() => wait(1000)} />
       </div>
       {/* A rejected promise shows the error label, then the button is ready to try again. */}
-      <div className="flex items-center justify-between gap-3 rounded-panel bg-panel p-4 shadow-resting">
-        <div className="min-w-0">
-          <p className="truncate font-mono text-caption text-ink">bakery.example/rye-sourdough</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel bg-panel p-4 shadow-resting">
+        <div className="min-w-0 max-w-full flex-[1_0_12rem]">
+          <p className="wrap-anywhere font-mono text-caption text-ink">bakery.example/rye-sourdough</p>
           <p className="text-caption text-ink-muted">This site blocks importing</p>
         </div>
         <ActionButton

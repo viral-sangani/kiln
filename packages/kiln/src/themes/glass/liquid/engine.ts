@@ -2536,6 +2536,9 @@ function createEngine(): GlassEngine | null {
     for (const a of pool) {
       const found: { b: Melt; gap: number; k: number; join: number }[] = []
       for (const b of pool) {
+        // Kiln: only neighbouring controls in one row can share a rim. A dialog
+        // can overlap its trigger, as can folded actions and their overflow menu.
+        if (a.host.parentElement !== b.host.parentElement) continue
         if (b === a || a.host.contains(b.host) || b.host.contains(a.host)) continue
         const soft = cohesionSoftness(Math.min(a.rest, b.rest))
         if (soft <= 0) continue

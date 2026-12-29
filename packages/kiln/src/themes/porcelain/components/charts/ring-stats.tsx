@@ -100,7 +100,7 @@ export function RingStats({ rings, title, description, center, size = 148, thick
   const summary = rings.length === 0 ? text.empty : rings.map((r) => `${r.label}: ${fillLabel(text.progress, { value: (r.format ?? plain)(r.value), goal: (r.format ?? plain)(r.goal) })}`).join(", ");
 
   return (
-    <div {...cardSkin?.host} ref={useMergedRefs(ref, forwarded)} {...rest} className={`w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
+    <div {...cardSkin?.host} ref={useMergedRefs(ref, forwarded)} {...rest} className={`@container w-full min-w-0 rounded-panel bg-panel p-5 shadow-resting ${className}`}>
       {cardSkin?.layer}
       {(title || description) && (
         <div className="mb-4 min-w-0">
@@ -108,7 +108,7 @@ export function RingStats({ rings, title, description, center, size = 148, thick
           {description && <p className="mt-0.5 truncate text-label leading-5 text-ink-muted">{description}</p>}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-4">
         <div className="relative shrink-0" style={{ width: size, height: size }}>
           <svg role="img" aria-label={summary} width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="block -rotate-90">
             {rings.map((r, i) => {
@@ -153,7 +153,7 @@ export function RingStats({ rings, title, description, center, size = 148, thick
           </div>
         </div>
 
-        <ul className="flex min-w-[108px] flex-1 flex-col gap-3">
+        <ul className="flex min-w-[108px] flex-1 flex-col gap-3 @max-xs:basis-full">
           {rings.map((r, i) => {
             const f = r.format ?? plain;
             const met = r.value >= r.goal;
@@ -162,7 +162,7 @@ export function RingStats({ rings, title, description, center, size = 148, thick
                 key={keyAt(rings.map((x) => x.label), i)}
                 onPointerEnter={() => setActive(i)}
                 onPointerLeave={() => setActive(null)}
-                className="flex min-w-0 flex-col transition-opacity duration-150"
+                className="flex min-w-0 flex-col transition-opacity duration-150 @max-xs:flex-row @max-xs:flex-wrap @max-xs:items-center @max-xs:justify-between @max-xs:gap-x-2"
                 style={{ opacity: active === null || active === i ? 1 : 0.5 }}
               >
                 <span className="flex items-center gap-2 text-label leading-5 text-ink-muted">
@@ -175,7 +175,7 @@ export function RingStats({ rings, title, description, center, size = 148, thick
                     </span>
                   )}
                 </span>
-                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap ps-4 tabular-nums">
+                <span className="mt-0.5 flex items-baseline gap-1 whitespace-nowrap ps-4 tabular-nums @max-xs:mt-0 @max-xs:ps-0">
                   <span className="text-title-sm font-medium leading-6 tracking-[-0.01em] text-ink">
                     <Rolling value={r.value} run={run} format={f} reduce={reduce} />
                   </span>

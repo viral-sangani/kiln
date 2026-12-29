@@ -16,12 +16,13 @@ const NOT_FOUND_VARIANTS: { value: NotFoundVariant; label: string }[] = [
 export default function NotFoundDemo() {
   const [variant, setVariant] = useState<NotFoundVariant>("glitch");
   return (
-    <div className="flex w-full flex-col items-center gap-4">
+    <div className="@container flex w-full flex-col items-center gap-4">
       <div className="max-w-full overflow-x-auto p-1">
         <div className="mx-auto w-max">
           <SegmentedControl
             size="sm"
             aria-label="Not found style"
+            className="@max-sm:[&_[role=radio]]:px-1"
             options={NOT_FOUND_VARIANTS}
             value={variant}
             onValueChange={(value) => setVariant(value as NotFoundVariant)}

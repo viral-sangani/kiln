@@ -950,12 +950,14 @@ describe("Appointment calendar", () => {
     expect(screen.getAllByText("«versusLastPeriod»")).toHaveLength(2);
     // The grid: columns, bookings and the hours, in German dates and on a 24-hour clock.
     const thursday = screen.getByRole("group", { name: "Donnerstag, 10. Dezember" });
-    expect(within(thursday).getByRole("button", { name: "«bookingName Callum Ashby Haircut Donnerstag «timeRange 10:00 10:45» «confirmed»»" })).toBeTruthy();
-    expect(within(thursday).getByText("«shortTimeRange 10:00 10:45»")).toBeTruthy();
+    const booking = within(thursday).getByRole("button", { name: "«bookingName Callum Ashby Haircut Donnerstag «timeRange 10:00 10:45» «confirmed»»" });
+    expect(within(booking).getByText("«shortTimeRange 10:00 10:45»")).toBeTruthy();
+    expect(within(booking).getByText("10:00")).toBeTruthy();
     expect(screen.getByRole("group", { name: "«closedDay Sonntag, 13. Dezember»" })).toBeTruthy();
     expect(screen.getAllByText("«appointments 2»").length).toBeGreaterThan(0);
     expect(screen.getAllByText("«closed»").length).toBeGreaterThan(0);
-    expect(screen.getByText("14:00")).toBeTruthy();
+    // A compact booking can also show 14:00. Check the separate hour marks in the sticky gutter.
+    expect(screen.getByText("14:00", { selector: "[aria-hidden] > span" })).toBeTruthy();
     expect(screen.getByText(/^«timeZone /)).toBeTruthy();
     expect(await violations(container)).toEqual([]);
 

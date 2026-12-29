@@ -635,7 +635,7 @@ export function MentionInput({
                   style={{ transformOrigin: above ? "14px 100%" : "14px 0" }}
                   // Keeps focus in the field while the pointer picks a suggestion.
                   onMouseDown={(event) => event.preventDefault()}
-                  className="overflow-hidden rounded-menu bg-panel p-1.5 text-ink shadow-floating dark:bg-float"
+                  className="overflow-hidden rounded-menu bg-panel p-2 text-ink shadow-floating dark:bg-float"
                 >
                   {menuSkin?.layer}
                   {suggestions.length ? (
@@ -652,9 +652,9 @@ export function MentionInput({
                               if (!on) setActive(index);
                             }}
                             onClick={() => choose(suggestion)}
-                            className="relative flex min-h-9 cursor-pointer items-center gap-2.5 rounded-control-sm px-2 py-1.5"
+                            className="relative flex min-h-9 cursor-pointer items-center gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] px-2 py-1.5"
                           >
-                            {on && <motion.span layoutId={`${uid}-highlight`} transition={glide} aria-hidden className="absolute inset-0 rounded-control-sm bg-ink/5" />}
+                            {on && <motion.span layoutId={`${uid}-highlight`} transition={glide} aria-hidden className="absolute inset-0 rounded-[inherit] bg-ink/5" />}
                             <span aria-hidden className="relative flex shrink-0">
                               {suggestion.kind === "person" ? (
                                 <Avatar size="xs" name={suggestion.item.name} src={suggestion.item.avatar} />

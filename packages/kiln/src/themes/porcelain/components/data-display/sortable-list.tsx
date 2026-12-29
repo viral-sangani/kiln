@@ -176,8 +176,8 @@ function Row({
       )}
       {item.leading && <span className="flex shrink-0 items-center text-ink-muted">{item.leading}</span>}
       <span className="min-w-0 flex-1">
-        <span className={`block truncate font-medium text-ink ${s.text}`}>{item.label}</span>
-        {item.description && <span className="block truncate text-caption leading-4 text-ink-muted">{item.description}</span>}
+        <span className={`block wrap-anywhere font-medium text-ink ${s.text}`}>{item.label}</span>
+        {item.description && <span className="block wrap-anywhere text-caption leading-4 text-ink-muted">{item.description}</span>}
       </span>
       {item.trailing && <span className="flex shrink-0 items-center text-label leading-5 text-ink-muted tabular-nums">{item.trailing}</span>}
       {removable && (

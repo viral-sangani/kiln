@@ -161,6 +161,8 @@ export function SankeyChart({
   const [scrolledToEnd, setScrolledToEnd] = useState(false);
   const plotRef = useRef<HTMLDivElement>(null);
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
+  // Keep the same initial values through hydration. Switching initial to false
+  // when the preference resolves can leave the server's hidden frame in place.
   const shown = reduce || inView;
   const [entered, setEntered] = useState(false);
   const fmt = useMemo(() => format ?? ((v: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(v)), [format, locale]);
@@ -343,7 +345,7 @@ export function SankeyChart({
                       key={l.id}
                       stroke={`url(#${uid}-g${i})`}
                       strokeWidth={Math.max(1, l.width)}
-                      initial={reduce ? false : { d: l.path, pathLength: 0, opacity: 0.32 }}
+                      initial={{ d: l.path, pathLength: 0, opacity: 0.32 }}
                       animate={shown ? { d: l.path, pathLength: 1, opacity: linkOpacity(l) } : undefined}
                       transition={
                         reduce
@@ -381,7 +383,7 @@ export function SankeyChart({
                       width={n.x1 - n.x0}
                       rx={2}
                       fill={colorOf(n)}
-                      initial={reduce ? false : { y: n.y0, height: Math.max(1, n.y1 - n.y0), opacity: 0 }}
+                      initial={{ y: n.y0, height: Math.max(1, n.y1 - n.y0), opacity: 0 }}
                       animate={shown ? { y: n.y0, height: Math.max(1, n.y1 - n.y0), opacity: nodeLit(n) ? 1 : 0.3 } : undefined}
                       transition={
                         reduce
@@ -413,7 +415,7 @@ export function SankeyChart({
                         strokeLinejoin="round"
                         paintOrder="stroke"
                         className="text-caption"
-                        initial={reduce ? false : { y: (n.y0 + n.y1) / 2, opacity: 0 }}
+                        initial={{ y: (n.y0 + n.y1) / 2, opacity: 0 }}
                         animate={shown ? { y: (n.y0 + n.y1) / 2, opacity: nodeLit(n) ? 1 : 0.35 } : undefined}
                         transition={reduce ? { duration: 0 } : { y: geometry, opacity: { duration: durations.base, ease: easings.out, delay: entered ? 0 : 0.2 + n.depth * COLUMN_DELAY } }}
                       >

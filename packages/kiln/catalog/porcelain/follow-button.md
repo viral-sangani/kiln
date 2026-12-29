@@ -33,7 +33,7 @@ export default function FollowButtonDemo() {
           <Avatar name={person.name} size="md" />
           <div className="min-w-0 flex-1">
             <p className="text-body font-medium leading-5 text-ink">{person.name}</p>
-            <p className="truncate text-caption text-ink-muted">{person.role}</p>
+            <p className="text-caption text-ink-muted">{person.role}</p>
           </div>
           <FollowButton
             size="sm"

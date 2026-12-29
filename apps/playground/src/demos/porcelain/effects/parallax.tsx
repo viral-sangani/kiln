@@ -29,7 +29,7 @@ export default function ParallaxDemo() {
       role="region"
       aria-label="Observatory page"
       tabIndex={0}
-      className="relative h-72 w-full overflow-y-auto rounded-panel bg-panel shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal"
+      className="relative h-80 w-full max-w-2xl overflow-y-auto rounded-panel bg-panel shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal"
     >
       <header className="relative h-56 overflow-hidden text-on-contrast dark:text-ink">
         {/* The sky stops above the header's foot, so none of it shows past the ridge's edge as the ridge drifts. */}
@@ -43,22 +43,22 @@ export default function ParallaxDemo() {
             />
           ))}
         </Parallax>
-        <Parallax container={box} speed={-0.3} className="absolute end-8 top-7 size-9 rounded-full bg-on-contrast dark:bg-ink" aria-hidden />
+        <Parallax container={box} speed={-0.3} className="absolute end-5 top-6 size-9 rounded-full bg-on-contrast dark:bg-ink" aria-hidden />
         <Parallax container={box} speed={-0.1} className="absolute inset-x-0 -bottom-6 h-24" aria-hidden>
-          <svg viewBox="0 0 400 96" preserveAspectRatio="none" className="absolute inset-0 size-full fill-panel">
+          <svg viewBox="0 0 400 96" preserveAspectRatio="none" className="absolute inset-0 size-full fill-sheet">
             <path d="M0 58 C60 40 110 36 160 44 S260 30 310 38 S380 52 400 48 V96 H0 Z" />
           </svg>
-          <svg viewBox="0 0 48 30" className="absolute start-[22%] top-0 h-8 w-12 fill-panel">
+          <svg viewBox="0 0 48 30" className="absolute start-[22%] top-0 h-8 w-12 fill-sheet">
             <path d="M4 30 V18 A20 18 0 0 1 44 18 V30 Z" />
             <rect x="21" y="2" width="6" height="16" rx="2" className="fill-rail-strong" />
           </svg>
         </Parallax>
-        <div className="relative flex flex-col gap-1 p-5">
+        <div className="relative flex flex-col gap-1 p-5 pe-16">
           <p className="text-title font-semibold leading-7">Kestrel Ridge Observatory</p>
           <p className="text-body leading-5 opacity-80">412 m up, 40 km from the nearest city lights.</p>
         </div>
       </header>
-      <div className="flex flex-col gap-3 p-5 text-body leading-6 text-ink-muted">
+      <div className="flex flex-col gap-3 bg-sheet px-5 pb-5 pt-2 text-body leading-6 text-ink-muted">
         <p>We run open nights every clear Friday and Saturday, all year round.</p>
         <p>Bring warm clothes: the dome is open to the sky and as cold as the night outside.</p>
         <p>Time at the telescopes comes with every ticket. Book a seat to be sure of a place.</p>

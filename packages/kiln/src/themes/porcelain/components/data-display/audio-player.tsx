@@ -623,7 +623,7 @@ export function AudioPlayer({
       {(title || meta || actions) && (
         <div className="flex min-w-0 items-start gap-3">
           <div className={`flex min-w-0 flex-1 flex-col gap-0.5 ${actions ? "pt-[7px]" : ""}`}>
-            {title && <p className="truncate text-body-lg font-medium leading-[22px] tracking-[-0.009em] text-ink">{title}</p>}
+            {title && <p className="line-clamp-2 wrap-anywhere text-body-lg font-medium leading-[22px] tracking-[-0.009em] text-ink">{title}</p>}
             {(meta || icon) && (
               <p className="flex min-w-0 items-center gap-1.5 text-label leading-5 tracking-[-0.003em] text-ink-faint">
                 {icon && <span className="grid size-4 shrink-0 place-items-center overflow-hidden [&>svg]:size-4">{icon}</span>}

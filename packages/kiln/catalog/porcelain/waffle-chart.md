@@ -27,7 +27,7 @@ const DROPS = [
 
 export default function WhereRainGoes() {
   return (
-    <div className="w-full rounded-panel bg-panel p-5 shadow-resting">
+    <div className="w-full max-w-xl rounded-panel bg-panel p-5 shadow-resting">
       <WaffleChart title="Where the rain goes" description="Severn catchment · each cell is 1 drop in 100" slices={DROPS} format={(v) => `${v} in 100 drops`} />
     </div>
   );

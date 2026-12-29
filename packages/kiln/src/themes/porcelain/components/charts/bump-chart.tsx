@@ -108,7 +108,7 @@ type At = { row: number; period: number };
 const NEUTRAL = "color-mix(in srgb, var(--kiln-ink) 36%, var(--kiln-panel))";
 const LEFT = 18;
 const TOP = 18;
-const BOTTOM = 32;
+const BOTTOM = 40;
 const MIN_PERIOD = 56;
 const NARROW_PERIOD = 40;
 const MAX_ROWS = 12;
@@ -148,6 +148,8 @@ export function BumpChart({
   const reduce = useReduceMotion();
   const [boxRef, width] = useFlowWidth(560);
   const inView = useInView(boxRef, { once: true, amount: 0.3 });
+  // Keep the same initial values through hydration. Switching initial to false
+  // when the preference resolves can leave the server's hidden frame in place.
   const shown = reduce || inView;
   const text = { ...bumpChartLabels, ...labels };
   const plural = useMemo(() => new Intl.PluralRules(locale), [locale]);
@@ -302,7 +304,7 @@ export function BumpChart({
                       x={0}
                       y={-20}
                       height={total + 40}
-                      initial={reduce ? false : { width: 0 }}
+                      initial={{ width: 0 }}
                       animate={{ width: shown ? plotW : 0 }}
                       transition={reduce ? { duration: 0 } : { duration: 0.6, ease: easings.out }}
                     />
@@ -380,7 +382,7 @@ export function BumpChart({
                           setTipAt(at);
                         }}
                         onPointerLeave={() => setTipAt((was) => (was && was.row === row && was.period === p && document.activeElement !== buttons.current.get(keyOf(at)) ? null : was))}
-                        initial={reduce ? false : { x: x(p) - 14, y: y(rank) - 14, scale: 0.6, opacity: 0 }}
+                        initial={{ x: x(p) - 14, y: y(rank) - 14, scale: 0.6, opacity: 0 }}
                         animate={shown ? { x: x(p) - 14, y: y(rank) - 14, scale: 1, opacity: fade(r.name) } : undefined}
                         transition={reduce ? { duration: 0 } : { x: move, y: move, scale: { ...springs.snap, delay: Math.min(p, 10) * 0.03 }, opacity: fadeT }}
                         className={`pointer-events-auto absolute left-0 top-0 grid size-7 place-items-center rounded-full ${ring}`}
@@ -421,7 +423,7 @@ export function BumpChart({
       </div>
 
       {legend && !empty && (
-        <div role="group" aria-label={fillLabel(text.series, { name })} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,168px),1fr))] gap-x-3 gap-y-1">
+        <div role="group" aria-label={fillLabel(text.series, { name })} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,208px),1fr))] gap-x-3 gap-y-1">
           {rows.map((r) => {
             const p = lastAt(r);
             let first = -1;
@@ -445,7 +447,7 @@ export function BumpChart({
                 className={`flex min-h-8 min-w-0 items-center gap-2 rounded-control-sm px-2.5 text-start text-label leading-5 transition-[opacity,background-color] duration-150 ${pinned === r.name ? "bg-tint" : "hover:bg-tint"} ${lit !== null && lit !== r.name ? "opacity-50" : ""} ${ring}`}
               >
                 <span aria-hidden className="h-0.5 w-3 shrink-0 rounded-full" style={{ background: r.color, boxShadow: `0 0 0 1px ${r.color}` }} />
-                <span className="min-w-0 flex-1 truncate text-ink">{r.name}</span>
+                <span className="min-w-0 flex-1 wrap-anywhere text-ink">{r.name}</span>
                 <span className="tabular-nums text-ink">{p >= 0 ? `#${r.ranks[p]}` : "–"}</span>
                 <span className="inline-flex min-w-7 items-center justify-end gap-0.5 text-caption tabular-nums text-ink-muted">
                   {gain === null || gain === 0 ? (

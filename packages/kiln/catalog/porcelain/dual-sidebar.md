@@ -66,9 +66,10 @@ export default function DualSidebarDemo() {
   const visible = files.filter((file) => active === "all" || active === file.type || active === file.folder || (active === "pinned" && pinned.includes(file.name)));
 
   return (
-    <div className="kiln-glass-canvas flex h-[560px] gap-3 rounded-nested bg-page p-2 ring-1 ring-line-soft">
+    <div className="kiln-glass-canvas flex h-[560px] gap-2 rounded-panel-lg bg-page p-2">
       <DualSidebar
         headingLevel={3}
+        className="shrink-0"
         title={SPACES.find((item) => item.id === space)?.label}
         rail={[SPACES]}
         space={space}
@@ -83,7 +84,7 @@ export default function DualSidebarDemo() {
         resizable
         shortcut="["
       />
-      <div className="kiln-glass-panel min-w-0 flex-1 overflow-y-auto rounded-panel bg-panel p-4 shadow-resting">
+      <div className="kiln-glass-panel min-w-0 flex-1 overflow-y-auto rounded-panel bg-panel p-3 shadow-resting @md:p-4">
         <h3 className="mb-3 truncate text-title font-medium leading-7 text-ink">{title}</h3>
         <ul className="divide-y divide-line-soft">
           {visible.map((file) => {
@@ -190,7 +191,7 @@ export interface DualSidebarProps extends Omit<ComponentProps<"aside">, "title">
   maxWidth?: number;
   /** auto docks it beside the page and floats it over the page below `overlayBelow`; docked and overlay force one. */
   layout?: "auto" | "docked" | "overlay";
-  /** With layout "auto", the viewport width in px below which the panel floats (default 768). */
+  /** With layout "auto", the width of the containing layout in px below which the panel floats (default 768). */
   overlayBelow?: number;
   /** Row height: 32 px, or 28 px when compact. */
   density?: "default" | "compact";

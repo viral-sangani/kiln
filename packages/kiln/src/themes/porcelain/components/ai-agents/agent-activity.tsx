@@ -294,7 +294,7 @@ export function AgentActivity({
                   <Marker step={step} reduce={reduce} />
                   <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 py-1">
                     <span className={`min-w-0 text-body leading-5 ${s === "pending" ? "text-ink-muted" : "text-ink"}`}>{step.label}</span>
-                    {step.target && <span className="min-w-0 max-w-full truncate rounded-chip bg-inset px-1.5 font-mono text-caption leading-5 text-ink-muted">{step.target}</span>}
+                    {step.target && <span className="min-w-0 max-w-full wrap-anywhere rounded-chip bg-inset px-1.5 font-mono text-caption leading-5 text-ink-muted">{step.target}</span>}
                     <span className="sr-only">, {words[s]}</span>
                   </span>
                   {(step.additions !== undefined || step.deletions !== undefined) && (

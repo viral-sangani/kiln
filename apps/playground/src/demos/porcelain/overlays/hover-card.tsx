@@ -49,7 +49,7 @@ export default function HoverCardDemo() {
           </div>
         }
       >
-        <a href="#collections/marsh-gift" className={LINK}>
+        <a href="#collections/marsh-gift" className={`${LINK} whitespace-nowrap`}>
           Marsh gift
         </a>
       </HoverCard>

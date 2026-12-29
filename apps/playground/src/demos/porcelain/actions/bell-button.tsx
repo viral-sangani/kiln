@@ -38,11 +38,13 @@ export default function BellButtonDemo() {
 
   return (
     <div className="flex w-full max-w-[340px] flex-col items-center gap-3">
-      <div className="flex w-full items-center justify-between rounded-control bg-panel py-1.5 ps-3 pe-1.5 shadow-resting">
+      <div className="relative z-10 flex w-full items-center justify-between rounded-control bg-panel py-1.5 ps-3 pe-1.5 shadow-resting">
         <span className="text-body font-medium text-ink">Your kitchen</span>
         <BellButton
           count={unread}
-          panelWidth={320}
+          panelWidth={300}
+          sideOffset={14}
+          alignOffset={6}
           panel={({ close }) => (
             <div className="flex flex-col py-2">
               <div className="flex items-center justify-between gap-3 pb-1 ps-4 pe-2">
@@ -59,13 +61,13 @@ export default function BellButtonDemo() {
                   Mark all as read
                 </Button>
               </div>
-              <ul className="flex flex-col px-1.5">
+              <ul className="flex flex-col px-2">
                 {items.map((i) => (
                   <li key={i.id}>
                     <button
                       type="button"
                       onClick={() => markRead(i.id)}
-                      className="flex w-full items-start gap-2.5 rounded-control-sm px-2.5 py-2 text-start outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
+                      className="flex w-full items-start gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] px-2 py-2 text-start outline-none transition-colors hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal"
                     >
                       <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${i.unread ? "bg-signal" : ""}`} />
                       <span className="flex min-w-0 flex-col">

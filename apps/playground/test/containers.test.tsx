@@ -32,6 +32,7 @@ import {
   Spinner,
   TiltCard,
 } from "@kilnui/react/porcelain";
+import ResizablePanelsDemo from "../src/demos/porcelain/navigation/resizable-panels";
 import { violations } from "./axe";
 
 const still = (ui: ReactNode) => render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -255,6 +256,36 @@ describe("Accordion, split", () => {
 });
 
 describe("Resizable panels", () => {
+  it("keeps the mail list readable in a narrow preview and restores the reading pane when widened", () => {
+    const resize = new Map<Element, (width: number) => void>();
+    class Measure {
+      constructor(private report: ResizeObserverCallback) {}
+      observe(target: Element) {
+        resize.set(target, (width) => {
+          this.report([{ target, contentRect: new DOMRect(0, 0, width, 288) } as ResizeObserverEntry], this);
+        });
+      }
+      unobserve(target: Element) {
+        resize.delete(target);
+      }
+      disconnect() {}
+    }
+    vi.stubGlobal("ResizeObserver", Measure);
+    try {
+      const { container } = still(<ResizablePanelsDemo />);
+      const scale = resize.get(container.firstElementChild!)!;
+      act(() => scale(310));
+      expect(screen.getAllByRole("separator")).toHaveLength(1);
+      expect(screen.getByText("Maya Okafor")).toBeTruthy();
+      expect(screen.queryByRole("heading", { name: "Venue shortlist for the offsite" })).toBeNull();
+      act(() => scale(780));
+      expect(screen.getAllByRole("separator")).toHaveLength(2);
+      expect(screen.getByRole("heading", { name: "Venue shortlist for the offsite" })).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   function Mail({ onLayoutChange }: { onLayoutChange?: (sizes: number[]) => void }) {
     return (
       <ResizablePanels label="Mail layout" onLayoutChange={onLayoutChange}>

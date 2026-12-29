@@ -288,7 +288,7 @@ function FileRow({ file, text, onPreview, reduce, delay, canRetry, onRemove, onR
           <Thumb file={file} label={fillLabel(text.preview, { name: file.name })} onPreview={onPreview} />
         </span>
         <span className="grid min-w-0">
-          <span className="truncate text-body font-medium leading-5 text-ink" title={file.name}>
+          <span className="line-clamp-2 wrap-anywhere text-body font-medium leading-5 text-ink" title={file.name}>
             {file.name}
           </span>
           <span className="flex min-w-0 items-center whitespace-nowrap text-caption leading-5 tabular-nums text-ink-muted">
@@ -310,7 +310,7 @@ function FileRow({ file, text, onPreview, reduce, delay, canRetry, onRemove, onR
                     >
                       {status === "uploaded" && <DrawnCheck reduce={reduce} />}
                       {failed && <CircleAlert size={14} strokeWidth={2.25} aria-hidden className="shrink-0" />}
-                      <span className="min-w-0 truncate" title={failed ? statusText : undefined}>
+                      <span className={failed ? "min-w-0 whitespace-normal wrap-anywhere" : "min-w-0 truncate"} title={failed ? statusText : undefined}>
                         {failed && <span className="sr-only">{text.failedPrefix}</span>}
                         {statusText}
                       </span>
@@ -796,7 +796,7 @@ export function FileDropzone({
             {subtitle}
           </span>
           {noteCopy && (
-            <span id={noteId} className="mt-1.5 text-caption leading-4 text-ink-faint">
+            <span id={noteId} className="mt-1.5 text-balance text-caption leading-4 text-ink-faint">
               {noteCopy}
             </span>
           )}

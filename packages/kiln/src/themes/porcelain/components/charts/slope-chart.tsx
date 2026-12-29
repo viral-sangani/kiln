@@ -323,7 +323,7 @@ export function SlopeChart({
       {(title || description) && (
         <div className="min-w-0">
           {title && <p className="truncate text-body-lg font-medium leading-5 tracking-[-0.01em] text-ink">{title}</p>}
-          {description && <p className="mt-0.5 truncate text-label leading-5 text-ink-muted">{description}</p>}
+          {description && <p className="mt-0.5 wrap-anywhere text-label leading-5 text-ink-muted">{description}</p>}
         </div>
       )}
       <div

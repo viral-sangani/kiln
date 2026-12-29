@@ -152,9 +152,9 @@ export function AppShell({
       <div
         id={sidebarId}
         {...(open && { [ESCAPE_LAYER]: "" })}
-        className={`${open ? "flex" : "hidden"} absolute inset-y-0 start-0 z-20 w-64 max-w-[85%] flex-col gap-3 bg-float kiln-glass-rail p-3 shadow-floating @3xl/shell:static @3xl/shell:z-auto @3xl/shell:flex @3xl/shell:w-60 @3xl/shell:max-w-none @3xl/shell:bg-transparent @3xl/shell:shadow-none`}
+        className={`${open ? "flex" : "hidden"} absolute inset-y-0 start-0 z-20 w-64 max-w-[85%] flex-col gap-3 bg-float kiln-glass-rail p-3 shadow-floating @3xl/shell:static @3xl/shell:z-auto @3xl/shell:flex @3xl/shell:w-60 @3xl/shell:max-w-none @3xl/shell:m-2 @3xl/shell:rounded-nested @3xl/shell:bg-panel @3xl/shell:shadow-resting`}
       >
-        <div className="flex h-9 shrink-0 items-center justify-between gap-2 px-1">
+        <div className="flex h-8 shrink-0 items-center justify-between gap-2 px-1">
           <div className="flex min-w-0 items-center gap-2 text-body font-semibold">{brand}</div>
           <IconButton ref={closeRef} aria-label={t.closeMenu} variant="ghost" size="sm" className="@3xl/shell:hidden" onClick={() => close(true)}>
             <X strokeWidth={1.5} />
@@ -191,8 +191,8 @@ export function AppShell({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-page kiln-glass-panel @3xl/shell:my-2 @3xl/shell:me-2 @3xl/shell:rounded-panel @3xl/shell:shadow-resting">
-        <header className="kiln-glass-bar flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @3xl/shell:px-5">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[inherit] bg-page kiln-glass-panel @3xl/shell:my-2 @3xl/shell:me-2 @3xl/shell:rounded-nested @3xl/shell:shadow-resting">
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line-faint px-3 @3xl/shell:px-5">
           <IconButton
             ref={menuRef}
             aria-label={t.openMenu}

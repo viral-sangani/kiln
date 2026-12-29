@@ -386,7 +386,7 @@ export function ChipInput({
               transition={spring}
               // keeps focus in the field while the pointer picks a teammate
               onMouseDown={(e) => e.preventDefault()}
-              className="absolute inset-x-0 top-[calc(100%+6px)] z-30 origin-top rounded-menu bg-panel p-1.5 shadow-floating"
+              className="absolute inset-x-0 top-[calc(100%+8px)] z-30 origin-top rounded-menu bg-panel p-2 shadow-floating"
             >
               {menuSkin?.layer}
               <div role="listbox" id={listId} aria-label={words.suggestions} className="flex flex-col gap-0.5">
@@ -398,7 +398,7 @@ export function ChipInput({
                     aria-selected={i === hot}
                     onClick={() => add([s.value])}
                     // The pointer only hovers: a highlight that Enter would take comes from the arrow keys.
-                    className={`flex cursor-pointer items-center gap-2.5 rounded-control-sm px-2 py-1.5 transition-colors hover:bg-ink/5 ${i === hot ? "bg-ink/5" : ""}`}
+                    className={`flex cursor-pointer items-center gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] px-2 py-1.5 transition-colors hover:bg-ink/5 ${i === hot ? "bg-ink/5" : ""}`}
                   >
                     {avatars && (
                       <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-tint text-caption font-medium text-ink">
@@ -421,7 +421,7 @@ export function ChipInput({
 
       <FormValue name={name} form={form} value={chips} disabled={disabled} required={required} onMissing={() => inputRef.current?.focus()} />
       {message && (
-        <p id={msgId} className={`pt-1.5 text-label leading-5 ${error ? "text-critical-ink" : "text-ink-muted"}`}>
+        <p id={msgId} className={`pt-1.5 text-label leading-5 ${showMenu ? "opacity-0" : ""} ${error ? "text-critical-ink" : "text-ink-muted"}`}>
           {message}
         </p>
       )}

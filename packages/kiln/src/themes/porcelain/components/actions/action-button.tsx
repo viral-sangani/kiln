@@ -163,7 +163,7 @@ export function ActionButton({
               {glyph ? (
                 <motion.span
                   key={status}
-                  className="grid place-items-center"
+                  className="grid place-items-center [&>svg]:size-full"
                   style={{ width: slot.icon, height: slot.icon }}
                   initial={reduce ? fadeIn : resting ? arrowIn : iconIn}
                   animate={shown}

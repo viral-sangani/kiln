@@ -42,7 +42,7 @@ export default function ContextMenuDemo() {
               <span aria-hidden className={`grid aspect-[4/3] w-full place-items-center rounded-control shadow-hairline [&_svg]:size-7 ${photo.look}`}>
                 {photo.scene}
               </span>
-              <span className="truncate px-0.5 text-label text-ink">{photo.title}</span>
+              <span className="px-0.5 text-label leading-4 text-ink">{photo.title}</span>
             </button>
             {/* The same actions, in plain sight: a context menu alone is hard to discover. */}
             <DropdownMenu

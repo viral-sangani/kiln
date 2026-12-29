@@ -21,9 +21,9 @@ import { useState } from "react";
 
 // Press the first pill to roll to the next notice.
 const NOTICES = [
-  { tag: "New", line: "Weekly orders: your loaf, baked every Saturday" },
-  { tag: "Back", line: "Hot cross buns until Easter Monday" },
-  { tag: "Closed", line: "Summer break from 11 to 18 August" },
+  { tag: "New", line: "Order your Saturday loaf" },
+  { tag: "Back", line: "Hot cross buns are back" },
+  { tag: "Closed", line: "Summer break, 11–18 August" },
 ];
 
 export default function AnnouncementPillDemo() {

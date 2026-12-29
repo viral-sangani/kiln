@@ -19,6 +19,8 @@ import { RingStats } from "@kilnui/react/porcelain";
 export default function PeriodTargets() {
   return (
     <RingStats
+      className="max-w-md"
+      size={172}
       title="Tyne and Wear Metro"
       description="Period 9 targets · Nov 8 – Dec 5"
       rings={[

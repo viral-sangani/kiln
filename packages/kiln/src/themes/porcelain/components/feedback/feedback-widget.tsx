@@ -268,7 +268,7 @@ export function FeedbackWidget({
   const card = "rounded-nested bg-tint";
 
   return (
-    <div {...rest} ref={setRoot} onKeyDown={onKeyDown} className={`pointer-events-none bottom-4 z-30 ${strategy === "absolute" ? "absolute" : "fixed"} ${left ? "left-4" : "right-4"} ${className}`}>
+    <div {...rest} ref={setRoot} onKeyDown={onKeyDown} className={`pointer-events-none bottom-4 z-30 ${strategy === "absolute" ? "absolute inset-x-4 @container" : left ? "fixed left-4" : "fixed right-4"} ${className}`}>
       {/* One shell grows out of the corner button; the contents keep their own size and slide in from that corner. */}
       <motion.div
         {...popoverSkin?.host}
@@ -290,7 +290,7 @@ export function FeedbackWidget({
               animate={{ opacity: 1, x: 0, scale: 1, filter: "blur(0px)" }}
               exit={gone ?? { opacity: 0, x: slide, scale: 0.97, filter: "blur(2px)" }}
               transition={contents}
-              className={`absolute bottom-0 w-[min(86vw,320px)] p-2 outline-none ${corner}`}
+              className={`absolute bottom-0 ${strategy === "absolute" ? "w-[min(100cqw,320px)]" : "w-[min(86vw,320px)]"} p-2 outline-none ${corner}`}
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 {phase === "sent" ? (

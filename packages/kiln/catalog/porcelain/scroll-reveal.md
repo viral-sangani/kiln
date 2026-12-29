@@ -34,16 +34,16 @@ export default function ScrollRevealDemo() {
       role="region"
       aria-label="Plan your visit"
       tabIndex={0}
-      className="relative h-72 w-full overflow-y-auto rounded-panel bg-panel shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal"
+      className="@container relative h-72 w-full max-w-2xl overflow-y-auto rounded-panel bg-panel shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal"
     >
-      <div className="flex h-60 flex-col justify-end gap-1 p-5">
+      <div className="flex flex-col gap-1 p-5">
         <p className="text-caption font-medium uppercase leading-4 tracking-wide text-ink-muted">Plan your visit</p>
         <p className="text-title font-semibold leading-7 text-ink">An evening at Kestrel Ridge</p>
         <p className="text-body leading-5 text-ink-muted">Two hours, three telescopes, one very dark sky.</p>
       </div>
       <div className="flex flex-col gap-4 px-5 pb-8">
         <ScrollRevealTitle root={box} text="Before you come" titleClassName="text-heading font-semibold leading-8 tracking-tight text-ink" />
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 @xl:grid-cols-3">
           {TIPS.map((tip, index) => (
             <ScrollReveal key={tip.title} root={box} delay={index * 0.08} className="rounded-nested bg-inset p-4">
               <span className="text-ink-muted" aria-hidden>

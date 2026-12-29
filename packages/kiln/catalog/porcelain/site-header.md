@@ -71,7 +71,7 @@ export default function SiteHeaderDemo() {
   return (
     <div className="flex w-full flex-col gap-3">
       <SegmentedControl className="self-start" aria-label="Header layout" size="sm" options={HEADER_VARIANTS} value={variant} onValueChange={(next) => setVariant(next as SiteHeaderVariant)} />
-      <div ref={scroller} className="relative h-[440px] overflow-y-auto overflow-x-hidden rounded-panel bg-page kiln-glass-canvas shadow-[inset_0_0_0_1px_var(--kiln-line)]">
+      <div ref={scroller} className="relative h-[440px] overflow-y-auto overflow-x-hidden rounded-panel bg-page kiln-glass-panel shadow-[inset_0_0_0_1px_var(--kiln-line)]">
         <SiteHeader
           variant={variant}
           brand={{ name: "Fieldnote", href: "/", mark: <NotebookPen className="size-5" /> }}
@@ -89,11 +89,14 @@ export default function SiteHeaderDemo() {
         <div className="mx-auto grid max-w-[720px] gap-4 px-6 pb-16 pt-14 text-center">
           <p className="m-0 text-label font-medium text-ink-muted">Pricing</p>
           <p className="m-0 text-display-sm font-semibold leading-9 tracking-[-0.02em] text-ink">Plans that grow with your team</p>
-          <p className="m-0 text-body-lg leading-6 text-ink-muted">Scroll this frame: the header turns solid once the page moves under it.</p>
-          {["Starter", "Team", "Business"].map((plan) => (
+          {[
+            ["Starter", "Free for one person and three projects."],
+            ["Team", "$9 per member each month for shared planners and unlimited projects."],
+            ["Business", "$18 per member each month with single sign-on and audit logs."],
+          ].map(([plan, description]) => (
             <div key={plan} className="rounded-panel bg-panel p-6 text-left shadow-resting dark:bg-float">
               <p className="m-0 text-title-sm font-medium text-ink">{plan}</p>
-              <p className="m-0 mt-1 text-body text-ink-muted">Unlimited notes, shared planners and every integration.</p>
+              <p className="m-0 mt-1 text-body text-ink-muted">{description}</p>
             </div>
           ))}
         </div>

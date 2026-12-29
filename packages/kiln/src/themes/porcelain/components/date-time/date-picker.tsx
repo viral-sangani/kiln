@@ -247,7 +247,7 @@ export function DatePickerField({
             transition={springs.snap}
             className="overflow-hidden"
           >
-            <p id={msgId} className={`pt-1.5 ${s.message} ${error ? "text-critical-ink" : "text-ink-muted"}`}>
+            <p id={msgId} className={`pt-1.5 ${open && layer.placement.startsWith("bottom") ? "opacity-0" : ""} ${s.message} ${error ? "text-critical-ink" : "text-ink-muted"}`}>
               {message}
             </p>
           </motion.div>

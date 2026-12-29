@@ -753,7 +753,7 @@ const COMPOSE: { id: string; label: Words; compose: Compose }[] = [
 
 const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-panel";
 const tray = "rounded-panel bg-inset p-1.5";
-const card = "rounded-nested bg-panel shadow-resting";
+const card = "rounded-[max(0px,calc(var(--kiln-radius-panel)-0.375rem))] bg-panel shadow-resting";
 const textLink = `inline-flex min-h-7 items-center rounded-micro underline decoration-line underline-offset-2 transition-colors hover:decoration-ink ${focusRing}`;
 const token = `inline-flex h-7 items-center gap-1.5 rounded-control-xs px-2 text-label leading-5 text-ink shadow-[inset_0_0_0_1px_var(--kiln-line-soft)] transition-colors hover:bg-inset [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-ink-muted ${focusRing}`;
 // Matches an outline Icon button at SM, for actions that are links.
@@ -1733,7 +1733,7 @@ export function ContactRecord({
             <Avatar name={company.name} logo={company.logo} shape="square" size="md" aria-hidden />
             <div className="min-w-0">
               <p className="truncate text-body-lg font-medium leading-6 text-ink">{company.name}</p>
-              {company.tagline && <p className="truncate text-label leading-5 text-ink-muted">{company.tagline}</p>}
+              {company.tagline && <p className="text-label leading-5 text-ink-muted [overflow-wrap:anywhere]">{company.tagline}</p>}
             </div>
           </div>
           <dl className="mt-5 flex flex-col gap-4">

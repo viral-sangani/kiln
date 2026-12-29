@@ -967,7 +967,7 @@ function ActivityRow({
       <span aria-hidden className={`absolute start-0 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-signal transition-[opacity,scale] duration-300 motion-reduce:transition-none ${unread ? "opacity-100" : "scale-50 opacity-0"}`} />
       <Avatar name={entry.actor.name} src={entry.actor.src} size="sm" aria-hidden className="row-span-2 self-center @xl:row-span-1" />
       <button type="button" onClick={() => onOpen(entry)} className={`min-w-0 cursor-pointer rounded-micro text-start ${focusRing}`}>
-        <span className={`block truncate text-body leading-5 [&_strong]:font-medium [&_strong]:text-ink group-hover/row:[&_strong]:underline group-hover/row:[&_strong]:decoration-line group-hover/row:[&_strong]:underline-offset-4 ${unread ? "text-ink" : "text-ink-muted"}`}>
+        <span className={`block text-body leading-5 [overflow-wrap:anywhere] [&_strong]:font-medium [&_strong]:text-ink group-hover/row:[&_strong]:underline group-hover/row:[&_strong]:decoration-line group-hover/row:[&_strong]:underline-offset-4 ${unread ? "text-ink" : "text-ink-muted"}`}>
           {unread ? <span className="sr-only">{t.unread}</span> : null}
           {entry.summary}
         </span>

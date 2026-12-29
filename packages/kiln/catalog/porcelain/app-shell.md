@@ -63,9 +63,10 @@ export default function AppShellDemo() {
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
 
   return (
-    <div className="h-[540px] overflow-hidden rounded-nested ring-1 ring-line-soft">
+    <div className="h-[540px]">
       <AppShell
         embedded
+        className="rounded-control @3xl:rounded-panel-lg"
         brand={
           <>
             <span aria-hidden className="grid size-6 place-items-center rounded-chip bg-contrast text-caption font-semibold text-on-contrast">
@@ -86,7 +87,7 @@ export default function AppShellDemo() {
           </Button>
         }
       >
-        <div className="grid grid-cols-1 gap-3 @md/shell:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 @xs/shell:grid-cols-2">
           <StatCard label="Invoices" value={rows.length} />
           <StatCard label="Total" value={total} format={usd} />
         </div>

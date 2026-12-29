@@ -274,7 +274,7 @@ export function HeroSection({
   return (
     <section
       {...rest}
-      className={`@container relative isolate overflow-clip bg-page kiln-glass-canvas text-ink ${fullHeight ? "flex min-h-svh flex-col" : ""} ${className}`}
+      className={`@container relative isolate overflow-clip bg-page kiln-glass-panel text-ink ${fullHeight ? "flex min-h-svh flex-col" : ""} ${className}`}
     >
       {backdrop !== "plain" && <div aria-hidden className={`pointer-events-none absolute inset-0 -z-10 ${BACKDROPS[backdrop]}`} />}
 

@@ -161,7 +161,7 @@ export function FeatureTabs({
         onBlur?.(e);
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold.current = false;
       }}
-      className={`@container w-full rounded-panel bg-panel p-3 shadow-resting ${className}`}
+      className={`@container w-full rounded-panel bg-panel p-2 shadow-resting ${className}`}
     >
       {cardSkin?.layer}
       <div className="flex flex-col gap-3 @3xl:flex-row">
@@ -181,14 +181,14 @@ export function FeatureTabs({
                 aria-controls={`${id}-panel`}
                 tabIndex={on ? 0 : -1}
                 onClick={() => choose(i)}
-                className={`relative isolate flex w-full flex-col rounded-control px-4 py-3 text-start transition-colors ${on ? "text-ink" : "text-ink-muted hover:text-ink"} ${focusRing}`}
+                className={`relative isolate flex w-full flex-col rounded-[max(0px,calc(var(--kiln-radius-panel)-0.5rem))] px-4 py-3 text-start transition-colors ${on ? "text-ink" : "text-ink-muted hover:text-ink"} ${focusRing}`}
               >
                 {on && (
                   <motion.span
                     layoutId={`${id}-indicator`}
                     aria-hidden
                     transition={reduce ? { duration: 0 } : glide}
-                    className="absolute inset-0 -z-10 rounded-control bg-inset dark:bg-float"
+                    className="absolute inset-0 -z-10 rounded-[inherit] bg-inset dark:bg-float"
                   />
                 )}
                 <span className="flex items-center gap-3">
@@ -221,7 +221,7 @@ export function FeatureTabs({
           id={`${id}-panel`}
           role="tabpanel"
           aria-labelledby={active ? `${id}-tab-${active.id}` : undefined}
-          className="relative min-w-0 flex-auto overflow-hidden rounded-control bg-inset"
+          className="relative min-w-0 flex-auto overflow-hidden rounded-[max(0px,calc(var(--kiln-radius-panel)-0.5rem))] bg-inset"
           style={{ height: panelHeight }}
         >
           <AnimatePresence initial={false} mode="popLayout">

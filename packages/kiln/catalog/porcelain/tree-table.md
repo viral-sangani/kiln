@@ -73,13 +73,14 @@ const percent = new Intl.NumberFormat("en-US", { style: "percent" });
 const COLLECTION_COLUMNS: TreeTableColumn<Holding>[] = [
   { key: "name", header: "Crop", sortable: true, width: "minmax(200px, 2fr)" },
   { key: "curator", header: "Curator", hideBelow: 600 },
-  { key: "packets", header: "Packets", numeric: true, sortable: true, width: 116 },
+  { key: "packets", header: "Packets", numeric: true, sortable: true, width: 116, hideBelow: 420 },
   {
     key: "germination",
     header: "Sprouted",
     numeric: true,
     sortable: true,
     width: 124,
+    hideBelow: 540,
     cell: (row) => <span className={row.germination < 0.7 ? "text-critical-ink" : "text-ink-muted"}>{percent.format(row.germination)}</span>,
   },
 ];
@@ -97,7 +98,7 @@ export default function TreeTableDemo() {
         selectable
         selected={selected}
         onSelectedChange={setSelected}
-        minWidth={420}
+        minWidth={260}
       />
       <p className="text-label leading-5 text-ink-muted">
         {selected.length ? `${selected.length} crops marked for a germination test` : "Mark the crops to test this winter. Arrow keys move and open rows."}

@@ -274,8 +274,8 @@ export function ToolCall({
         <span className="flex min-w-0 flex-1 flex-col">
           {title ? (
             <>
-              <span className="truncate text-body font-medium leading-5 text-ink">{title}</span>
-              <span className="truncate font-mono text-caption leading-4 text-ink-muted">{name}</span>
+              <span className="wrap-anywhere text-body font-medium leading-5 text-ink">{title}</span>
+              <span className="wrap-anywhere font-mono text-caption leading-4 text-ink-muted">{name}</span>
             </>
           ) : (
             <span className="truncate font-mono text-label font-medium leading-5 text-ink">{name}</span>

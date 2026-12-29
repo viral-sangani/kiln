@@ -14,7 +14,7 @@
  */
 "use client";
 
-import { SkinFrame, useSkin } from "../../../../core/skin.js";
+import { useSkin } from "../../../../core/skin.js";
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type ComponentProps, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { FloatingFocusManager, FloatingPortal } from "@floating-ui/react";
@@ -118,7 +118,7 @@ export interface TimePickerProps extends Omit<ComponentProps<"div">, "children" 
 }
 
 /** Scrolls `list` so its option `[data-key="<key>"]` shows: centred the first time, then only as far as needed. */
-function useKeepInList(list: RefObject<HTMLElement | null>, key: number | null) {
+function useKeepInList(list: RefObject<HTMLElement | null>, key: number | null, inset = 4) {
   const centred = useRef(false);
   useLayoutEffect(() => {
     const box = list.current;
@@ -128,10 +128,10 @@ function useKeepInList(list: RefObject<HTMLElement | null>, key: number | null) 
     const bottom = top + el.offsetHeight;
     // Only the list scrolls, never the page.
     if (!centred.current) box.scrollTop = top - (box.clientHeight - el.offsetHeight) / 2;
-    else if (top < box.scrollTop + 4) box.scrollTop = top - 4;
-    else if (bottom > box.scrollTop + box.clientHeight - 4) box.scrollTop = bottom - box.clientHeight + 4;
+    else if (top < box.scrollTop + inset) box.scrollTop = top - inset;
+    else if (bottom > box.scrollTop + box.clientHeight - inset) box.scrollTop = bottom - box.clientHeight + inset;
     centred.current = true;
-  }, [list, key]);
+  }, [list, key, inset]);
 }
 
 /** Letters and digits only, lower case: "9:30 AM" → "930am". */
@@ -164,7 +164,7 @@ function TimeList({ id, label, slots, allowed, selected, name, every, onPick, mo
     return enabled.find((t) => t >= near) ?? enabled[enabled.length - 1]!;
   });
   const typed = useRef({ text: "", at: 0 });
-  useKeepInList(list, active);
+  useKeepInList(list, active, 0);
   const mayFocus = useLayerFocus(true);
   useLayoutEffect(() => {
     if (mayFocus) list.current?.focus({ preventScroll: true });
@@ -216,8 +216,17 @@ function TimeList({ id, label, slots, allowed, selected, name, every, onPick, mo
   };
 
   return (
-    <SkinFrame skin={menuSkin} className="min-h-0 max-h-72 rounded-menu bg-panel shadow-floating dark:bg-float">
-      <motion.div
+    <motion.div
+      {...menuSkin?.host}
+      initial={motionProps.initial}
+      animate={motionProps.animate}
+      exit={motionProps.exit}
+      style={motionProps.style}
+      className="flex min-h-0 max-h-[inherit] flex-col overflow-hidden rounded-menu bg-panel p-2 shadow-floating dark:bg-float"
+    >
+      {menuSkin?.layer}
+      {/* Seven complete rows around the selection. The frame stays fixed on short screens, too. */}
+      <div
         ref={list}
         id={id}
         role="listbox"
@@ -225,11 +234,7 @@ function TimeList({ id, label, slots, allowed, selected, name, every, onPick, mo
         aria-activedescendant={active == null ? undefined : `${uid}-${active}`}
         tabIndex={0}
         onKeyDown={onKeyDown}
-        initial={motionProps.initial}
-        animate={motionProps.animate}
-        exit={motionProps.exit}
-        style={motionProps.style}
-        className={`group relative min-h-0 max-h-72 overflow-y-auto overscroll-contain rounded-menu p-1 text-ink outline-none ${menuSkin ? "" : "bg-panel shadow-floating dark:bg-float"}`}
+        className="group relative min-h-0 max-h-[15.75rem] overflow-y-auto overscroll-contain text-ink outline-none"
       >
         {slots.length === 0 && (
           <div role="option" aria-selected={false} aria-disabled className="px-2.5 py-2 text-label text-ink-muted">
@@ -250,19 +255,17 @@ function TimeList({ id, label, slots, allowed, selected, name, every, onPick, mo
               aria-disabled={off || undefined}
               onPointerMove={() => !off && t !== active && setActive(t)}
               onClick={() => !off && onPick(t)}
-              className={`flex h-9 items-center gap-2.5 rounded-control-sm pl-2 pr-3 text-body leading-5 tabular-nums transition-colors duration-75 ${
+              className={`flex h-9 items-center justify-between gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] px-2 text-body leading-5 tabular-nums transition-colors duration-75 ${
                 off ? "cursor-not-allowed opacity-50" : "cursor-pointer"
               } ${hot ? "bg-ink/[0.06] group-focus-visible:outline-solid group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-signal" : ""}`}
             >
-              <span aria-hidden className="flex size-4 shrink-0 text-ink">
-                {on && <Check size={16} strokeWidth={2} />}
-              </span>
               <span className={`whitespace-nowrap ${off ? "line-through" : ""} ${on ? "font-medium" : ""}`}>{name(t)}</span>
+              {on && <Check aria-hidden size={16} strokeWidth={2} />}
             </div>
           );
         })}
-      </motion.div>
-    </SkinFrame>
+      </div>
+    </motion.div>
   );
 }
 

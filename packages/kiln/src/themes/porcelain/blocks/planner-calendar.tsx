@@ -823,7 +823,7 @@ function TimeGrid({ w, label, days, date, now, view, events, startHour, hourHeig
         </p>
         {/* Day headers: sticky, in the same scroller so the columns stay lined up sideways. */}
         <div className="kiln-glass-bar sticky top-0 z-20 flex h-12 border-b border-line-faint bg-panel">
-          <div className="sticky start-0 z-10 shrink-0 bg-panel" style={{ width: GUTTER }} />
+          <div className="sticky start-0 z-10 shrink-0 bg-sheet" style={{ width: GUTTER }} />
           {days.map((d, i) => {
             const isToday = i === todayIndex;
             const key = `day:${keys[i]}`;
@@ -850,7 +850,7 @@ function TimeGrid({ w, label, days, date, now, view, events, startHour, hourHeig
         </div>
 
         <div className="relative flex" style={{ height: 24 * hourHeight }}>
-          <div aria-hidden className="sticky start-0 z-10 shrink-0 bg-panel" style={{ width: GUTTER }}>
+          <div aria-hidden className="sticky start-0 z-10 shrink-0 bg-sheet" style={{ width: GUTTER }}>
             {hours.map((h) => (
               <span key={h} className="absolute end-2.5 -translate-y-1/2 whitespace-nowrap text-caption leading-4 text-ink-muted tabular-nums" style={{ top: h * hourHeight }}>
                 {h === 12 && w.cycle === 12 ? w.t.noon : formatHourMark(h, w.locale, w.cycle)}
@@ -930,6 +930,10 @@ function DayColumn({
           const top = (minutesOf(e.start) / 60) * hourHeight + 1;
           const minutes = Math.max(15, (Math.min(+e.end, +addDays(day, 1)) - +e.start) / 60_000);
           const height = Math.max(24, (minutes / 60) * hourHeight - 3);
+          // Hour density changes the actual space for a label. Keep whole text lines
+          // and leave the full interval in the button name and details dialog.
+          const showTime = height >= 43;
+          const twoLines = height >= 59 || (!showTime && height >= 40);
           const key = `event:${e.id}`;
           const open = selectedId === e.id;
           return (
@@ -943,12 +947,17 @@ function DayColumn({
                 aria-label={fillLabel(e.location ? w.t.eventNameAt : w.t.eventName, { title: e.title, time: timeRange(w, e.start, e.end), location: e.location ?? "" })}
                 onClick={(event) => onOpenEvent(e, event.currentTarget)}
                 style={{ ...swatch(e), top, height, insetInlineStart: `calc(${(lane.lane / lane.of) * 100}% + 3px)`, width: `calc(${100 / lane.of}% - 6px)` }}
-                className={`absolute z-[1] flex flex-col overflow-hidden rounded-chip border-s-[3px] border-[var(--event)] bg-[var(--event-wash)] ps-2 pe-1 text-start shadow-[0_0_0_1px_var(--kiln-panel)] transition-[box-shadow] duration-150 ${
-                  minutes >= 45 ? "pt-1.5" : "justify-center"
+                className={`@container/event absolute z-[1] flex flex-col overflow-hidden rounded-chip border-s-[3px] border-[var(--event)] bg-[var(--event-wash)] ps-2 pe-1 text-start shadow-[0_0_0_1px_var(--kiln-panel)] transition-[box-shadow] duration-150 ${
+                  showTime ? "pt-1" : "justify-center"
                 } ${open ? "z-[2] shadow-floating ring-1 ring-[var(--event)]" : "hover:shadow-control"} ${focusRing}`}
               >
-                <span className={`min-w-0 text-label font-semibold leading-4 text-ink ${minutes >= 75 ? "line-clamp-2" : "truncate"}`}>{e.title}</span>
-                {minutes >= 45 && <span className="mt-0.5 truncate text-caption leading-4 text-[var(--event-ink)] tabular-nums">{timeRange(w, e.start, e.end, true)}</span>}
+                <span className={`min-w-0 text-caption font-semibold leading-4 text-ink @[7rem]/event:text-label ${twoLines ? "line-clamp-2" : "truncate"}`}>{e.title}</span>
+                {showTime && (
+                  <span aria-hidden className="mt-0.5 hidden text-caption leading-4 text-[var(--event-ink)] tabular-nums @[3rem]/event:block">
+                    <span className="@[8.5rem]/event:hidden">{formatBareClock(e.start, w.locale, w.cycle)}</span>
+                    <span className="hidden @[8.5rem]/event:inline">{timeRange(w, e.start, e.end, true)}</span>
+                  </span>
+                )}
               </button>
             </li>
           );
@@ -1420,7 +1429,7 @@ function NextUp({
         {e.meetingUrl ? <Video size={16} strokeWidth={1.75} /> : <CalendarClock size={16} strokeWidth={1.75} />}
       </span>
       <button type="button" aria-haspopup="dialog" onClick={(event) => onOpen(e, event.currentTarget)} className={`min-w-0 flex-1 rounded-chip text-start ${focusRing} focus-visible:ring-offset-float`}>
-        <span className="block truncate text-body font-semibold leading-5">{e.title}</span>
+        <span className="block text-body font-semibold leading-5 [overflow-wrap:anywhere]">{e.title}</span>
         <span className="block text-label leading-5 text-ink-muted">{when}</span>
       </button>
       {e.meetingUrl && (
@@ -1626,4 +1635,3 @@ function Drawer({ id, reduce, rtl, onClose, children }: { id: string; reduce: bo
     </Fragment>
   );
 }
-

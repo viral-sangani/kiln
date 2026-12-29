@@ -69,10 +69,10 @@ export default function StatusIconDemo() {
   const next = NEXT_STEP[status];
   return (
     <div className={panel}>
-      <div className="flex items-center gap-2.5 rounded-control bg-inset px-3 py-2.5">
+      <div className="flex items-center gap-2.5 rounded-control-xs bg-inset px-3 py-2.5">
         <StatusIcon status={status} />
         <span className="shrink-0 text-caption leading-4 tabular-nums text-ink-muted">KLN-142</span>
-        <span className="min-w-0 truncate text-body leading-5 text-ink">Checkout button overlaps the footer on phones</span>
+        <span className="min-w-0 text-body leading-5 text-ink">Checkout button overlaps the footer on phones</span>
       </div>
       <div className="mt-3">
         <Button size="sm" onClick={() => setStatus(next.to)}>

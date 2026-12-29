@@ -41,7 +41,7 @@ export default function StickySignupDemo() {
   };
   return (
     // The pill sits on this box (position "absolute"), and watches the page inside it scroll (`root`).
-    <div className="relative h-[340px] w-full overflow-hidden rounded-panel bg-page shadow-resting">
+    <div className="relative h-[340px] w-full overflow-hidden rounded-panel bg-panel shadow-resting">
       <div
         ref={page}
         role="region"
@@ -52,7 +52,7 @@ export default function StickySignupDemo() {
         <div ref={hero} className="px-6 pt-8 pb-6">
           <p className="text-label font-medium leading-5 text-ink-muted">The bakery on Mill Lane</p>
           <h3 className="mt-1 text-heading font-medium leading-8 tracking-[-0.02em] text-ink">Bread from the village oven</h3>
-          <p className="mt-2 max-w-[460px] text-body leading-5 text-ink-muted">Scroll this page. The signup pill slides up once this block has left the top, and tucks away again near the footer.</p>
+          <p className="mt-2 max-w-[460px] text-body leading-5 text-ink-muted">Get the weekly bread list and reserve your loaf by Friday.</p>
         </div>
         <div className="flex flex-col gap-3 px-6 pb-6">
           {BREADS.map((f) => (

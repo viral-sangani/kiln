@@ -759,9 +759,9 @@ function TaskTablePanel({ title, mark, visibility, tasks, defaultGroupBy, contex
 
   return (
     <section aria-labelledby={`${id}-title`} className="overflow-hidden rounded-panel bg-panel ring-1 ring-line-soft">
-      <div className="flex h-12 items-center gap-2.5 border-b border-line-soft ps-5 pe-3">
+      <div className="flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 border-b border-line-soft py-2 ps-3 pe-3 @sm:ps-5">
         {mark}
-        <Heading id={`${id}-title`} className="truncate text-body font-semibold leading-5 text-ink">
+        <Heading id={`${id}-title`} className="min-w-0 text-body font-semibold leading-5 text-ink [overflow-wrap:anywhere]">
           {title}
         </Heading>
         {visibility === "public" ? <Globe role="img" aria-label={t.public} className="size-4 shrink-0 text-ink-muted" /> : visibility === "private" ? <Lock role="img" aria-label={t.private} className="size-4 shrink-0 text-ink-muted" /> : null}
@@ -799,13 +799,14 @@ function TaskTablePanel({ title, mark, visibility, tasks, defaultGroupBy, contex
           />
         </div>
       </div>
-      <div className="flex min-h-11 items-center gap-2 overflow-x-auto border-b border-line-soft bg-inset px-4 py-1.5 [scrollbar-width:none]">
-        <span id={`${id}-group`} className="shrink-0 text-caption font-medium text-ink-muted">
+      <div className="flex min-h-11 items-center gap-2 overflow-x-auto border-b border-line-soft bg-inset px-2 py-1.5 [scrollbar-width:none] @md:px-4">
+        <span id={`${id}-group`} className="sr-only shrink-0 text-caption font-medium text-ink-muted @md:not-sr-only">
           {t.groupBy}
         </span>
         <SegmentedControl
           size="sm"
           aria-labelledby={`${id}-group`}
+          className="@max-md:[&_[role=radio]]:px-1 @max-md:[&_[role=radio]]:text-caption"
           value={groupBy}
           onValueChange={(v) => setGroupBy(v as TaskTableGroupBy)}
           options={GROUP_KEYS.map((key) => ({ value: key, label: t.groupKeys[key] }))}
@@ -873,11 +874,11 @@ function TaskTableTaskRow({ row, context }: { row: TaskTableRow; context: Contex
       type="button"
       aria-current={current ? "true" : undefined}
       onClick={() => context.open(row)}
-      className={`flex h-10 w-full min-w-0 items-center gap-2.5 rounded-control bg-panel ps-3 pe-2.5 text-start ring-1 transition-colors ${current ? "bg-tint ring-line" : "ring-line-soft hover:bg-inset"} ${focusRing}`}
+      className={`flex min-h-10 w-full min-w-0 items-center gap-1.5 rounded-control bg-panel py-2 ps-3 pe-2.5 @sm:gap-2.5 text-start ring-1 transition-colors ${current ? "bg-tint ring-line" : "ring-line-soft hover:bg-inset"} ${focusRing}`}
     >
       <StatusIcon status={row.status} size={14} label={fillLabel(t.statusIcon, { status: t.statuses[row.status] })} />
       <PriorityIcon priority={row.priority} size={14} label={row.priority === "none" ? t.priorities.none : fillLabel(t.priorityIcon, { priority: t.priorities[row.priority] })} />
-      <span className="ms-1 min-w-0 truncate text-body font-medium leading-5 text-ink">{row.title}</span>
+      <span className="min-w-0 text-body font-medium leading-5 text-ink [overflow-wrap:anywhere] @sm:ms-1">{row.title}</span>
       {row.subtasks ? (
         <span className="hidden shrink-0 items-center gap-1 text-caption tabular-nums text-ink-muted @xl:flex">
           <List aria-hidden className="size-3" />
@@ -885,7 +886,7 @@ function TaskTableTaskRow({ row, context }: { row: TaskTableRow; context: Contex
           <span className="sr-only">{t.subtasks}</span>
         </span>
       ) : null}
-      <span className="ms-auto flex shrink-0 items-center gap-3 ps-3">
+      <span className="ms-auto flex shrink-0 items-center gap-1.5 @sm:gap-3 @sm:ps-3">
         {/* The wrapper hides it on a narrow section: the badge's own display class would beat a hidden on it. */}
         {label && (
           <span className="hidden @xl:inline-flex">

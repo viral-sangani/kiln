@@ -73,8 +73,8 @@ export default function DrawerDemo() {
       {QUEUE.map((item) => (
         <div key={item.plate} className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-body font-medium text-ink">{item.title}</p>
-            <p className="truncate text-label text-ink-muted">
+            <p className="text-body font-medium leading-5 text-ink">{item.title}</p>
+            <p className="text-label leading-5 text-ink-muted">
               Plate {item.plate} · {item.status}
             </p>
           </div>

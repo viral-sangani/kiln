@@ -44,7 +44,7 @@ const INBOX_ROWS = [
 /** The product shot: a small inbox drawn with Kiln parts, inside the hero's window frame. */
 function InboxShot() {
   return (
-    <HeroSectionWindow url="app.fieldnote.example/inbox" label="Fieldnote inbox, sample data">
+    <HeroSectionWindow url="fieldnote.example" label="Fieldnote inbox, sample data">
       <div className="grid grid-cols-[180px_minmax(0,1fr)] text-left @max-[640px]:grid-cols-1">
         <div className="grid content-start gap-1 border-r border-line-soft p-3 @max-[640px]:hidden">
           {[
@@ -66,7 +66,7 @@ function InboxShot() {
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-tint text-caption font-medium text-ink-muted">{row.from.charAt(0)}</span>
               <span className="grid min-w-0 flex-1">
                 <span className="text-label font-medium text-ink">{row.from}</span>
-                <span className="truncate text-label text-ink-muted">{row.subject}</span>
+                <span className="text-label text-ink-muted [overflow-wrap:anywhere]">{row.subject}</span>
               </span>
               <Badge size="sm" className="@max-[640px]:hidden">
                 {row.tag}

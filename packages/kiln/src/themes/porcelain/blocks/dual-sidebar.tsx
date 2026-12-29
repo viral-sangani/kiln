@@ -173,7 +173,7 @@ export interface DualSidebarProps extends Omit<ComponentProps<"aside">, "title">
   maxWidth?: number;
   /** auto docks it beside the page and floats it over the page below `overlayBelow`; docked and overlay force one. */
   layout?: "auto" | "docked" | "overlay";
-  /** With layout "auto", the viewport width in px below which the panel floats (default 768). */
+  /** With layout "auto", the width of the containing layout in px below which the panel floats (default 768). */
   overlayBelow?: number;
   /** Row height: 32 px, or 28 px when compact. */
   density?: "default" | "compact";
@@ -255,7 +255,20 @@ export function DualSidebar({
   const hideButton = useRef<HTMLButtonElement>(null);
 
   const hasRail = Boolean(rail);
-  const narrow = useViewportBelow(hasRail && layout === "auto" ? overlayBelow : false);
+  const phone = useViewportBelow(hasRail && layout === "auto" ? overlayBelow : false);
+  const [room, setRoom] = useState<number>();
+  // The sidebar itself shrinks to the icon rail in overlay mode. Measure its parent so opening the drawer
+  // neither changes the breakpoint nor caps the drawer at the width of the rail.
+  useEffect(() => {
+    const parent = root.current?.parentElement;
+    if (!parent || !hasRail || layout === "docked") return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry && entry.contentRect.width > 0) setRoom(entry.contentRect.width);
+    });
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, [hasRail, layout]);
+  const narrow = hasRail && layout === "auto" && (phone || (room !== undefined && room < overlayBelow));
   // A panel that would float over the page starts hidden, so a phone never opens on a covered page.
   const [panel, setPanel] = useControllableState(panelProp, hasRail && (layout === "overlay" || narrow) ? "hidden" : defaultPanel, onPanelChange);
   // Without a rail nothing could bring a hidden panel back, so it always shows.
@@ -492,7 +505,7 @@ export function DualSidebar({
       {...rest}
       aria-label={fillLabel(t.navigation, { title })}
       style={{ ...style } as CSSProperties}
-      className={`relative flex h-full rounded-panel-lg bg-inset text-ink ring-1 ring-line-soft ${overlay ? "" : "overflow-hidden"} ${className}`}
+      className={`relative flex h-full rounded-nested bg-inset text-ink ring-1 ring-line-soft ${overlay ? "" : "overflow-hidden"} ${className}`}
     >
       {rail && (
         <nav aria-label={railLabel} style={{ width: RAIL }} className={`flex shrink-0 flex-col items-center ${railClassName}`}>
@@ -538,7 +551,7 @@ export function DualSidebar({
         <div
           id={`${id}-panel`}
           inert={!open}
-          style={{ width: `min(${w}px, calc(100% - ${RAIL + 8}px))`, insetInlineStart: RAIL }}
+          style={{ width: room === undefined ? `min(${w}px, calc(100vw - ${RAIL + 8}px))` : Math.min(w, Math.max(0, room - RAIL - 8)), insetInlineStart: RAIL }}
           className={`absolute inset-y-0 z-30 rounded-e-panel border-e border-line-soft shadow-floating ${panelSurface} ${railEdge} ${slide} ${open ? "translate-x-0 opacity-100" : "pointer-events-none -translate-x-3 opacity-0 rtl:translate-x-3"} ${panelClassName}`}
         >
           {body}

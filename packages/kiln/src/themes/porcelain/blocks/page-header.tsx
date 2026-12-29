@@ -234,7 +234,14 @@ export function PageHeader({
           <div className="grid min-w-0 items-center [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:min-w-0">
             {breadcrumbs && breadcrumbs.length > 0 ? (
               <motion.div inert={condensed} initial={false} animate={condensed ? { opacity: 0, y: -8, filter: "blur(4px)" } : shown} transition={swap(!condensed)}>
-                <Breadcrumbs items={breadcrumbs} onNavigate={onBreadcrumbNavigate} size="sm" maxItems={4} labels={breadcrumbsLabels} />
+                <Breadcrumbs
+                  items={breadcrumbs}
+                  onNavigate={onBreadcrumbNavigate}
+                  size="sm"
+                  maxItems={4}
+                  labels={breadcrumbsLabels}
+                  className={breadcrumbs.length > 1 && breadcrumbs.at(-1)?.label === title ? "@max-[459px]:[&_li:has(>[aria-current=page])]:sr-only" : ""}
+                />
               </motion.div>
             ) : (
               <span aria-hidden />

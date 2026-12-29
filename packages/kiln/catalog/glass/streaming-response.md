@@ -79,7 +79,7 @@ export default function StreamingResponseDemo() {
   const streaming = reply.status === "streaming";
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-4">
-      <div tabIndex={0} role="region" aria-label="Answer" className="h-[360px] w-full overflow-y-auto rounded-panel bg-panel p-5 shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal">
+      <div tabIndex={0} role="region" aria-label="Answer" className="max-h-[32rem] w-full overflow-y-auto rounded-panel bg-panel p-5 shadow-resting outline-none focus-visible:ring-2 focus-visible:ring-signal">
         <StreamingResponse text={reply.text} status={reply.status} />
       </div>
       <div className="flex flex-wrap justify-center gap-2">

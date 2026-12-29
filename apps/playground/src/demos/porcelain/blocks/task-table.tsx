@@ -85,7 +85,7 @@ export default function TaskTableDemo() {
         }
       />
       <p className="px-1 text-label text-ink-muted" aria-live="polite">
-        {opened ? `Opened “${opened.title}”` : "Choose a task to open it."}
+        {opened && `Opened “${opened.title}”`}
       </p>
     </div>
   );

@@ -702,9 +702,11 @@ export function DispatchBoard({
     const track = el.scrollWidth - nameColumn;
     const shown = el.clientWidth - nameColumn;
     const x = (minutes: number) => ((minutes - dayStart * 60) / ((dayEnd - dayStart) * 60)) * track;
-    // Today: the now line a third of the way in, so the last hour and the next few both show. Otherwise the first visit.
+    // On narrow boards, start at the hour boundary so the sticky name column leaves active visits readable.
     const nowAt = now && sameDay(now, date) ? minutesOf(now) : null;
-    const target = nowAt !== null && nowAt >= dayStart * 60 && nowAt <= dayEnd * 60 ? x(nowAt) - shown / 3 : x(firstStart !== null ? firstStart - 30 : dayStart * 60);
+    const target = nowAt !== null && nowAt >= dayStart * 60 && nowAt <= dayEnd * 60
+      ? shown < 240 ? Math.max(x(Math.floor(nowAt / 60) * 60), x(nowAt) - shown * 0.75) : x(nowAt) - shown / 3
+      : x(firstStart !== null ? firstStart - 30 : dayStart * 60);
     el.scrollLeft = Math.max(0, target);
   });
   const selectedVisit = selected ? visits.find((v) => v.id === selected.id) : undefined;
@@ -845,7 +847,7 @@ export function DispatchBoard({
           <div ref={scroller} className="overflow-x-auto rounded-control bg-panel shadow-hairline [scrollbar-width:thin]">
             <div role="table" aria-label={fillLabel(t.dayTable, { caption })} className="min-w-[1000px] @3xl:min-w-[1080px]">
               <div role="row" className="grid h-8 grid-cols-[136px_minmax(0,1fr)] @md:grid-cols-[168px_minmax(0,1fr)] border-b border-line-faint @3xl:grid-cols-[208px_minmax(0,1fr)]">
-                <div role="columnheader" className="sticky start-0 z-30 flex min-w-0 items-center border-e border-line-faint bg-inset px-3.5 text-caption leading-4 text-ink-muted">
+                <div role="columnheader" className="sticky start-0 z-30 flex min-w-0 items-center border-e border-line-faint bg-sheet px-3.5 text-caption leading-4 text-ink-muted">
                   <span className="truncate">{groupBy === "people" ? t.personColumn(personLabel.one) : t.clientServiceColumn}</span>
                 </div>
                 <div role="columnheader" className="relative text-caption leading-4 text-ink-muted">
@@ -867,7 +869,7 @@ export function DispatchBoard({
               </div>
 
               <div role="row" className="grid h-16 grid-cols-[136px_minmax(0,1fr)] @md:grid-cols-[168px_minmax(0,1fr)] border-b border-line-faint @3xl:grid-cols-[208px_minmax(0,1fr)]">
-                <div role="rowheader" className="sticky start-0 z-30 flex min-w-0 items-center gap-2.5 border-e border-line-faint bg-inset px-3.5">
+                <div role="rowheader" className="sticky start-0 z-30 flex min-w-0 items-center gap-2.5 border-e border-line-faint bg-sheet px-2 @md:px-3.5">
                   <span className={`hidden size-8 shrink-0 place-items-center rounded-chip @md:grid ${tone.tile}`}>
                     <SummaryIcon aria-hidden size={16} strokeWidth={1.75} />
                   </span>
@@ -884,7 +886,7 @@ export function DispatchBoard({
 
               {rows.map((row) => (
                 <div key={row.key} role="row" className="grid h-14 grid-cols-[136px_minmax(0,1fr)] @md:grid-cols-[168px_minmax(0,1fr)] border-b border-line-faint last:border-b-0 @3xl:grid-cols-[208px_minmax(0,1fr)]">
-                  <div role="rowheader" className="sticky start-0 z-30 flex min-w-0 items-center gap-2.5 border-e border-line-faint bg-inset px-3.5">
+                  <div role="rowheader" className="sticky start-0 z-30 flex min-w-0 items-center gap-2.5 border-e border-line-faint bg-sheet px-2 @md:px-3.5">
                     {/* On a phone the name needs the room more than the face does. */}
                     <span className="hidden shrink-0 @md:block">
                       {groupBy === "people" ? (
@@ -938,7 +940,7 @@ export function DispatchBoard({
               <caption className="sr-only">{fillLabel(t.weekTable, { caption })}</caption>
               <thead>
                 <tr className="h-8 border-b border-line-faint text-caption leading-4 text-ink-muted">
-                  <th scope="col" className="sticky start-0 z-10 w-[208px] border-e border-line-faint bg-inset px-3.5 text-start font-normal">
+                  <th scope="col" className="sticky start-0 z-10 w-[208px] border-e border-line-faint bg-sheet px-3.5 text-start font-normal">
                     {groupBy === "people" ? t.personColumn(personLabel.one) : t.clientHoursColumn}
                   </th>
                   {weekDays.map((d) => {
@@ -954,7 +956,7 @@ export function DispatchBoard({
               <tbody>
                 {weekRows.map((row) => (
                   <tr key={row.key} className="h-14 border-b border-line-faint last:border-b-0">
-                    <th scope="row" className="sticky start-0 z-10 border-e border-line-faint bg-inset px-3.5 text-start font-normal">
+                    <th scope="row" className="sticky start-0 z-10 border-e border-line-faint bg-sheet px-3.5 text-start font-normal">
                       <span className="flex items-center gap-2.5">
                         <Avatar name={row.title} src={row.src} size="sm" shape={groupBy === "people" ? "circle" : "square"} className="shrink-0" aria-hidden />
                         <span className="min-w-0">
@@ -1125,14 +1127,15 @@ function VisitBlock({
         aria-expanded={open}
         aria-label={fillLabel(t.visit, { client: visit.client, start: clockFull(visit.start), end: clockFull(visit.end), status: t.statuses[visit.status] })}
         onClick={(e) => onToggle(e.currentTarget)}
-        className={`absolute inset-y-2 z-10 flex min-w-0 cursor-pointer flex-col justify-center overflow-hidden rounded-chip px-2 text-start transition-[box-shadow,translate] duration-150 hover:-translate-y-px hover:shadow-resting motion-reduce:transition-none ${s.block} ${
+        className={`@container/visit absolute inset-y-2 z-10 flex min-w-0 cursor-pointer flex-col justify-center overflow-hidden rounded-chip px-2 text-start transition-[box-shadow,translate] duration-150 hover:-translate-y-px hover:shadow-resting motion-reduce:transition-none ${s.block} ${
           open ? "z-20 shadow-floating outline-2 outline-offset-1 outline-signal" : ""
         } ${flash ? "outline-2 outline-offset-1 outline-positive" : ""} ${focusRing}`}
         style={{ left: `calc(${pct(minutesOf(visit.start))} + 2px)`, width: `calc(${pct(minutesOf(visit.end))} - ${pct(minutesOf(visit.start))} - 4px)` }}
       >
         <span className="flex min-w-0 items-center gap-1 text-label font-medium leading-4">
           {visit.status === "completed" ? <Check aria-hidden size={12} strokeWidth={2.5} className="shrink-0 text-ink-muted" /> : null}
-          <span className="truncate">{label}</span>
+          <span className="@[4.75rem]/visit:hidden">{label.split(" ")[0]}</span>
+          <span className="hidden truncate @[4.75rem]/visit:block">{label}</span>
         </span>
         <span className={`truncate text-caption leading-4 tabular-nums ${s.time}`}>{time}</span>
       </button>

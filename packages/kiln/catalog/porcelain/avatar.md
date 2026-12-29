@@ -65,14 +65,14 @@ export default function AvatarDemo() {
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-end gap-3 border-t border-line pt-4">
+      <div className="flex flex-wrap items-end gap-1.5 border-t border-line pt-4 @md:gap-3">
         <Avatar name="Kwame Asante" size="xs" />
         <Avatar name="Rosa Villanueva" size="sm" status="away" />
         <Avatar name="Teodor Nilsson" size="md" />
         <Avatar name="Hina Qureshi" size="lg" status="busy" />
         <Avatar size="lg" aria-label="Walk-in visitor" />
-        <Avatar name="Fernway Nursery" shape="square" size="lg" logo={<FernwayLogo />} />
-        <Avatar name="Seed library" shape="square" size="lg" />
+        <Avatar name="Fernway Nursery" shape="square" size="md" logo={<FernwayLogo />} />
+        <Avatar name="Seed library" shape="square" size="md" />
       </div>
       <div className="flex flex-col gap-2 border-t border-line pt-4">
         <div className="flex items-center justify-between gap-3">

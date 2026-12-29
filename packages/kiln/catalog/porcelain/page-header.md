@@ -112,9 +112,9 @@ export default function PageHeaderDemo() {
           current === "issues" ? (
             <ul className="m-0 list-none p-0">
               {issues.map((issue) => (
-                <li key={issue.id} className="flex min-h-[52px] items-center gap-3 border-b border-line-soft text-body last:border-b-0">
+                <li key={issue.id} className="flex min-h-[52px] items-center gap-3 border-b border-line-soft py-2 text-body last:border-b-0">
                   <span className="w-[72px] shrink-0 text-label tabular-nums text-ink-faint">{issue.id}</span>
-                  <span className="min-w-0 flex-1 truncate text-ink">{issue.title}</span>
+                  <span className="min-w-0 flex-1 text-ink [overflow-wrap:anywhere]">{issue.title}</span>
                 </li>
               ))}
             </ul>
@@ -139,9 +139,9 @@ export default function PageHeaderDemo() {
               ))}
             </ul>
           ) : (
-            <div className="grid min-h-[600px] content-start gap-4 text-body leading-[22px] text-ink-muted">
-              <p className="m-0 max-w-[60ch]">Three of five milestones are done. Scroll this body: the header condenses to one row, and its title leads back to the top.</p>
-              <p className="m-0 max-w-[60ch]">Narrow the window: Follow and Share update fold into the More actions menu, and New issue keeps its icon.</p>
+            <div className="grid content-start gap-4 text-body leading-[22px] text-ink-muted">
+              <p className="m-0 max-w-[60ch]">Three of five milestones are done. The shorter signup flow is live for the pilot group.</p>
+              <p className="m-0 max-w-[60ch]">Next up are the invitation flow and updated welcome emails.</p>
             </div>
           )
         }

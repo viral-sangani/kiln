@@ -280,7 +280,7 @@ export function CommandHero({
                       >
                         <span
                           aria-hidden
-                          className={`grid size-8 shrink-0 place-items-center rounded-control-xs transition-colors duration-150 [&_svg]:size-4 ${
+                          className={`grid size-8 shrink-0 place-items-center rounded-mini transition-colors duration-150 [&_svg]:size-4 ${
                             selected ? "bg-signal-wash text-signal-ink shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--kiln-signal)_40%,transparent)]" : "bg-panel text-ink-muted shadow-control"
                           }`}
                         >
@@ -288,7 +288,7 @@ export function CommandHero({
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate text-body font-medium leading-5 text-ink">{item.label}</span>
-                          {item.description && <span className="truncate text-caption leading-4 text-ink-muted">{item.description}</span>}
+                          {item.description && <span className="line-clamp-2 text-caption leading-4 text-ink-muted [overflow-wrap:anywhere]">{item.description}</span>}
                         </span>
                         {selected && (
                           <span aria-hidden className="hidden shrink-0 items-center gap-1.5 text-caption leading-4 text-ink-muted @sm:flex">

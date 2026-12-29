@@ -2,7 +2,7 @@
 
 import { TaskCheck } from "@kilnui/react/porcelain";
 import { CircleDot, Code, FolderKanban, GitPullRequest, House, Inbox, Palette, Receipt, Smartphone } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   WorkspaceSidebar,
   type WorkspaceSidebarSection,
@@ -72,7 +72,7 @@ const WORKSPACE_SECTIONS: WorkspaceSidebarSection[] = [
 
 const TASKS = [
   { id: "site", title: "Map the new navigation", owner: "Lucía", views: ["website-roadmap", "my-issues", "design-system", "reviews"] },
-  { id: "search", title: "Test search on small screens", owner: "Kai", views: ["website-roadmap", "inbox", "engineering"] },
+  { id: "search", title: "Test mobile search", owner: "Kai", views: ["website-roadmap", "inbox", "engineering"] },
   { id: "cta", title: "Review the checkout flow", owner: "Tara", views: ["website-roadmap", "inbox", "billing", "design-critiques"] },
   { id: "copy", title: "Sign off on launch copy", owner: "Lucía", views: ["website-roadmap", "my-issues", "website-specs"] },
   { id: "push", title: "Fix duplicate push alerts", owner: "Kai", views: ["mobile-releases", "mobile-board", "inbox", "engineering"] },
@@ -81,15 +81,33 @@ const TASKS = [
 ];
 
 export default function WorkspaceSidebarDemo() {
+  const frame = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const next = entry.contentRect.width < 540;
+      if (next !== compact) {
+        setCompact(next);
+        setCollapsed(next);
+      }
+    });
+    observer.observe(frame.current!);
+    return () => observer.disconnect();
+  }, [compact]);
   const [sections, setSections] = useState(WORKSPACE_SECTIONS);
   const [active, setActive] = useState({ id: "website-roadmap", label: "Roadmap" });
   const [workspace, setWorkspace] = useState("copperline");
   const [done, setDone] = useState<Record<string, boolean>>({ "copperline/site": true });
   const tasks = TASKS.filter((task) => active.id === "home" || task.views.includes(active.id));
   return (
-    <div className="flex h-[620px] gap-3 rounded-nested bg-page kiln-glass-canvas p-2 ring-1 ring-line-soft">
+    <div ref={frame} className="kiln-glass-canvas flex h-[620px] gap-2 rounded-panel-lg bg-page p-2">
       <WorkspaceSidebar
         headingLevel={3}
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
+        className={`rounded-[max(0px,calc(var(--kiln-radius-panel-lg)-0.5rem))]! ${compact && !collapsed ? "min-w-full max-w-full" : ""}`}
         workspaces={WORKSPACES}
         workspaceId={workspace}
         onWorkspaceChange={setWorkspace}
@@ -98,6 +116,7 @@ export default function WorkspaceSidebarDemo() {
         onNavigate={(item, event) => {
           event.preventDefault();
           setActive({ id: item.id, label: item.label });
+          if (compact) setCollapsed(true);
         }}
         onItemCreate={(sectionId, label) =>
           setSections((list) =>
@@ -110,7 +129,7 @@ export default function WorkspaceSidebarDemo() {
         }
         user={{ name: "Lucía Ferrer", detail: "lucia@copperline.studio" }}
       />
-      <div className="kiln-glass-panel min-w-0 flex-1 overflow-y-auto rounded-panel bg-panel p-4 shadow-resting">
+      <div hidden={compact && !collapsed} className="kiln-glass-panel min-w-0 flex-1 overflow-y-auto rounded-[max(0px,calc(var(--kiln-radius-panel-lg)-0.5rem))] bg-panel p-3 shadow-resting @md:p-4">
         <p className="truncate text-caption text-ink-muted">{WORKSPACES.find((item) => item.id === workspace)?.name}</p>
         <h3 className="mb-4 truncate text-title font-medium leading-7 text-ink">{active.label}</h3>
         <div className="flex flex-col gap-2">

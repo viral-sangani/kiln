@@ -16,17 +16,17 @@ import type { Hand } from "./engine";
  * (LayerContainer in Live.tsx).
  */
 const ROOM: Record<string, number> = {
-  "overlays/dialog": 340,
+  "overlays/dialog": 400,
   "overlays/alert-dialog": 300,
-  "overlays/drawer": 340,
+  "overlays/drawer": 440,
   "overlays/bottom-sheet": 360,
-  "overlays/command-palette": 360,
+  "overlays/command-palette": 420,
   "overlays/lightbox": 340,
   "overlays/context-menu": 300,
   "overlays/bloom-menu": 280,
   "overlays/hover-card": 320,
   "overlays/tooltip": 160,
-  "feedback/toast": 260,
+  "feedback/toast": 350,
 };
 
 /**
@@ -34,6 +34,13 @@ const ROOM: Record<string, number> = {
  * shows. These demos stand at the top of the box, not in the middle, so all of the room is where the layer goes.
  */
 const HANGS: Record<string, number> = {
+  "actions/bell-button": 460,
+  "actions/split-button": 340,
+  "text-entry/currency-input": 410,
+  "text-entry/phone-input": 430,
+  "text-entry/chip-input": 395,
+  "text-entry/mention-input": 460,
+  "text-entry/morphing-search": 450,
   "overlays/dropdown-menu": 340,
   "overlays/popover": 340,
   "choice/select": 430,
@@ -44,6 +51,7 @@ const HANGS: Record<string, number> = {
   "date-time/date-range-picker": 490,
   "date-time/time-picker": 420,
   "navigation/user-menu": 435,
+  "feedback/notification-center": 520,
 };
 
 /** Whether a demo's layer hangs below what opens it. */

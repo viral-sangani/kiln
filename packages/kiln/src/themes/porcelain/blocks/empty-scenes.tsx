@@ -303,6 +303,7 @@ export function EmptyScenes({
               <SegmentedControl
                 size="sm"
                 aria-label={pickerLabel}
+                className="@max-sm:[&_[role=radio]]:px-1.5"
                 options={scenes.map((item) => ({ value: item.id, label: item.label }))}
                 value={scene.id}
                 onValueChange={choose}

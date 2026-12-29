@@ -555,10 +555,10 @@ export function SearchInput({
               transition={spring}
               // keeps focus in the field while the pointer picks a search
               onMouseDown={(e) => e.preventDefault()}
-              className="absolute inset-x-0 top-[calc(100%+6px)] z-30 min-w-56 origin-top rounded-menu bg-panel p-1.5 shadow-resting dark:shadow-hairline"
+              className="absolute inset-x-0 top-[calc(100%+8px)] z-30 min-w-56 origin-top rounded-menu bg-panel p-2 shadow-resting dark:shadow-hairline"
             >
               {menuSkin?.layer}
-              <div id={`${uid}-heading`} className="px-2.5 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-faint">
+              <div id={`${uid}-heading`} className="px-2 pb-1 pt-1.5 text-caption font-medium leading-4 text-ink-faint">
                 {text.recent}
               </div>
               <ul role="listbox" id={listId} aria-labelledby={`${uid}-heading`} className="flex flex-col gap-0.5">
@@ -576,7 +576,7 @@ export function SearchInput({
                       transition={spring}
                       onPointerMove={() => i !== hot && setActive(i)}
                       onClick={() => submit(r)}
-                      className={`group/row flex h-9 cursor-pointer items-center gap-2.5 rounded-control-sm ps-2.5 pe-1 transition-colors ${i === hot ? "bg-ink/5" : ""}`}
+                      className={`group/row flex h-9 cursor-pointer items-center gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] ps-2 pe-1 transition-colors ${i === hot ? "bg-ink/5" : ""}`}
                     >
                       <Clock aria-hidden size={16} strokeWidth={1.5} className="shrink-0 text-ink-faint" />
                       <span className="min-w-0 flex-1 truncate text-body leading-5 text-ink-muted">

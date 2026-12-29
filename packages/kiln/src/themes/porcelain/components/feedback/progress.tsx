@@ -167,13 +167,13 @@ export function Progress({
   return (
     <div {...aria} {...rest} className={`flex w-full flex-col ${l.gap} ${className}`}>
       {(label || valueNode) && (
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
           {label && (
-            <span id={labelId} className={`min-w-0 truncate font-medium tracking-[-0.003em] text-ink ${l.label}`}>
+            <span id={labelId} className={`min-w-0 wrap-anywhere font-medium tracking-[-0.003em] text-ink ${l.label}`}>
               {label}
             </span>
           )}
-          {valueNode && <span className={`ms-auto shrink-0 tabular-nums text-ink-muted ${l.value}`}>{valueNode}</span>}
+          {valueNode && <span className={`ms-auto min-w-0 text-end wrap-anywhere tabular-nums text-ink-muted ${l.value}`}>{valueNode}</span>}
         </div>
       )}
 

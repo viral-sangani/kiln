@@ -134,7 +134,7 @@ export function Delta({ value, goodDirection = "up", unit = "%", comparison, loc
   const tone = better === null ? "text-ink-muted" : better ? "text-positive-ink" : "text-critical-ink";
   const text = `${shown > 0 ? "+" : shown < 0 ? "−" : ""}${Math.abs(shown).toLocaleString(locale, { maximumFractionDigits: 1 })}${unit}`;
   return (
-    <span className={`inline-flex items-center gap-1 text-label leading-5 ${className}`}>
+    <span className={`inline-flex flex-wrap items-center gap-x-1 text-label leading-5 ${className}`}>
       <span className={`inline-flex items-center gap-0.5 font-medium tabular-nums ${tone}`}>
         {!flat && (shown > 0 ? <ArrowUpRight aria-hidden size={14} strokeWidth={2} /> : <ArrowDownRight aria-hidden size={14} strokeWidth={2} />)}
         <span dir="ltr">{text}</span>

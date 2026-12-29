@@ -50,7 +50,7 @@ export default function NumberInputDemo() {
       <ul className="flex flex-col divide-y divide-line">
         {lines.map((part) => (
           <li key={part.id} className="flex items-center gap-3 py-2">
-            <span className="min-w-0 flex-1 truncate text-body text-ink">{part.name}</span>
+            <span className="min-w-0 flex-1 text-body text-ink">{part.name}</span>
             <NumberInput
               variant="pill"
               size="sm"

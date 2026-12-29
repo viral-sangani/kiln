@@ -363,8 +363,8 @@ export function PhoneInput({
     const el = activeCountry && document.getElementById(`${uid}-option-${activeCountry.code}`);
     if (!open || !box || !el) return;
     const top = el.offsetTop - box.offsetTop;
-    if (top < box.scrollTop + 6) box.scrollTop = top - 6;
-    else if (top + el.offsetHeight > box.scrollTop + box.clientHeight - 6) box.scrollTop = top + el.offsetHeight - box.clientHeight + 6;
+    if (top < box.scrollTop) box.scrollTop = top;
+    else if (top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + el.offsetHeight - box.clientHeight;
   }, [open, activeCountry, uid]);
 
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -515,10 +515,10 @@ export function PhoneInput({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.12 } }}
               transition={spring}
-              className="absolute start-0 top-[calc(100%+6px)] z-30 flex w-full min-w-[260px] origin-top-left rtl:origin-top-right flex-col gap-1.5 rounded-menu bg-panel p-1.5 shadow-resting dark:shadow-hairline"
+              className="absolute start-0 top-[calc(100%+8px)] z-30 flex w-full min-w-[260px] origin-top-left rtl:origin-top-right flex-col gap-2 rounded-menu bg-panel p-2 shadow-resting dark:shadow-hairline"
             >
               {menuSkin?.layer}
-              <label className="flex h-9 shrink-0 items-center gap-2 rounded-control-sm bg-inset px-2.5">
+              <label className="flex h-9 shrink-0 items-center gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] bg-inset px-2">
                 <Search aria-hidden size={16} strokeWidth={1.5} className="shrink-0 text-ink-faint" />
                 <input
                   ref={search}
@@ -542,7 +542,7 @@ export function PhoneInput({
                 />
               </label>
               {/* Scrolls inside its own padding, so the highlight is never cut. */}
-              <div ref={list} role="listbox" id={listId} aria-label={words.countries} className="-mx-1.5 -mb-1.5 flex max-h-[232px] flex-col gap-0.5 overflow-y-auto overscroll-contain px-1.5 pb-1.5">
+              <div ref={list} role="listbox" id={listId} aria-label={words.countries} className="flex max-h-[226px] flex-col gap-0.5 overflow-y-auto overscroll-contain">
                 {shown.map((c) => {
                   const on = c.code === country.code;
                   const hot = c === activeCountry;
@@ -556,7 +556,7 @@ export function PhoneInput({
                       onMouseDown={(e) => e.preventDefault()}
                       onPointerMove={() => !hot && setActive(shown.indexOf(c))}
                       onClick={() => pick(c)}
-                      className={`flex min-h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-control-sm px-2.5 py-2 transition-colors ${
+                      className={`flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-[max(0px,calc(var(--kiln-radius-menu)-0.5rem))] px-2 py-2 transition-colors ${
                         on ? (hot ? "bg-ink/15" : "bg-ink/10") : hot ? "bg-ink/5" : ""
                       }`}
                     >
@@ -589,7 +589,7 @@ export function PhoneInput({
             transition={spring}
             className="overflow-hidden"
           >
-            <p id={msgId} aria-live="polite" className={`pt-1.5 text-label leading-5 ${invalid ? "text-critical-ink" : "text-ink-muted"}`}>
+            <p id={msgId} aria-live="polite" className={`pt-1.5 text-label leading-5 ${open ? "opacity-0" : ""} ${invalid ? "text-critical-ink" : "text-ink-muted"}`}>
               {message}
             </p>
           </motion.div>
