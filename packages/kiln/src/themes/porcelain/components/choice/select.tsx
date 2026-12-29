@@ -218,7 +218,7 @@ function PopoverSelect({
   ...rest
 }: SelectProps) {
   const menuSkin = useSkin("menu", "float");
-  const fieldSkin = useSkin("field", "control");
+  const fieldSkin = useSkin("field", "picker");
   const uid = useId();
   const triggerId = id ?? `${uid}-trigger`;
   const labelId = `${uid}-label`;

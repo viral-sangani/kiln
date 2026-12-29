@@ -6,9 +6,9 @@
  * tokens, text contrast and moving selections. See THIRD_PARTY_NOTICES.md.
  */
 
-import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SkinContext, type Skin, type SkinPart } from "../../../core/skin.js";
-import { GlassLayer, followGlass, type GlassOptics } from "./glass-layer.js";
+import { GlassLayer, GlassSwap, followGlass, type GlassOptics } from "./glass-layer.js";
 
 // No glass over plain content or semantic fills. Pressable primary actions use the
 // host's own colour and a shaded bevel. Text-bearing panels use the denser frosted lens.
@@ -19,7 +19,8 @@ const GLASS_LOOKS: Record<SkinPart, ReadonlySet<string>> = {
   menu: new Set(["float"]),
   popover: new Set(["panel"]),
   dialog: new Set(["panel"]),
-  field: new Set(["control"]),
+  field: new Set(["control", "picker"]),
+  track: new Set(["segmented", "tabs"]),
   group: new Set(["control"]),
   lens: new Set(["selection", "thumb", "metric"]),
   panel: new Set(["panel", "bar", "rail"]),
@@ -28,7 +29,6 @@ const GLASS_LOOKS: Record<SkinPart, ReadonlySet<string>> = {
 const FLOATING: ReadonlySet<SkinPart> = new Set(["menu", "popover", "dialog"]);
 
 // Tint floors are mirrored by the glass-clear-fill tokens for the contrast checks.
-const CONTROL_TINT = 0.59;
 const CARD_TINT = 0.62;
 const FLOAT_TINT = 0.9;
 
@@ -41,6 +41,25 @@ const CONTROL_OPTICS: GlassOptics = {
   dark: { tint: 0.48 },
 };
 const FIXED_OPTICS: GlassOptics = { ...CONTROL_OPTICS, shadow: 0 };
+// A track stays still. Its separate travelling lens supplies the only moving light.
+// Only pages with an interactive track need the lens. The flat highlight stays
+// visible while it loads, on the server and if the chunk is unavailable.
+function MovingLens({ value }: { value?: string }) {
+  const [lens, setLens] = useState<typeof import("./glass-lens.js") | null>(null);
+  useEffect(() => {
+    let mounted = true;
+    import("./glass-lens.js").then((module) => {
+      if (mounted) setLens(module);
+    }, () => { /* Keep the CSS selection. */ });
+    return () => { mounted = false; };
+  }, []);
+  return lens ? <lens.GlassLens value={value ?? null} surface="hybrid" /> : null;
+}
+
+const TRACK_OPTICS: GlassOptics = { pointerLight: false, shadow: 0 };
+const FIELD_OPTICS: GlassOptics = { shadow: 0 };
+const swap = (content: ReactNode) => <GlassSwap>{content}</GlassSwap>;
+
 const CARD_OPTICS: GlassOptics = {
   bendMode: "bezel",
   refraction: 1.75,
@@ -119,6 +138,17 @@ export function GlassSurfaces({ children, disabled = false }: GlassSurfacesProps
         if (!GLASS_LOOKS[part].has(look)) return null;
         const host = { "data-glass-host": "", "data-kiln-glass": part, "data-kiln-look": look };
         const moved = off ? undefined : followGlass;
+        if (part === "track") {
+          return {
+            host,
+            layer: (
+              <>
+                <GlassLayer surface="hybrid" optics={TRACK_OPTICS} swell={false} disabled={off} />
+                {!off && !options.disabled && <MovingLens value={options.value} />}
+              </>
+            ),
+          };
+        }
         if (part === "lens") {
           if (look === "metric") {
             return { host, moved, layer: <GlassLayer material="clear" tint={CARD_TINT} blur={5} optics={METRIC_OPTICS} swell={false} disabled={off} /> };
@@ -140,7 +170,7 @@ export function GlassSurfaces({ children, disabled = false }: GlassSurfacesProps
           };
         }
         if (part === "field" || part === "group") {
-          return { host, moved, layer: <GlassLayer material="clear" tint={CONTROL_TINT} blur={4} swell={false} disabled={off} optics={FIXED_OPTICS} /> };
+          return { host, moved, layer: <GlassLayer surface="hybrid" swell={false} disabled={off} optics={FIELD_OPTICS} /> };
         }
         if (part === "card" || part === "panel") {
           return { host, moved, layer: <GlassLayer material="clear" tint={CARD_TINT} blur={5} swell={false} disabled={off} optics={CARD_OPTICS} /> };
@@ -151,7 +181,8 @@ export function GlassSurfaces({ children, disabled = false }: GlassSurfacesProps
         const tinted = look === "primary" || look === "solid" || look === "danger";
         return {
           host,
-          layer: <GlassLayer material={tinted ? "tinted" : "clear"} tint={CONTROL_TINT} blur={2} swell={!options.disabled} disabled={off} optics={CONTROL_OPTICS} />,
+          swap: off ? undefined : swap,
+          layer: <GlassLayer material={tinted ? "tinted" : "clear"} surface="hybrid" swell={!options.disabled} disabled={off} />,
         };
       },
     }),

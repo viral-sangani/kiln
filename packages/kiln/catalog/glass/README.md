@@ -8,12 +8,12 @@ Best for: consumer apps and media players; dashboards and widgets over imagery o
 
 ## Look
 
-- **Surfaces**: WebGL2 draws the rims of controls, floating layers and compact cards. Input fields stay still while you type. Slider thumbs, switch knobs and selected tabs magnify the track below. Large panes, sidebars and tables use CSS frost to keep text legible.
+- **Surfaces**: Clear controls blur the backdrop and reflect nearby colors along the rim. Primary and destructive buttons use tinted glass. A single frosted track supports a flat selection that lifts into a moving lens.
 - **Colour**: Cool neutral glass that takes its tint from what is behind it, one adjustable accent (signal, a clear system blue at hue 252), green, amber and red for status, plain ink for AI, and chart series in a fixed order: the accent, coral, teal, ochre, orchid (a warm or green accent leads the series in a deep tone, in Light, or a pale one, in Dark).
-- **Shape**: Soft and continuous: 14 px controls, 18 px menus, 24 px panels and 30 px sheets, all scaled by one roundness dial.
+- **Shape**: Pill buttons, segmented controls and select triggers, 18px menus, 24px panels and 30px sheets. Use shape="rounded" on buttons and segmented controls to opt into smaller corners.
 - **Depth**: Controls refract the backdrop near their edges. Tinted actions keep their fill. A moving highlight follows the pointer, and floating layers cast a soft shadow.
 - **Type**: Tailwind's default system sans stack; 13 to 14 px interface text in a cool near-black (Light) or near-white (Dark) that stays AA over the glass.
-- **Motion**: Buttons swell on hover and press. Moving lenses follow their controls. Reduced motion disables the springs.
+- **Motion**: Buttons swell, stretch under a drag and spring back. Segmented controls and pill tabs temporarily magnify labels as the selection moves. Reduced motion keeps the highlight still.
 
 ## Setup
 
@@ -505,7 +505,8 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - Arc free components and blocks (https://github.com/kuratlielia/uiarc), MIT, © 2026 Elia Kuratli, commit 8302b52: dialogs, drawers, sheets, menus and the command palette; calendars and pickers; tables, filters and the JSON viewer; editors, file drops and other inputs; sliders and toggles; toasts; most charts; text effects; comments, reactions and notifications; steppers, countdowns and onboarding; marketing, content and sign-in blocks. Restyled onto Porcelain tokens.
 - beUI free components (https://github.com/starc007/ui-components), MIT, © 2026 Saurabh Chauhan, commit 76c1804: the AI chat and agent components; buttons and micro-interactions; media, gesture and container components; text effects, sidebars, the data grid and social pieces; parts of the menus, selects, command palette, colour picker and several charts. Restyled onto Porcelain tokens.
 - Panelo UI free blocks (https://github.com/raycanvas-ai/paneloui), MIT, © 2026 Raycanvas, commit e619cf0: blocks rebuilt from Porcelain components (sign-in and sign-up, settings, sidebars, planner, tables, dashboards, work, CRM and profile pages) and a few chart components.
-- Liquid Glass UI (https://github.com/bilalgursen/liquid-glass), MIT, © 2026 Bilal Abdullah Gürşen, commit ce60ac1: the WebGL2 glass engine (engine.ts, glass-layer.tsx, dom-snapshot.ts, vendored into liquid/) and the button and card optics: what Button, IconButton, Card and the Dropdown menu, Context menu, Popover and Dialog panels draw.
+- Liquid Glass UI (https://github.com/bilalgursen/liquid-glass), MIT, © 2026 Bilal Abdullah Gürşen, commit 64e8148: WebGL2 engine, DOM snapshot, surface rendering, backdrop adaptation, moving selection lens and label transitions.
+- unzoid Liquid Glass (https://github.com/unzoid/liquid-glass), MIT, © 2026 Glass HQ and unzoid, © 2026 ktiays (UiUi), © 2025–2026 ktiays (IPR), © 2024–Present ktiays (Respring), commit 918891d: Frost and tone adaptation inside Liquid Glass UI's hybrid surface.
 - Glisse (https://github.com/0kzh/glisse), MIT, © 2026 Kelvin Zhang: credited inside Liquid Glass UI's engine: the bezel bend and its rim light, which Kiln's cards use, and the card's tint, frost and saturation.
 - Glass HQ liquid-glass 0.0.2 (https://github.com/Glass-HQ/liquid-glass), MIT, © 2026 Glass HQ: credited inside Liquid Glass UI's engine: the light under the pointer and the pull after a drag.
 - Liquid Glass Studio (https://github.com/iyinchao/liquid-glass-studio), MIT, © 2024 Charles Yin: credited inside Liquid Glass UI's engine: the fusion of nearby glass shapes.

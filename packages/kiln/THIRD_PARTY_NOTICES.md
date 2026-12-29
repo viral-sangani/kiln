@@ -11,13 +11,12 @@ and the wrapper code in `liquid/surfaces.tsx`) are original Kiln work.
 
 ## Liquid Glass UI: WebGL glass engine (MIT)
 
-- Source: <https://github.com/bilalgursen/liquid-glass>, directory `src/components/liquid-glass/`, commit `ce60ac1`.
+- Source: <https://github.com/bilalgursen/liquid-glass>, directory `src/components/liquid-glass/`, commit `64e8148`.
   Site: <https://liquidglass.onemorethink.dev>. The license review is in the repository's
   `docs/liquid-glass-license-review.md`.
-- Used in: `src/themes/glass/liquid/engine.ts`, `glass-layer.tsx` and `dom-snapshot.ts`, vendored from the upstream
-  files of the same names (each header names Kiln's changes), and `src/themes/glass/liquid/surfaces.tsx`, whose
-  card and control optics are the values of upstream's `glass-card.tsx` and button (the card bends in the engine's
-  `bezel` mode, Glisse's, instead of `radial`).
+- Used in: `src/themes/glass/liquid/engine.ts`, `glass-layer.tsx`, `dom-snapshot.ts`, `glass-adapt.ts`,
+  `glass-surface.tsx` and `glass-lens.tsx`. The files carry local adaptation notes. The card optics in
+  `surfaces.tsx` use Glisse’s bezel mode.
 - Not included: the other upstream components, the documentation site and its artwork, sponsors' logos, and
   UI SDK (`@ui-sdk/*`), which the vendored files do not use.
 
@@ -55,12 +54,18 @@ Liquid Glass UI's source says these parts of the engine come from other MIT proj
   after a drag, and the motion of a surface that opens (`engine.ts`).
 - Liquid Glass Studio, <https://github.com/iyinchao/liquid-glass-studio>: the fusion of glass shapes that come near
   each other (`engine.ts`).
+- unzoid, <https://github.com/unzoid/liquid-glass> at `918891d`, including UiUi, IPR and Respring by ktiays.
+  The hybrid and frosted surfaces use this material and its adaptation logic.
 
 ```
 MIT License
 
 Copyright (c) 2026 Kelvin Zhang (Glisse)
-Copyright (c) 2026 Glass HQ (liquid-glass)
+Copyright (c) 2026 Glass HQ
+Copyright (c) 2026 unzoid
+Copyright (c) 2026 ktiays (UiUi)
+Copyright (c) 2025-2026 ktiays (IPR)
+Copyright (c) 2024-Present ktiays (Respring)
 Copyright (c) 2024 Charles Yin (Liquid Glass Studio)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

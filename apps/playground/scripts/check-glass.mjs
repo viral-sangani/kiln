@@ -63,12 +63,13 @@ async function visit(path, mode, width, theme = "glass") {
 }
 
 const cases = [
-  ["blocks", "lens", "selection"],
+  ["blocks", "track", "segmented"],
   ["actions/button", "button", "primary"],
   ["actions/icon-button", "icon-button", "solid"],
   ["actions/toolbar", "group", "control", 390],
   ["text-entry/input", "field", "control"],
-  ["navigation/tabs", "lens", "selection"],
+  ["navigation/tabs", "track", "tabs"],
+  ["charts/hour-heatmap", "field", "picker", 390],
   ["choice/switch", "lens", "thumb", 390],
   ["blocks/sign-in", "field", "control", 390],
   ["blocks/page-header", "button", "primary", 390],
@@ -220,6 +221,37 @@ async function checkChartEntrance(theme) {
     el.textContent === "Liverpool Street" && el.clientWidth > 0 && el.scrollWidth <= el.clientWidth + 1)`, theme + " rank legend clipped the station name");
 }
 
+async function checkMovingSelection() {
+  const page = "charts/hour-heatmap";
+  await visit(page, "dark", 390);
+  const track = `document.querySelector('[data-kiln-preview] [role=radiogroup]')`;
+  await until(`${track}?.querySelector('[data-glass-highlight]')`, "missing period highlight");
+  const webgl = await evaluate("!!document.createElement('canvas').getContext('webgl2')");
+  if (webgl) await until(`${track}.hasAttribute('data-glass-ready')`, "period track never drew");
+  const change = async (index) => {
+    await evaluate(`${track}.querySelectorAll('[role=radio]')[${index}].click()`);
+    await until(`${track}.querySelectorAll('[role=radio]')[${index}].getAttribute('aria-checked') === "true"`, "selection did not change");
+  };
+  // Reduced motion and the no-WebGL fallback both keep the flat marker.
+  await change(1);
+  assert.equal(await evaluate(`${track}.hasAttribute("data-glass-moving")`), false);
+  assert.equal(await evaluate(`${track}.querySelector('[data-glass-highlight] canvas') === null`), true);
+  if (!webgl) return;
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+  await until(`${track}.style.touchAction === "pan-y"`, "lens did not enable after leaving reduced motion");
+  await change(0);
+  await until(`${track}.hasAttribute("data-glass-moving")`, "lens did not lift");
+  await until(`!${track}.hasAttribute("data-glass-moving")`, "lens did not settle");
+  assert.equal(await evaluate(`getComputedStyle(${track}.querySelector("[data-glass-highlight]")).opacity`), "1");
+  assert.equal(await evaluate(`${track}.querySelector("[data-kiln-travel]").offsetWidth`), 0);
+  await change(1);
+  await until(`${track}.hasAttribute("data-glass-moving")`, "lens did not lift again");
+  await media("dark");
+  await until(`!${track}.querySelector("[data-kiln-travel]") && !${track}.hasAttribute("data-glass-moving")`, "lens stayed active after reducing motion");
+  assert.equal(await evaluate(`getComputedStyle(${track}.querySelector("[data-glass-highlight]")).opacity`), "1");
+  console.log("Period highlight, travel and reduced motion");
+}
+
 try {
   await send("Page.enable");
   await send("Runtime.enable");
@@ -230,6 +262,7 @@ try {
     await checkSpacing(theme, "dark", 320);
     await checkChartEntrance(theme);
   }
+  await checkMovingSelection();
   assert.deepEqual(issues, []);
 } finally {
   browser.close();

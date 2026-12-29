@@ -180,7 +180,7 @@ export function Button({
   const variant = variantProp === "destructive" ? "danger" : variantProp;
   const reduce = useReduceMotion();
   // A theme that draws its material (Liquid Glass) puts it here; it then answers the press itself.
-  const skin = useSkin("button", variant, disabled);
+  const skin = useSkin("button", variant, disabled || loading);
   const [ripples, spawnRipple, dropRipple] = useRipples(ripple && !reduce);
   const mark = useButtonMark(loading, reduce, "spinner");
   const s = SIZES[size];
@@ -227,7 +227,7 @@ export function Button({
       {leadingIcon && (
         <span className={`grid shrink-0 place-items-center [&>*]:[grid-area:1/1] ${s.icon}`}>
           <span className={`grid place-items-center transition-[opacity,scale] duration-200 ease-glide ${loading ? "opacity-0" : ""} ${loading && !reduce ? "motion-safe:scale-50" : ""}`}>
-            {leadingIcon}
+            {skin?.swap && !reduce ? skin.swap(leadingIcon) : leadingIcon}
           </span>
           {spinner}
         </span>
@@ -238,7 +238,7 @@ export function Button({
           // min-w-0, so a label given `truncate` shortens inside a narrow button instead of spilling out of it.
           className={`inline-flex min-w-0 items-center gap-[inherit] transition-opacity duration-150 ${loading && !leadingIcon ? "opacity-0" : ""}`}
         >
-          {children}
+          {skin?.swap && !reduce ? skin.swap(children) : children}
           {trailingIcon && <span className={`grid shrink-0 place-items-center ${s.icon}`}>{trailingIcon}</span>}
           {shortcut && shortcut.length > 0 && (
             <kbd dir="ltr" className="inline-flex items-center gap-1 font-sans">

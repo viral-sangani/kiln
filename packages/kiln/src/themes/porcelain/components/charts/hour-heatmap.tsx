@@ -363,7 +363,7 @@ export function HourHeatmap({
             className="order-last w-full @md:order-none @md:w-56"
           />
         )}
-        <Button variant={table ? "primary" : "secondary"} size="sm" aria-pressed={table} leadingIcon={<Table2 />} onClick={() => setTable(!table)} className="ms-auto @max-xs:gap-0" aria-label={text.table}>
+        <Button variant={table ? "primary" : "secondary"} size="sm" aria-pressed={table} leadingIcon={<Table2 />} onClick={() => setTable(!table)} className="ms-auto @max-xs:w-8 @max-xs:gap-0 @max-xs:px-0" aria-label={text.table}>
           <span className="hidden @xs:inline">{text.table}</span>
         </Button>
       </div>

@@ -69,10 +69,10 @@ export default function SegmentedControlDemo() {
 
 ### SegmentedControl
 
-One choice from a few, shown side by side on a sunken track; a raised thumb slides under the chosen segment. A radio
+One choice from a few, shown side by side on a sunken track; a highlight follows the chosen segment. A radio
 group: Tab reaches the chosen segment, and the arrow keys, Home and End move the choice.
 
-`SegmentedControl(props: SegmentedControlProps)`. Defaults: `size = "md"`, `shape = "rounded"`, `fullWidth = false`, `disabled = false`, `className = ""`.
+`SegmentedControl(props: SegmentedControlProps)`. Defaults: `size = "md"`, `fullWidth = false`, `disabled = false`, `className = ""`.
 
 ```ts
 export interface SegmentedControlProps extends Omit<ComponentProps<"div">, "defaultValue" | "onChange" | "children" | "role"> {
@@ -86,7 +86,7 @@ export interface SegmentedControlProps extends Omit<ComponentProps<"div">, "defa
   onValueChange?: (value: string) => void;
   /** 32, 36 or 40 px tall (default md, 36). */
   size?: SegmentedControlSize;
-  /** Rounded corners (default) or a fully round track and thumb. */
+  /** Rounded corners or a pill. Defaults to a pill in Liquid Glass and rounded corners in Porcelain. */
   shape?: SegmentedControlShape;
   /** Stretches across its container, the segments sharing the width equally. */
   fullWidth?: boolean;

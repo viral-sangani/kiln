@@ -1,11 +1,11 @@
 # Liquid Glass UI: license review
 
-I checked this on 2026-12-14, to add its glass to Kiln's Liquid Glass theme.
+First reviewed on 2026-12-14. Renderer and component headers checked again on 2026-12-30.
 
 - **Maker:** Bilal Abdullah Gürşen.
 - **Site:** https://liquidglass.onemorethink.dev/docs
 - **Source:** https://github.com/bilalgursen/liquid-glass
-- **Pinned commit:** `ce60ac1563d41a28db965233eeb793e6608b7774` (2026-12-12), the head of `main` when checked.
+- **Pinned commit:** [`64e81488d06060c6e5d3a4625a25d8fcf31afc0b`](https://github.com/bilalgursen/liquid-glass/tree/64e81488d06060c6e5d3a4625a25d8fcf31afc0b) (2026-12-27).
 
 **Verdict:** MIT. The engine may be copied, changed and shipped in Kiln, with the notices in
 `packages/kiln/THIRD_PARTY_NOTICES.md`. Some other upstream files follow sources whose licenses do not allow that, or
@@ -32,6 +32,8 @@ that have none. Do not port those parts (see "Parts to leave out").
 | Material | License | Kiln |
 | --- | --- | --- |
 | `engine.ts`, `glass-layer.tsx`, `dom-snapshot.ts` | MIT (upstream) | Vendored into `src/themes/glass/liquid/`, with headers and the notice. |
+| `glass-lens.tsx` | MIT (upstream) | Shared moving highlight for tabs and segmented controls. |
+| `glass-adapt.ts`, `glass-surface.tsx`, material shaders | MIT (upstream and unzoid) | Hybrid frost and tone adaptation. The notice in `glass-surface.tsx` covers Glass HQ, unzoid and ktiays’s UiUi, IPR and Respring. Also included in `THIRD_PARTY_NOTICES.md`. |
 | Card and button optics (`glass-card.tsx`, `glass-button.tsx`) | MIT (upstream) | Values used in `liquid/surfaces.tsx`, with attribution. |
 | Glisse's bezel optics, inside `engine.ts` | MIT, "Copyright (c) 2026 Kelvin Zhang" | Notice added. |
 | Glass HQ liquid-glass 0.0.2's light, pull and opening motion | MIT, "Copyright (c) 2026 Glass HQ" | Notice added. |
@@ -72,7 +74,7 @@ Kiln component reaches the `radial` path; the code stays in the vendored file, u
 
 ## Dependencies
 
-- **Engine and shaders:** the three vendored files import only React and each other. The shaders are inline WebGL2;
+- **Engine and shaders:** the six vendored files import only React and each other. The shaders are inline WebGL2;
   there is no shader library.
 - **UI SDK:** upstream's controls use `@ui-sdk/core` and `@ui-sdk/react` 0.1.0-beta.13, both Apache-2.0
   (https://github.com/vercel-labs/ui). Kiln does not depend on them or copy from them. Copying their source would bring
@@ -84,7 +86,7 @@ Kiln component reaches the `radial` path; the code stays in the vendored file, u
 
 Kiln uses the existing pinned renderer with its own control, selection and panel settings.
 The [layout guidance](https://liquidglass.onemorethink.dev/docs/layout) informed the split between
-optical controls and CSS frost on large reading surfaces. No additional upstream component code is included.
+optical controls and CSS frost on large reading surfaces. The [button registry](https://liquidglass.onemorethink.dev/r/button.json) and [tabs registry](https://liquidglass.onemorethink.dev/r/tabs.json) matched the six files at the pinned commit before local adaptations. The button, tab and form behavior remains Kiln’s.
 Changes in `glass-layer.tsx` keep stationary canvases within their hosts, pin the glass when a toolbar
 scrolls horizontally and move host positioning to `material.css` so React's style injection cannot
 change the order of Tailwind layers. Kiln limits the renderer’s glass fusion to controls with the same parent. This keeps overlapping layers, such as a dialog and its trigger, visually separate.
@@ -120,8 +122,7 @@ reduced transparency and scrolling. Set `KILN_GLASS_SHOTS` to a directory to cap
 - **Accessibility:** upstream honours reduced motion. It has no handling for reduced transparency, forced colours or
   higher contrast, so Kiln must turn the glass off itself (`liquid/surfaces.tsx` does so for the first two) and check
   that text stays AA over the tint.
-- **Names:** upstream's `GlassLens` is the sliding lens of a segmented control. Kiln has no `GlassLens`: its glass
-  components come through `GlassSurfaces`.
+- **Moving selection** uses the internal `GlassLens` through `GlassSurfaces`. It sits beside the track canvas and reads the selected indicator and option labels without replacing the keyboard controls.
 - Repository at the pinned commit: `LICENSE`, `README.md`, `package.json`, `AGENTS.md`, `src/components/liquid-glass/`
 - Site: `/`, `/docs`, `/sponsors`, `/changelog`, `/llms.txt`, `/llms-full.txt`
 - LICENSE files of https://github.com/0kzh/glisse, https://github.com/Glass-HQ/liquid-glass,

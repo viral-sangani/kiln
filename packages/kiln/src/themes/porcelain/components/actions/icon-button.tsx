@@ -84,7 +84,7 @@ export function IconButton({
       className={`${POSITIONED.test(className) ? "" : "relative "}isolate inline-grid shrink-0 select-none place-items-center outline-none before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-[0.45] ${press} ${s.box} ${shape === "circle" ? "rounded-full" : s.round} ${VARIANTS[variant]} ${className}`}
     >
       {skin?.layer}
-      {children}
+      {skin?.swap && !reduce ? skin.swap(children) : children}
       {dot && <span ref={dot} aria-hidden className={`absolute rounded-full bg-critical ring-2 ring-panel ${s.dot}`} />}
     </button>
   );

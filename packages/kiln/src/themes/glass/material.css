@@ -33,7 +33,24 @@
      Utility fills on individual actions still override this default. */
   :is([data-kiln-glass="button"], [data-kiln-glass="icon-button"]):is([data-kiln-look="primary"], [data-kiln-look="solid"]) {
     --kiln-button-primary-fill: none;
+    --kiln-contrast: var(--kiln-glass-action);
+    --kiln-on-contrast: var(--kiln-glint);
     background-color: var(--kiln-contrast);
+  }
+
+  [data-kiln-glass="track"] {
+    -webkit-backdrop-filter: blur(var(--kiln-glass-blur-control)) saturate(var(--kiln-glass-saturate));
+    backdrop-filter: blur(var(--kiln-glass-blur-control)) saturate(var(--kiln-glass-saturate));
+  }
+  [data-glass-highlight] {
+    background-color: var(--kiln-glass-selection);
+  }
+  /* A transparent canvas still contributes its overhang to a scrollable tab bar. */
+  [data-kiln-glass="track"]:not([data-glass-moving]) > [data-kiln-travel] {
+    display: none;
+  }
+  [data-glass-moving] > :is([role="radio"], [role="tab"]) > [data-glass-highlight] {
+    opacity: 0;
   }
 
   .kiln-glass-panel,
@@ -108,6 +125,21 @@
   :is(.kiln-glass-panel, .kiln-glass-rail, .kiln-glass-bar):is(.bg-page, .bg-backdrop, .bg-panel, .bg-float) {
     background-color: var(--kiln-panel);
     background-image: var(--kiln-glass-sheen);
+  }
+
+  [data-kiln-glass="track"] > :is([role="radio"], [role="tab"]),
+  [data-kiln-glass="button"].font-medium {
+    font-weight: 600;
+    letter-spacing: normal;
+  }
+  [data-kiln-glass="button"][data-kiln-look="danger"] {
+    background-color: var(--kiln-glass-destructive);
+  }
+
+  [data-kiln-glass="field"][data-kiln-look="picker"] {
+    border-radius: 9999px;
+    padding-inline: 1rem 0.875rem;
+    font-weight: 500;
   }
 
   .text-panel {
@@ -210,12 +242,14 @@
   outline-offset: 2px;
 }
 
-/* The engine clears fallback shadows. Keep the measured boundary of the control. */
-:is([data-kiln-glass="field"], [data-kiln-glass="group"])[data-glass-host][data-glass-ready] {
-  box-shadow: var(--kiln-shadow-control) !important;
+/* Hybrid glass draws its own rim and press light. Suppress the CSS fallback
+   on a painted control only, including Porcelain's second outline in Dark. */
+:is([data-kiln-glass="button"], [data-kiln-glass="icon-button"])[data-glass-ready]::before,
+[data-kiln-glass="button"][data-kiln-look="secondary"][data-glass-ready]::after {
+  opacity: 0;
 }
 
-[data-kiln-glass="lens"][data-glass-host][data-glass-ready] {
+[data-kiln-glass="lens"][data-kiln-look="thumb"][data-glass-ready] {
   box-shadow: var(--kiln-shadow-button) !important;
 }
 

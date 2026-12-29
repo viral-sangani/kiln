@@ -44,6 +44,11 @@
      the lightness and chroma below leave room for the hues that sRGB cannot show at full chroma (teal and green
      clip lighter). After a change, `pnpm check:contrast --theme glass --hue <deg>`. */
   --kiln-signal-hue: 252;
+  /* Tinted buttons keep white type in both modes. The track gets a single,
+     quiet inset instead of an extra rim around the current selection. */
+  --kiln-glass-action: oklch(0.51 0.218 calc(var(--kiln-signal-hue) + 10));
+  --kiln-glass-destructive: oklch(0.54 0.214 14);
+  --kiln-glass-selection: oklch(0 0 0 / 0.075);
   --kiln-signal: oklch(0.53 0.17 var(--kiln-signal-hue));
   --kiln-signal-wash: oklch(0.6 0.15 var(--kiln-signal-hue) / 0.13);
   --kiln-signal-ink: oklch(0.41 0.15 calc(var(--kiln-signal-hue) + 3));
@@ -206,6 +211,7 @@
   --kiln-shadow-button-primary: inset 0 1px 0 oklch(1 0 0), inset 0 -1px 1px oklch(0 0 0 / 0.14), 0 0 0 0.5px oklch(0 0 0 / 0.4), 0 8px 20px -8px oklch(0 0 0 / 0.6);
 
   --kiln-glass-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.06) 0%, oklch(1 0 0 / 0) 40%), radial-gradient(120% 70% at 100% 100%, oklch(1 0 0 / 0.03) 0%, oklch(1 0 0 / 0) 60%);
+  --kiln-glass-selection: oklch(0 0 0 / 0.34);
   --kiln-glass-control-tint: oklch(0 0 0);
   --kiln-glass-clear-fill: oklch(0 0 0 / 0.48);
   --kiln-glass-clear-fill-card: oklch(0.2768 0 0 / 0.6);

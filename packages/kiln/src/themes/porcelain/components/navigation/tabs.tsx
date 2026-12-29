@@ -65,8 +65,7 @@ const SIZES = {
 };
 
 export function Tabs({ items, value, defaultValue, onValueChange, variant: requestedVariant, size = "md", layout = "hug", label, className = "", ref, ...rest }: TabsProps) {
-  const lensSkin = useSkin("lens", "selection");
-  const variant = requestedVariant ?? (lensSkin ? "pill" : "underline");
+  const lensSkin = useSkin("lens", requestedVariant === "vertical" ? "selection" : "plain");
   const lens = useRef<HTMLSpanElement>(null);
   const followLens = lensSkin?.moved && (() => lens.current && lensSkin.moved?.(lens.current));
   const id = useId();
@@ -75,6 +74,8 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant: reque
   // The first panel renders as is (no fade on page load); later switches fade in.
   const [switched, setSwitched] = useState(false);
   const current = value ?? inner;
+  const track = useSkin("track", !requestedVariant || requestedVariant === "pill" ? "tabs" : "plain", reduce, current);
+  const variant = requestedVariant ?? (track ? "pill" : "underline");
   // A controlled value that changes from outside fades the new panel in too.
   const [seen, setSeen] = useState(current);
   if (seen !== current) {
@@ -182,7 +183,8 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant: reque
   }[variant];
 
   const tablist = (
-    <div role="tablist" aria-label={label} aria-orientation={vertical ? "vertical" : "horizontal"} onKeyDown={onKeyDown} className={list}>
+    <div {...track?.host} role="tablist" aria-label={label} aria-orientation={vertical ? "vertical" : "horizontal"} onKeyDown={onKeyDown} className={list}>
+      {track?.layer}
       {items.map((t, i) => {
         const on = t.value === current;
         const inside = (
@@ -227,19 +229,18 @@ export function Tabs({ items, value, defaultValue, onValueChange, variant: reque
               key={t.value}
               {...shared}
               className={`relative flex ${s.pill} ${stretch ? "flex-1" : "shrink-0"} items-center justify-center rounded-full ${s.text} font-medium transition-colors duration-200 disabled:opacity-50 ${focusRing} ${
-                on ? "text-ink" : "text-ink-muted enabled:hover:text-ink"
+                on || track ? "text-ink" : "text-ink-muted enabled:hover:text-ink"
               }`}
             >
-              {on && (
+              {on && (track ? (
+                <span aria-hidden data-glass-highlight="" className="absolute inset-0 rounded-full" />
+              ) : (
                 <motion.span
-                  {...lensSkin?.host}
-                  ref={lens}
-                  onLayoutAnimationStart={followLens}
                   layoutId={`${id}-indicator`}
                   transition={move}
                   className="absolute inset-0 rounded-full bg-panel shadow-button dark:bg-[color-mix(in_srgb,var(--kiln-ink)_16%,var(--kiln-panel))]"
-                >{lensSkin?.layer}</motion.span>
-              )}
+                />
+              ))}
               <span className={`relative flex items-center ${s.gap}`}>{inside}</span>
             </button>
           );

@@ -1,9 +1,20 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { useReducedMotion, useReducedMotionConfig } from "motion/react";
+import { useContext, useSyncExternalStore } from "react";
+import { MotionConfigContext } from "motion/react";
 
-const noSubscribe = () => () => {};
+// Motion samples the OS preference on mount. Listen for changes too, so an
+// open preview can stop its effects and resume them without a page reload.
+let preference: MediaQueryList | undefined;
+function motionQuery() {
+  if (typeof window === "undefined" || !window.matchMedia) return;
+  return (preference ??= window.matchMedia("(prefers-reduced-motion: reduce)"));
+}
+function subscribe(change: () => void) {
+  const query = motionQuery();
+  query?.addEventListener?.("change", change);
+  return () => query?.removeEventListener?.("change", change);
+}
 
 /**
  * True when motion should be reduced: the reader's system setting, or a parent
@@ -14,12 +25,10 @@ const noSubscribe = () => () => {};
  * to a fade, or straight to the end state, when it is true.
  */
 export function useReduceMotion(): boolean {
-  const prefers = useReducedMotion();
-  const forced = useReducedMotionConfig();
-  const hydrated = useSyncExternalStore(
-    noSubscribe,
-    () => true,
+  const { reducedMotion } = useContext(MotionConfigContext);
+  return useSyncExternalStore(
+    subscribe,
+    () => reducedMotion === "always" || !!motionQuery()?.matches,
     () => false,
   );
-  return hydrated && Boolean(prefers || forced);
 }

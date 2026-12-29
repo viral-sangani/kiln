@@ -59,6 +59,8 @@ import { GlassSurfaces } from "@kilnui/react/glass";
 </body>
 ```
 
+Buttons, fields and selection tracks use hybrid glass. Segmented controls default to a pill in Liquid Glass. Pass `shape="rounded"` for smaller corners. A selection lifts into a magnifying lens on click or drag, then settles into the track. Arrow keys and reduced motion keep the selection immediate. Set `--kiln-glass-action` or `--kiln-glass-destructive` to change the tinted button fills and check them against white text.
+
 Place the controls over content or a photo to see refraction. Fields, grouped controls, moving selections, compact cards and overlays use WebGL2. Long reading surfaces use CSS frost. The CSS fallback also works without the wrapper or WebGL2. Reduced transparency keeps surfaces opaque.
 
 ## Styles

@@ -191,6 +191,10 @@ function measure(theme, mode, B, glass) {
   check("badge solid danger", onContrast, srgbMix(toSrgb(color("critical")), ink, 0.8), 4.5);
   check("badge solid accent", onContrast, toSrgb(color("signal-ink")), 4.5);
   check("badge solid warning", srgbMix(toSrgb(color("caution")), [0, 0, 0], 0.25), toSrgb(color("caution")), 4.5);
+  for (const token of ["glass-action", "glass-destructive"]) {
+    if (theme[token]) check(`white on ${token}`, WHITE, toSrgb(color(token)), 4.5);
+  }
+
   // Destructive button: white label on critical mixed with black (85% in Light, 72% in Dark).
   check("white on destructive button", WHITE, toSrgb(color("critical")).map((v) => v * (mode === "light" ? 0.85 : 0.72)), 4.5);
   // A translucent tint sits on float too, in menus and popovers: text on it must still read there.

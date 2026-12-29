@@ -48,7 +48,7 @@ export interface SegmentedControlProps extends Omit<ComponentProps<"div">, "defa
   onValueChange?: (value: string) => void;
   /** 32, 36 or 40 px tall (default md, 36). */
   size?: SegmentedControlSize;
-  /** Rounded corners (default) or a fully round track and thumb. */
+  /** Rounded corners or a pill. Defaults to a pill in Liquid Glass and rounded corners in Porcelain. */
   shape?: SegmentedControlShape;
   /** Stretches across its container, the segments sharing the width equally. */
   fullWidth?: boolean;
@@ -72,6 +72,13 @@ const SIZES: Record<SegmentedControlSize, { track: string; item: string; icon: s
   lg: { track: "h-10 p-1", item: "h-8 gap-2 px-3.5 text-body leading-5", icon: "[&_svg]:size-4", square: "w-9 px-0" },
 };
 
+// Leave breathing room around the travelling selection even in compact rows.
+const LENS_SIZES: typeof SIZES = {
+  sm: { ...SIZES.sm, track: "h-8 p-[3px]", item: "h-[26px] gap-1.5 px-2.5 text-label leading-5" },
+  md: { ...SIZES.md, track: "h-10 p-1", item: "h-8 gap-1.5 px-3 text-label leading-5" },
+  lg: { ...SIZES.lg, track: "h-12 p-1", item: "h-10 gap-2 px-4 text-body leading-5", square: "w-10 px-0" },
+};
+
 const RADII: Record<SegmentedControlSize, { track: string; item: string }> = {
   sm: { track: "rounded-control-sm", item: "rounded-control-xs" },
   md: { track: "rounded-control", item: "rounded-control-xs" },
@@ -79,7 +86,7 @@ const RADII: Record<SegmentedControlSize, { track: string; item: string }> = {
 };
 
 /**
- * One choice from a few, shown side by side on a sunken track; a raised thumb slides under the chosen segment. A radio
+ * One choice from a few, shown side by side on a sunken track; a highlight follows the chosen segment. A radio
  * group: Tab reaches the chosen segment, and the arrow keys, Home and End move the choice.
  */
 export function SegmentedControl({
@@ -88,7 +95,7 @@ export function SegmentedControl({
   defaultValue,
   onValueChange,
   size = "md",
-  shape = "rounded",
+  shape,
   fullWidth = false,
   disabled: disabledProp = false,
   name,
@@ -97,16 +104,17 @@ export function SegmentedControl({
   ref,
   ...rest
 }: SegmentedControlProps) {
-  const lensSkin = useSkin("lens", "selection");
   const id = useId();
   const reduce = useReduceMotion();
-  const s = SIZES[size];
-  const radius = shape === "pill" ? { track: "rounded-full", item: "rounded-full" } : RADII[size];
   const isOff = (i: number) => disabled || Boolean(options[i]?.disabled);
   const start = () => defaultValue ?? options.find((o) => !o.disabled)?.value ?? options[0]?.value;
   const [current, setCurrent, setOwn] = useControllableState<string | undefined>(value, start, onValueChange as ((v: string | undefined) => void) | undefined);
   const root = useRef<HTMLDivElement>(null);
   const disabled = useFieldsetDisabled(root) || disabledProp;
+  const track = useSkin("track", "segmented", disabled || reduce, current);
+  const s = track ? LENS_SIZES[size] : SIZES[size];
+  const pill = shape === "pill" || (shape === undefined && !!track);
+  const radius = pill ? { track: "rounded-full", item: "rounded-full" } : RADII[size];
   const setRoot = useMergedRefs(root, ref);
   useFormReset(root, () => setOwn(start()), form);
   const selected = options.findIndex((o) => o.value === current);
@@ -131,11 +139,13 @@ export function SegmentedControl({
   return (
     <div
       {...rest}
+      {...track?.host}
       ref={setRoot}
       role="radiogroup"
       aria-disabled={disabled || undefined}
       className={`relative isolate max-w-full shrink-0 items-center gap-0.5 bg-tint transition-opacity duration-200 dark:bg-inset dark:shadow-[inset_0_0_0_1px_var(--kiln-line)] ${fullWidth ? "flex w-full" : "inline-flex"} ${s.track} ${radius.track} ${disabled ? "opacity-50" : ""} ${className}`}
     >
+      {track?.layer}
       <LayoutGroup id={id}>
         {options.map((o, i) => {
           const on = i === selected;
@@ -155,24 +165,23 @@ export function SegmentedControl({
               tabIndex={i === tabStop ? 0 : -1}
               onClick={() => choose(i)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`group/segment relative flex min-w-0 items-center justify-center whitespace-nowrap font-medium tracking-[-0.003em] transition-colors duration-150 disabled:cursor-not-allowed ${
+              className={`group/segment relative isolate flex min-w-0 items-center justify-center whitespace-nowrap font-medium tracking-[-0.003em] transition-colors duration-150 disabled:cursor-not-allowed ${
                 fullWidth ? "flex-1" : "shrink-0"
               } ${s.item} ${s.icon} ${o.hideLabel ? s.square : ""} ${radius.item} ${
-                on ? "text-ink" : off ? "text-ink-faint" : "text-ink-muted hover:text-ink"
+                on || (track && !off) ? "text-ink" : off ? "text-ink-faint" : "text-ink-muted hover:text-ink"
               } ${off && !disabled ? "opacity-60" : ""} ${ring}`}
             >
-              {on && (
-                // One thumb shared by every segment: Motion slides it from the old segment to the new one.
+              {on && (track ? (
+                <span aria-hidden data-glass-highlight="" className={`absolute inset-0 -z-10 ${radius.item}`} />
+              ) : (
                 <motion.span
-                  {...lensSkin?.host}
-                  onLayoutAnimationStart={lensSkin?.moved && (() => root.current && lensSkin.moved?.(root.current))}
                   aria-hidden
                   layoutId="thumb"
                   layoutDependency={current}
                   transition={reduce ? { duration: 0 } : springs.glide}
                   className={`absolute inset-0 -z-10 bg-panel shadow-button dark:bg-float ${radius.item}`}
-                >{lensSkin?.layer}</motion.span>
-              )}
+                />
+              ))}
               {o.icon && <span className={`flex shrink-0 ${on ? "" : "opacity-90"}`}>{o.icon}</span>}
               {!o.hideLabel && <span className="min-w-0 truncate">{o.label}</span>}
               {o.accessory}
