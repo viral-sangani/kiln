@@ -39,6 +39,7 @@ const PARTS = [
   { name: "contrast", run: ["check:contrast"] },
   // The package's build rewrites Glass's modules when they are out of date: the catalog check has to see that first.
   { name: "build-package", run: ui("build"), after: "catalog" },
+  { name: "studio", run: ["--filter", "@kiln/studio", "check"], after: "build-package" },
   { name: "build-site", run: site("build"), after: "build-package" },
   // Every page of that build in Chrome: hydration, console errors, failed requests, sideways scrolling.
   { name: "pages-site", run: site("check:pages"), after: "build-site" },

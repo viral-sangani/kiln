@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @kiln/playground dev",
-    "build": "pnpm --filter @kilnui/react build && pnpm --filter @kiln/playground build",
+    "build": "pnpm --filter @kilnui/react build && pnpm --filter @kiln/playground build && pnpm --filter @kiln/studio build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "check:contrast": "pnpm --filter @kilnui/react check:contrast",
@@ -20,7 +20,8 @@
     "build:dist": "pnpm --filter @kilnui/react build && pnpm --filter @kiln/playground build:dist",
     "port:uistacks": "node scripts/port-uistacks.mjs",
     "setup:agents": "node scripts/setup-agents.mjs",
-    "kiln": "node packages/kiln/bin/kiln.mjs"
+    "kiln": "node packages/kiln/bin/kiln.mjs",
+    "studio": "pnpm --filter @kilnui/react build && pnpm --filter @kiln/studio build && pnpm --filter @kiln/studio start"
   },
   "devDependencies": {
     "rolldown": "1.3.4"

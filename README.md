@@ -48,6 +48,10 @@ Kiln is built to be found by a coding agent:
 - The home page's **Copy prompt** gives any chat model or agent what it needs to pick the right component, even without a shell.
 - [skills/kiln/SKILL.md](skills/kiln/SKILL.md) is a skill for Claude Code and Codex.
 
+## Kiln Studio
+
+Run `pnpm studio` after installing dependencies in a checkout with Node 24. Open [Studio](http://127.0.0.1:4174) to create a private workspace. Connect a coding agent over MCP, compare alternative layouts, comment on sections and approve an exact React handoff. The [Studio guide](apps/studio/README.md) covers local setup, storage and project access.
+
 ## Working on Kiln
 
 Node 22+ and pnpm 10:

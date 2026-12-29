@@ -1,0 +1,362 @@
+"use client";
+
+import "./style.css";
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { LayerContainer } from "@kilnui/react";
+import { MotionConfig } from "motion/react";
+import {
+  Avatar,
+  Button,
+  CopyButton,
+  EmptyState,
+  DropdownMenu,
+  IconButton,
+  SegmentedControl,
+  Toaster,
+  toast,
+  type DropdownMenuEntry,
+} from "@kilnui/react/porcelain";
+import {
+  ChevronDown,
+  CodeXml,
+  Component,
+  Files,
+  Folder,
+  Grid2X2,
+  LayoutDashboard,
+  LogOut,
+  MessageCircle,
+  Moon,
+  Palette,
+  Plug,
+  Plus,
+  Sun,
+} from "lucide-react";
+import { KilnLogo } from "../../playground/src/gallery/KilnLogo";
+import { Board, ElementsPanel } from "./Board";
+import { Handoff, WorkingCopy } from "./Review";
+import { Workspace, NewProject } from "./Workspace";
+import { namesOf, promptFor, type Changes, type NewBoard, type Device, type Page, type Project } from "./data";
+import { api, report, useWorkspace, type Commit } from "./client";
+import { Auth, Welcome } from "./Auth";
+import type { Design } from "./Pieces";
+
+const tabs = [
+  { value: "layouts", label: "Layouts", icon: <LayoutDashboard /> },
+  { value: "elements", label: "Components", icon: <Component /> },
+  { value: "review", label: "Review", icon: <MessageCircle /> },
+  { value: "handoff", label: "Handoff", icon: <CodeXml /> },
+];
+function Studio() {
+  const { data, status, refresh, commit: save, flush } = useWorkspace();
+  const [selected, setKey] = useState(location.hash.slice(1));
+  const [page, go] = useState<Page>(selected ? "layouts" : "projects");
+  const [device, setDevice] = useState<Device>("desktop");
+  const [dark, setDark] = useState(false);
+  const [dialog, show] = useState<"project" | "board" | null>(null);
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
+  useEffect(() => {
+    if (data && !data.user) {
+      setKey("");
+      go("projects");
+      show(null);
+      setDark(false);
+    }
+  }, [data?.user?.id]);
+  if (!data)
+    return (
+      <div className="grid h-full place-items-center">
+        {status === "Offline" ? (
+          <Button onClick={() => refresh(true)}>Retry connection</Button>
+        ) : (
+          "Opening Kiln Studio…"
+        )}
+      </div>
+    );
+  if (!data.user) return <Auth registration={data.registration} refresh={() => refresh(true)} />;
+  const user = data.user;
+  const projects = data.boards;
+  const p = projects.find((b) => b.key === selected) ?? projects[0];
+  const toggle = () => setDark((on) => !on);
+  const create = () => show("project");
+  const addBoard = () => show("board");
+  const logout = async () => {
+    try {
+      await flush();
+      await api("logout", {});
+      history.replaceState(null, "", "/");
+      await refresh(true);
+    } catch (error) {
+      report(error);
+    }
+  };
+  const open = (key: string) => {
+    setKey(key);
+    history.replaceState(null, "", "#" + key);
+    go("layouts");
+  };
+  const add = async (values: NewBoard) => {
+    try {
+      await flush();
+      const board = await api<Project>("boards", values);
+      await refresh(true);
+      open(board.key);
+      toast.success(board.screen + " created");
+      return true;
+    } catch (error) {
+      report(error);
+      return false;
+    }
+  };
+  const modal = dialog && (
+    <NewProject open close={() => show(null)} add={add} parent={dialog === "board" ? p : undefined} />
+  );
+  if (!p)
+    return (
+      <>
+        <Welcome create={create} logout={logout} name={user.name} />
+        {modal}
+      </>
+    );
+  const key = p.key;
+  const commit: Commit = (op) => save(key, op);
+  const update = (changes: Changes) => void commit({ action: "patch", changes });
+  const review = (design: Design) => {
+    update({ design, pick: [design.primary] });
+    go("review");
+  };
+  const editor = { p, update, device, setDevice, review };
+  const work = ["projects", "connections", "appearance"].includes(page);
+  const access = data.access[p.projectId] ?? [];
+  const hasDesign = namesOf(p).length > 0;
+  const planned =
+    p.task?.status === "acknowledged"
+      ? (p.task.planned?.filter((n) => !namesOf(p).includes(n) && !p.issues.some((i) => i.name === n)) ?? [])
+      : [];
+  const navigation: DropdownMenuEntry[] = [
+    { id: "projects", label: "All projects", icon: <Grid2X2 /> },
+    { id: "new", label: "New project", icon: <Plus /> },
+    { id: "new-board", label: "New board in " + p.name, icon: <Plus /> },
+    { type: "separator" },
+    ...projects.map((project) => ({
+      id: project.key,
+      label: project.name,
+      description: project.screen,
+      icon: <Folder />,
+    })),
+    { type: "separator" },
+    { id: "appearance", label: "Design systems", icon: <Palette /> },
+    { id: "connections", label: "Project agent", icon: <Plug /> },
+    { id: "logout", label: "Sign out", icon: <LogOut /> },
+  ];
+  const route = (s: string) => {
+    if (s === "logout") void logout();
+    else if (s === "new-board") addBoard();
+    else if (s === "new") create();
+    else if (projects.some((p) => p.key === s)) open(s);
+    else go(s as Page);
+  };
+  return (
+    <div data-studio={page} className="flex min-h-0 flex-1 flex-col">
+      {work ? (
+        <Workspace
+          {...{
+            p,
+            projects,
+            open,
+            page,
+            go,
+            create,
+            dark,
+            toggle,
+            update,
+            user,
+            logout,
+            addBoard,
+            access,
+            commit,
+            refresh: () => refresh(true),
+          }}
+        />
+      ) : (
+        <>
+          <header className="editorhead flex shrink-0 items-center gap-3 border-b border-line-soft bg-panel px-4 py-3">
+            <div className="editorbrand flex min-w-0 items-center gap-2.5">
+              <button
+                type="button"
+                className="brandlink flex shrink-0 items-center gap-2 rounded-chip"
+                onClick={() => go("projects")}
+                title="All projects"
+                aria-label="Kiln Studio projects"
+              >
+                <KilnLogo className="size-7" />
+                <span className="wordmark text-body-lg font-semibold tracking-tight">Kiln Studio</span>
+              </button>
+              <span className="wordmark h-5 border-l border-line" />
+              <DropdownMenu
+                width={236}
+                trigger={
+                  <Button
+                    aria-label={p.name + " · Switch project"}
+                    variant="ghost"
+                    size="sm"
+                    className="max-w-44 px-1.5!"
+                    trailingIcon={<ChevronDown />}
+                  >
+                    <strong className="truncate text-body font-semibold">{p.name}</strong>
+                  </Button>
+                }
+                items={navigation}
+                onAction={route}
+              />
+              <span aria-hidden className="doctitle text-ink-faint">
+                /
+              </span>
+              <span className="doctitle truncate text-label text-ink-muted">{p.screen}</span>
+            </div>
+            <div className="editorsteps flex justify-center">
+              <SegmentedControl
+                aria-label="Studio view"
+                shape="rounded"
+                size="sm"
+                options={tabs.map((t) => ({ ...t, disabled: !hasDesign && t.value !== "layouts" }))}
+                value={page}
+                onValueChange={(v) => go(v as Page)}
+              />
+            </div>
+            <div className="editoractions flex items-center justify-end gap-1.5">
+              <span className="disclosure mr-1 text-caption text-ink-muted">{status}</span>
+              <IconButton
+                variant="ghost"
+                size="sm"
+                aria-label="Project agent"
+                title="Project agent"
+                onClick={() => go("connections")}
+              >
+                <Plug strokeWidth={1.7} />
+              </IconButton>
+              <IconButton size="sm" variant="ghost" aria-label={dark ? "Light mode" : "Dark mode"} onClick={toggle}>
+                {dark ? <Sun strokeWidth={1.6} /> : <Moon strokeWidth={1.6} />}
+              </IconButton>
+              <DropdownMenu
+                align="end"
+                width={208}
+                trigger={
+                  <button type="button" aria-label="Workspace menu" className="rounded-full">
+                    <Avatar size="sm" name={user.name} />
+                  </button>
+                }
+                items={[
+                  { id: "projects", label: "Your projects", icon: <Files /> },
+                  { id: "appearance", label: "Design systems", icon: <Palette /> },
+                  { id: "logout", label: "Sign out", icon: <LogOut /> },
+                ]}
+                onAction={route}
+              />
+            </div>
+          </header>
+          {p.issues.map((i) => (
+            <p key={i.name} className="shrink-0 bg-panel px-4 py-2 text-label text-critical-ink" role="status">
+              {i.name} · {i.message}
+            </p>
+          ))}
+          {p.task && (
+            <div
+              role="status"
+              className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-b border-line-soft bg-panel p-2 text-label"
+            >
+              {
+                {
+                  waiting: "Waiting for your agent",
+                  acknowledged: "Agent acknowledged",
+                  ready: "New designs ready",
+                  failed: "Request failed",
+                }[p.task.status]
+              }
+              {planned.length > 0 && <span className="text-ink-muted">{planned.length} pending</span>}
+              {p.task.message && <span className="max-w-sm truncate text-ink-muted">{p.task.message}</span>}
+              {p.task.status === "ready" && p.task.first !== undefined ? (
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => {
+                    update({ pick: [p.task!.first!] });
+                    go("review");
+                  }}
+                >
+                  Review new layout
+                </Button>
+              ) : (
+                <Button size="xs" variant="ghost" onClick={() => go("connections")}>
+                  Project agent
+                </Button>
+              )}
+              {(p.task.status === "ready" || p.task.status === "failed") && (
+                <Button size="xs" variant="ghost" onClick={() => commit({ action: "cancel" })}>
+                  Dismiss
+                </Button>
+              )}
+            </div>
+          )}
+          {!hasDesign && planned.length ? (
+            <div className="canvas scroll grid min-h-0 flex-1 content-center gap-5 overflow-auto p-5 sm:grid-cols-2 lg:grid-cols-4">
+              {planned.map((name) => (
+                <div
+                  key={name}
+                  className="grid aspect-video place-items-center rounded-panel border border-dashed border-rail-strong text-body text-ink-muted"
+                >
+                  {name} · Pending
+                </div>
+              ))}
+            </div>
+          ) : !hasDesign ? (
+            <div className="canvas scroll grid flex-1 place-items-center overflow-auto p-5">
+              <div className="w-full max-w-md rounded-panel bg-panel p-6 shadow-resting">
+                <EmptyState
+                  title={p.screen}
+                  description={
+                    access.length
+                      ? "Copy the prompt into your project conversation. Layouts will appear here as your agent publishes them."
+                      : "Connect your coding agent to this project, then ask for eight variations of the same screen."
+                  }
+                >
+                  <Button onClick={() => go("connections")} leadingIcon={<Plug />}>
+                    {access.length ? "Manage access" : "Connect agent"}
+                  </Button>
+                  <CopyButton label="Copy prompt" value={promptFor(p)} variant="secondary" />
+                </EmptyState>
+              </div>
+            </div>
+          ) : page === "layouts" ? (
+            <Board key={key} planned={planned} {...editor} />
+          ) : page === "elements" ? (
+            <ElementsPanel key={key} {...editor} />
+          ) : page === "review" ? (
+            <WorkingCopy
+              key={key}
+              person={{ id: user.id, name: user.name }}
+              commit={commit}
+              {...editor}
+              dark={dark}
+              handoff={() => go("handoff")}
+            />
+          ) : (
+            <Handoff p={p} review={() => go("review")} />
+          )}
+        </>
+      )}
+      {modal}
+    </div>
+  );
+}
+createRoot(document.getElementById("studio")!).render(
+  <MotionConfig reducedMotion="user">
+    <LayerContainer className="studio flex min-w-0 flex-col overflow-hidden bg-page text-ink">
+      <Studio />
+      <Toaster position="bottom-right" duration={3500} />
+    </LayerContainer>
+  </MotionConfig>,
+);
