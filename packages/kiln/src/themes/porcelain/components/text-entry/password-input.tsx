@@ -164,8 +164,7 @@ export function PasswordInput({
   const refs = useMergedRefs(inner, ref);
   const reduce = !!useReduceMotion();
   // Without `value` the field is the browser's own (a password manager fills it); the meter reads what is in it.
-  const live = useNativeValue(inner, defaultValue ?? "");
-  const current = value ?? live;
+  const current = useNativeValue(inner, value, defaultValue);
   const [visible, setVisible] = useState(defaultVisible);
   // Dots and letters resolve into each other when the toggle flips (from Arc's Password strength); not on first paint.
   const shownOnce = useRef(visible);

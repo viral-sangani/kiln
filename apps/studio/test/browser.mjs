@@ -25,6 +25,20 @@ const c = await chrome();
 const { targetId } = await c.send("Target.createTarget", { url: "about:blank" });
 const { sessionId } = await c.send("Target.attachToTarget", { targetId, flatten: true });
 const send = (m, p = {}) => c.send(m, p, sessionId);
+// Don't evaluate fields in the outgoing document while Chrome is discarding it.
+async function loadPage(url) {
+  const loaded = Promise.withResolvers();
+  const off = c.on((event) => {
+    if (event.sessionId === sessionId && event.method === "Page.loadEventFired") loaded.resolve();
+  });
+  const timeout = setTimeout(() => loaded.reject(Error("Page load timed out")), 15000);
+  try {
+    await Promise.all([url ? send("Page.navigate", { url }) : send("Page.reload"), loaded.promise]);
+  } finally {
+    clearTimeout(timeout);
+    off();
+  }
+}
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const logs = [];
 c.on(({ method: m, params: p }) => {
@@ -84,19 +98,22 @@ const css = async (s) =>
     if (!el) throw new Error("No match " + selector);
     el.click();
   }, s);
-const set = async (selector, value) =>
-  run(
-    (s, text) => {
-      const el = document.querySelector(s);
-      if (!el) throw Error("Missing field " + s);
-      el.focus();
-      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value").set.call(el, text);
-      el.dispatchEvent(new Event("input", { bubbles: true }));
-      el.dispatchEvent(new Event("change", { bubbles: true }));
-    },
-    selector,
-    value,
-  );
+// Dispatch real browser input. Setting .value and firing an event inside a script
+// skips the microtask checkpoints between native and React event listeners.
+const typeText = async (selector, value) => {
+  await run((s) => {
+    const el = document.querySelector(s);
+    if (!el) throw Error("Missing field " + s);
+    el.focus();
+    el.select();
+  }, selector);
+  for (const key of value) {
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key, text: key });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key });
+  }
+  const retained = await run((s, text) => document.querySelector(s)?.value === text, selector, value);
+  assert.ok(retained, selector + " did not retain typed text");
+};
 mkdirSync(".cache/qa", { recursive: true });
 const shot = async (name) => {
   await wait(370);
@@ -120,7 +137,7 @@ try {
   await send("Runtime.enable");
   await width(1440);
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await send("Page.navigate", { url: origin });
+  await loadPage(origin);
   await until("document.querySelector('input[name=email]')!==null");
   await shot("signin");
   await audit("Sign in");
@@ -128,16 +145,16 @@ try {
   await shot("signup");
   await audit("Sign up");
   const password = randomUUID();
-  await set("input[name=invite]", invitation);
-  await set("input[name=name]", "Sam Rivera");
-  await set("input[name=email]", "sam@example.com");
-  await set("input[name=password]", password);
-  await set("input[name=confirm-password]", password);
+  await typeText("input[name=invite]", invitation);
+  await typeText("input[name=name]", "Sam Rivera");
+  await typeText("input[name=email]", "sam@example.com");
+  await typeText("input[name=password]", password);
+  await typeText("input[name=confirm-password]", password);
   await wait(150);
   await css("form button[type=submit]");
   await until("document.body.innerText.includes('New project')");
   await click("New project");
-  await set("dialog input[type=text],dialog input:not([type])", "Cedar");
+  await typeText("dialog input[type=text],dialog input:not([type])", "Cedar");
   await wait(100);
   await click("Create project");
   await until("document.body.innerText.includes('Connect agent')");
@@ -159,7 +176,7 @@ try {
   await audit("Board");
   await click("Design chat");
   await until("!!document.querySelector('dialog textarea')");
-  await set("dialog textarea", "Which layout leads with the chart?");
+  await typeText("dialog textarea", "Which layout leads with the chart?");
   await wait(160);
   await css("dialog button[type=submit]");
   await until("document.body.innerText.includes('Focus keeps the chart first.')");
@@ -178,7 +195,7 @@ try {
   await shot("review");
   await audit("Review");
   await click("Comment on intro");
-  await set("#notes textarea", "Keep the totals on mobile.");
+  await typeText("#notes textarea", "Keep the totals on mobile.");
   await wait(120);
   await click("Send");
   await click("Request revision");
@@ -202,7 +219,7 @@ try {
   await click("Load as draft");
   await click("Components");
   await click("Signal");
-  await set('input[aria-label="Element text"]', "Export CSV");
+  await typeText('input[aria-label="Element text"]', "Export CSV");
   await wait(120);
   await click("In context");
   await shot("in-context");
@@ -240,12 +257,12 @@ try {
   await click("Handoff");
   await shot("phone-handoff");
   await audit("Phone handoff");
-  await send("Page.reload");
+  await loadPage();
   await until("document.querySelectorAll('[data-frame]').length===9");
   await width(1340);
   const study = await call(client, "kiln_create_board", { screen: "Call to action", theme: "porcelain" });
   await call(client, "kiln_publish", controls(study.board));
-  await send("Page.navigate", { url: origin + "/?study#" + study.board });
+  await loadPage(origin + "/?study#" + study.board);
   await until("document.querySelectorAll('[data-frame]').length===8");
   await until("document.querySelector('[data-frame]')?.innerText.includes('Start free')");
   await shot("buttons");
@@ -267,14 +284,14 @@ try {
   await assert.rejects(call(client, "kiln_project"));
   await click("Sign out");
   await until("!!document.querySelector('input[name=email]')");
-  await set("input[name=email]", "sam@example.com");
-  await set("input[name=password]", password);
+  await typeText("input[name=email]", "sam@example.com");
+  await typeText("input[name=password]", password);
   await wait(120);
   await css("form button[type=submit]");
   await until("document.body.innerText.includes('Cedar')");
   console.log("Reload, revocation and sign-in passed");
   await click("New project");
-  await set("dialog input[type=text],dialog input:not([type])", "Trial");
+  await typeText("dialog input[type=text],dialog input:not([type])", "Trial");
   await run(() =>
     [...document.querySelectorAll("dialog [role=radio]")].find((n) => n.textContent.includes("Button study")).click(),
   );

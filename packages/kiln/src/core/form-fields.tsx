@@ -5,7 +5,7 @@
 // control (Input, Textarea, Checkbox) leaves all of that to the browser: without `value` the control stays uncontrolled,
 // so what a form library writes through its `ref` shows. Tested in apps/playground/test/form-fields.test.tsx.
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type RefObject } from "react";
 
 /**
  * Calls `reset` when the form around `field` is reset: by a reset button, by `form.reset()`, or by React after a form
@@ -104,6 +104,7 @@ export function FormValue({ name, value, form, disabled, required, incomplete, o
 }
 
 type TextControl = HTMLInputElement | HTMLTextAreaElement;
+type TextValue = ComponentProps<"input">["value"];
 
 /** The browser's own `value` accessor for a control, from its prototype chain. */
 function valueAccessor(element: TextControl): PropertyDescriptor | undefined {
@@ -116,12 +117,15 @@ function valueAccessor(element: TextControl): PropertyDescriptor | undefined {
 /**
  * What a native text control really holds, for the parts a component draws from it (a clear button, a counter, an
  * automatic height) while the control is uncontrolled. Typing, autofill, a form reset and a value written through the
- * ref (react-hook-form's `register`, `setValue` and `reset`) all show. `initial` is the text it starts with, for the
- * server render. Read the caller's `value` instead when there is one.
+ * ref (react-hook-form's `register`, `setValue` and `reset`) all show. Controlled fields derive this text from
+ * the caller alone. A native input listener can otherwise render the old value back into the field before
+ * React's delegated onChange gets the keystroke.
  */
-export function useNativeValue(field: RefObject<TextControl | null>, initial: string): string {
-  const [text, setText] = useState(initial);
+export function useNativeValue(field: RefObject<TextControl | null>, value: TextValue, defaultValue: TextValue): string {
+  const controlled = value !== undefined;
+  const [text, setText] = useState(() => String(defaultValue ?? ""));
   useLayoutEffect(() => {
+    if (controlled) return;
     const element = field.current;
     if (!element) return;
     const sync = () => setText(element.value);
@@ -158,8 +162,8 @@ export function useNativeValue(field: RefObject<TextControl | null>, initial: st
       if (own) Object.defineProperty(element, "value", own);
       else delete (element as { value?: string }).value;
     };
-  }, [field]);
-  return text;
+  }, [field, controlled]);
+  return controlled ? String(value) : text;
 }
 
 /**

@@ -105,8 +105,7 @@ export function Input({
   const refs = useMergedRefs(inner, ref);
   // Without `value` the field is the browser's own, so what a form library writes through the ref, autofill and a
   // form reset show; the clear button follows what is really in it.
-  const live = useNativeValue(inner, String(defaultValue ?? ""));
-  const current = value !== undefined ? String(value) : live;
+  const current = useNativeValue(inner, value, defaultValue);
   const reduce = useReduceMotion();
 
   const state: InputValidation = error ? "error" : validation;

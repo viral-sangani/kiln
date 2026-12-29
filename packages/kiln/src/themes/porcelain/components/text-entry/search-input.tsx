@@ -200,8 +200,7 @@ export function SearchInput({
   const input = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const refs = useMergedRefs(input, ref);
-  const live = useNativeValue(input, value ?? defaultValue);
-  const query = value ?? live;
+  const query = useNativeValue(input, value, defaultValue);
   const [ownRecent, setOwnRecent] = useState(defaultRecent);
   const list = recent ?? ownRecent;
   const [ownOpen, setOwnOpen] = useState(defaultOpen);

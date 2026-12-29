@@ -102,8 +102,7 @@ export function Textarea({
   const refs = useMergedRefs(inner, ref);
   // Without `value` the field is the browser's own; the counter and the height follow what is really in it, including
   // text a form library writes through the ref, autofill and a form reset.
-  const live = useNativeValue(inner, String(defaultValue ?? ""));
-  const current = value !== undefined ? String(value) : live;
+  const current = useNativeValue(inner, value, defaultValue);
   const reduce = useReduceMotion();
 
   const s = SIZES[size];
