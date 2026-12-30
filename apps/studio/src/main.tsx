@@ -117,23 +117,7 @@ function Studio() {
   };
   const modal =
     dialog === "connect" ? (
-      <Dialog
-        title={p ? "Project agent" : "Connect agent"}
-        size="lg"
-        className={p ? "max-w-3xl!" : ""}
-        open
-        onOpenChange={close}
-      >
-        <div className="@container">
-          <Connections
-            p={p}
-            access={access}
-            update={p ? update : undefined}
-            commit={p ? commit : undefined}
-            refresh={() => refresh(true)}
-          />
-        </div>
-      </Dialog>
+      <Connections key={p?.key} p={p} access={access} refresh={() => refresh(true)} onOpenChange={close} />
     ) : dialog === "request" && p ? (
       <Dialog title="Design request" open onOpenChange={close}>
         <RequestPanel p={p} commit={commit} showStatus />

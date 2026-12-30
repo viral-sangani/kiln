@@ -5,23 +5,7 @@ import { SearchInput } from "@kilnui/react/porcelain";
 import { MessageCircle, Layers } from "lucide-react";
 import { canvasDesign, displayName, namesOf, openThreads, type Project } from "./data";
 import { Thumb } from "./stage";
-
-function age(time: number, now: number) {
-  const mins = Math.max(0, Math.floor((now - time) / 60000));
-  if (!mins) return "Just now";
-  if (mins < 60) return mins + " min ago";
-  const day = new Date(now);
-  day.setHours(0, 0, 0, 0);
-  if (time >= +day) return Math.floor(mins / 60) + " hr ago";
-  day.setDate(day.getDate() - 1);
-  if (time >= +day) return "Yesterday";
-  const date = new Date(time);
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: date.getFullYear() === new Date(now).getFullYear() ? undefined : "numeric",
-  });
-}
+import { age, useNow } from "./time";
 
 // Don't mount entire dashboards below the fold. Their controls stay inert
 // inside the cropped cover, leaving the card itself as the single link.
@@ -64,7 +48,7 @@ function Cover({ project, count }: { project: Project; count: number }) {
 }
 export function Projects({ projects, updated }: { projects: Project[]; updated: Record<string, number> }) {
   const [query, set] = useState("");
-  const [now, tick] = useState(Date.now);
+  const now = useNow();
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -83,11 +67,7 @@ export function Projects({ projects, updated }: { projects: Project[]; updated: 
       field.current?.focus();
     };
     document.addEventListener("keydown", onKey);
-    const timer = setInterval(() => tick(Date.now()), 30000);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      clearInterval(timer);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, []);
   const filter = query.trim().toLowerCase();
   const shown = projects.filter((p) => (p.name + " " + p.screen).toLowerCase().includes(filter));

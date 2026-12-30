@@ -392,9 +392,104 @@ try {
   await tab("canvas");
   await click("Workspace menu");
   await click("Project agent");
-  await click("Revoke");
-  await until("document.body.innerText.includes('No connection')");
+  const status = "dialog [data-agent-status]";
+  await until("!!document.querySelector('dialog [data-agent-status] time')");
+  assert.match(
+    await evaluate("document.querySelector('dialog').innerText"),
+    /T3 Code[\s\S]*Last active[\s\S]*Connected/,
+  );
+  assert.doesNotMatch(
+    await evaluate("document.querySelector('dialog').innerText"),
+    /MCP client|Revoke|token|Request revision|Setup prompt/i,
+  );
+  await shot("project-agent");
+  await audit("Connected project agent");
+  await click("Close");
+  await click("Workspace menu");
+  await click("Dark mode");
+  await click("Workspace menu");
+  await click("Project agent");
+  await shot("project-agent-dark");
+  await width(390);
+  await shot("project-agent-phone");
+  await audit("Phone project agent");
+  await click("Manage access");
+  // A changing Dialog view must keep space below the last control even after
+  // it springs to the measured body height.
+  const checkInset = async () => {
+    await until(`(() => {
+      const view=document.querySelector('dialog [data-view]:not([inert])');
+      const panel=view?.closest('dialog')?.querySelector('header')?.parentElement;
+      return view && panel && panel.getBoundingClientRect().bottom-view.getBoundingClientRect().bottom >= 19;
+    })()`);
+  };
+  await checkInset();
+  await shot("project-access-phone");
+  await audit("Manage access");
+  await click("Add client");
+  await css("dialog [role=combobox]");
+  await wait(210);
+  await click("Claude Code");
+  await until("document.querySelector('dialog pre')?.textContent.includes('claude mcp add')");
+  await shot("project-add-phone");
+  await audit("Add client");
+  await click("Create project token");
+  await until("!!document.querySelector('[data-token]')");
+  const second = await evaluate("document.querySelector('[data-token]').textContent");
+  assert.ok(second && second !== token);
+  assert.ok(!(await evaluate("document.querySelector('dialog pre').textContent")).includes(second));
+  await click("Hide token");
+  await click("Back");
+  await until("document.querySelectorAll('dialog li').length===2");
+  assert.ok(await evaluate("!document.querySelector('dialog [data-token]')"));
+  await click("Back");
+  // A pending second token does not replace the agent that has actually connected.
+  assert.match(await run((sel) => document.querySelector(sel).innerText, status), /T3 Code[\s\S]*Connected/);
+  await click("Manage access");
+  const requestRevocation = async (clientName) => {
+    await run(
+      (name) =>
+        Array.from(document.querySelectorAll("dialog li"))
+          .find((el) => el.innerText.includes(name))
+          .querySelector("button")
+          .click(),
+      clientName,
+    );
+    // ConfirmButton ignores accidental double clicks during its initial press.
+    await wait(450);
+  };
+  await requestRevocation("T3 Code");
+  await shot("project-revoke-phone");
+  await click("Cancel");
+  await call(client, "kiln_project");
+  await requestRevocation("T3 Code");
+  await click("Yes");
+  await until("document.querySelectorAll('dialog li').length===1");
   await assert.rejects(call(client, "kiln_project"));
+  await client.close();
+  await click("Back");
+  assert.match(
+    await run((sel) => document.querySelector(sel).innerText, status),
+    /Claude Code[\s\S]*Awaiting first call/,
+  );
+  await checkInset();
+  await shot("project-agent-waiting");
+  client = await connect(origin, second);
+  assert.ok((await call(client, "kiln_project")).boards.some((b) => b.board === board));
+  await until("!!document.querySelector('dialog [data-agent-status] time')");
+  assert.match(await run((sel) => document.querySelector(sel).innerText, status), /Claude Code[\s\S]*Connected/);
+  await width(1440);
+  await click("Manage access");
+  await requestRevocation("Claude Code");
+  await click("Yes");
+  await until("document.querySelector('dialog [data-agent-status]')?.innerText.includes('No connection')");
+  await checkInset();
+  await shot("project-agent-empty");
+  await audit("Disconnected project agent");
+  await assert.rejects(call(client, "kiln_project"));
+  await click("Connect agent");
+  await until("!!document.querySelector('dialog [role=combobox]')");
+  await click("Back");
   await click("Close");
   await click("Workspace menu");
   await click("Sign out");

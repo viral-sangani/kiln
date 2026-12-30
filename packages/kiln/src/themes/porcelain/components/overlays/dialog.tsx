@@ -333,9 +333,10 @@ function DialogFrame({
             <motion.div
               ref={body}
               style={moved ? { height: height.height } : undefined}
-              className={`min-h-0 flex-[0_1_auto] overflow-y-auto overscroll-contain px-5 sm:px-6 ${footer ? "pb-1" : "pb-5 sm:pb-6"}`}
+              className="min-h-0 flex-[0_1_auto] overflow-y-auto overscroll-contain px-5 sm:px-6"
             >
-              <div ref={measure} className="relative">
+              {/* The animated height must include the space below the last control. */}
+              <div ref={measure} className={`relative ${footer ? "pb-1" : "pb-5 sm:pb-6"}`}>
                 <AnimatePresence mode="popLayout" initial={false}>
                   <DialogView key={view} view={view} motionProps={viewMotion}>
                     {typeof children === "function" ? children(api) : children}

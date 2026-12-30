@@ -33,21 +33,23 @@ Ask the agent to register the following stdio server for the current T3 project 
 node /path/to/kiln/apps/studio/server/local-agent.ts /path/to/workspace http://127.0.0.1:4174/ "My app"
 ```
 
-For a combined server use its actual URL, for example `http://localhost:5174/studio/`. Run Studio and the launcher under the same OS user and with the same `STUDIO_DATA` directory. The launcher uses that user's private SQLite store. On first publish it binds the workspace's canonical path to the single local Studio account. It refuses to guess if several accounts exist. Each workspace gets its own grant, with no password or bearer token passed to the agent. Use **Project agent → Revoke** to disable it. Revocation survives restarts. To reconnect after revocation, pair over HTTP.
+For a combined server use its actual URL, for example `http://localhost:5174/studio/`. Run Studio and the launcher under the same OS user and with the same `STUDIO_DATA` directory. The launcher uses that user's private SQLite store. On first publish it binds the workspace's canonical path to the single local Studio account. It refuses to guess if several accounts exist. Each workspace gets its own grant, with no password or bearer token passed to the agent. Use **Project agent → Manage access → Revoke** to disable it. Revocation survives restarts. To reconnect after revocation, pair over HTTP.
 
 ## Hosted or remote T3 Code connection
 
-Choose **Connect agent** in the empty inbox or from the avatar menu on **Projects**, select **T3 Code** and create an agent token. Paste the setup prompt into the project thread and enter the token only in the private secret prompt. The new connection starts with no boards and cannot see any existing designs. For access to an existing set of boards open its canvas and choose **Project agent** from the avatar menu.
+Choose **Connect agent** in the empty inbox or from the avatar menu on **Projects**, select **T3 Code** and create an agent token. Paste the setup prompt into the project thread and enter the token only in the private secret prompt. The new connection starts with no boards and cannot see any existing designs. For an existing project, open its canvas and choose **Project agent** from the avatar menu. The panel shows the most recently active client and when it last called Studio. **Connected** means the client has made an authenticated call. A new token shows **Awaiting first call** until then.
+
+Use **Manage access** to review all connections, add a client or revoke an individual connection. When the project has no connection, choose **Connect agent**. Use **Design request** in the avatar menu to request changes.
 
 The board refreshes about every two seconds while visible. An active agent can use `kiln_wait_for_review` to wait up to 25 seconds for a change. A disconnected or idle thread needs **Copy resume prompt**. A timeout never grants approval.
 
 ## Other MCP clients
 
-1. Use **Connect agent** to issue a token for new reviews, or **Project agent** for an existing project. Choose your client. Copy the token before leaving.
+1. Use **Connect agent** to issue a token for new reviews, or **Project agent → Manage access → Add client** to add another client to an existing project. Choose your client. Copy the token before leaving.
 2. Set the environment variable shown under the token. The name includes a project-specific suffix. Use your shell's secret prompt or a local secret manager. Keep the token out of chat, commits and shared MCP configuration.
 3. Copy Studio's command into a terminal in the target project. Run it once in the environment with the token. Claude Code uses local scope and saves the expanded authorization header locally. Codex reads the named environment variable when it starts. For another client, configure Streamable HTTP at `/studio/mcp` on the combined site or `/mcp` on the standalone server with an `Authorization: Bearer <token>` header. The client must be able to reach the Studio server.
 4. Restart the client if needed. Ask it to use `kiln_present` for a new review or `kiln_board` for an existing one.
-5. The first authenticated MCP call changes the connection status. **Revoke** disables a token on subsequent calls. Removing a client entry alone leaves its token valid.
+5. Under **Manage access**, confirming **Revoke** disables a token on subsequent calls. Removing a client entry alone leaves its token valid.
 
 For example, ask the agent to “Open my Orders board with kiln_board, read the guide and publish eight ways to review the same orders. Keep the same fixtures across all eight. Wait for my approval before editing any files.”
 
