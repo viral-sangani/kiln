@@ -1,5 +1,5 @@
 import meta from "../.cache/themes.json";
-import { namesOf, titleOf, type Project, type Revision } from "./model";
+import { namesOf, titleOf, letter, type Project, type Revision } from "./model";
 export * from "./model";
 
 export const themes = meta.themes;
@@ -21,14 +21,19 @@ export function promptFor(p: Project, r?: Revision) {
       themeName(r.design.theme) +
       " in Kiln " +
       r.sdk +
-      ". Replace fixture data with real integrations. Check desktop, phone, keyboard and reduced motion."
+      ". Append all source chunks using next as start until null. Follow the approved decisions and use its parts for individual sections. Connect real data and compare desktop and phone screenshots in Studio. Check keyboard and reduced motion. Wait for permission before deploying."
     );
   return (
     "Use kiln_board for " +
     p.key +
     " (" +
     name +
-    "). " +
+    ") with guide enabled. " +
+    (p.pick.length
+      ? "Selected layouts include " +
+        p.pick.map((i) => letter(i) + " (" + namesOf(p)[i] + ")").join(" and ") +
+        ". "
+      : "") +
     (p.task?.status === "waiting" || p.task?.status === "acknowledged"
       ? "Read request " + p.task.id + ", acknowledge it and submit the requested designs with kiln_publish."
       : namesOf(p).length
@@ -37,6 +42,6 @@ export function promptFor(p: Project, r?: Revision) {
           themeName(p.design.theme) +
           ". " +
           p.request) +
-    " Keep the originals. Wait for my approval before making any code changes."
+    " Respect locks and open review notes. Publish in batches and share the returned board URL. Use kiln_wait_for_review with the latest seq while I review. Keep the originals. Wait for explicit approval before changing code or deploying."
   );
 }

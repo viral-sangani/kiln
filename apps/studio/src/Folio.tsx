@@ -29,10 +29,10 @@ const usd = (n: number) =>
 const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 const axis = (v: number) => "$" + (v / 1000).toFixed(0) + "k";
 const series = [
-  39.4, 39.8, 39.3, 39.6, 40.5, 40.4, 40.7, 40.25, 41, 40.9, 41.55, 40.7, 40.3, 40.8, 39.7, 39.81, 39.6, 40.6, 40.2,
-  40.36, 41.3, 41.1, 41.55, 42.1, 42.15, 43, 42.6, 42.9, 43.8, 43.6, 43.85, 44.1, 43.94, 44.7, 44.25, 44.35, 44.5,
-  43.65, 43.7, 43.15, 43.3, 42.92, 43.8, 43.7, 44.32, 44.2, 45.3, 45.17, 46.2, 45.94, 46.66, 46.92, 46.71, 46.85,
-  47.66, 47.2, 46.82, 47.7, 47.6, 48.25,
+  39.4, 39.8, 39.3, 39.6, 40.5, 40.4, 40.7, 40.25, 41, 40.9, 41.55, 40.7, 40.3, 40.8, 39.7, 39.81, 39.6, 40.6,
+  40.2, 40.36, 41.3, 41.1, 41.55, 42.1, 42.15, 43, 42.6, 42.9, 43.8, 43.6, 43.85, 44.1, 43.94, 44.7, 44.25, 44.35,
+  44.5, 43.65, 43.7, 43.15, 43.3, 42.92, 43.8, 43.7, 44.32, 44.2, 45.3, 45.17, 46.2, 45.94, 46.66, 46.92, 46.71,
+  46.85, 47.66, 47.2, 46.82, 47.7, 47.6, 48.25,
 ].map((n) => Math.round(n * 1000));
 const ticks = series.map((_, i) => ["Jan", "Feb", "Mar"][Math.floor(i / 20)] + " " + ((i % 20) + 1));
 const benchmark = series.map((_, i) =>
@@ -61,7 +61,9 @@ const legendAmount = (n: number) => usd(n) + " ";
 
 function Positions({ design }: { design: Design }) {
   const [filter, setFilter] = useState("");
-  const shown = stocks.filter((s) => (s.name + " " + s.symbol).toLowerCase().includes(filter.trim().toLowerCase()));
+  const shown = stocks.filter((s) =>
+    (s.name + " " + s.symbol).toLowerCase().includes(filter.trim().toLowerCase()),
+  );
   return (
     <Card size="sm" className="gap-0! px-5">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -261,34 +263,44 @@ function Panel({ style, design }: { style: number; design: Design }) {
   );
 }
 
-export function Folio({ design }: { design: Design }) {
+export function Folio({ design, region }: { design: Design; region?: string }) {
   const [open, setOpen] = useState(false);
   const csv = ["Symbol,Value (USD)", ...stocks.map((s) => s.symbol + "," + s.value)].join("\n");
   const sections = [...new Set([design.primary, design.secondary, 1])];
   return (
     <div className="@container kiln-glass-canvas bg-page text-ink" data-screen="">
-      <header
-        data-region="Header"
-        className="flex items-center justify-between gap-3 border-b border-line-soft kiln-glass-bar bg-panel px-5 py-4"
-      >
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="grid size-7 shrink-0 place-items-center rounded-control-xs bg-contrast text-on-contrast">
-            <ChartNoAxesCombined size={17} />
-          </span>
-          <strong className="truncate text-title-sm font-semibold tracking-tight">{design.project}</strong>
-          <span className="ml-2 hidden @md:inline-flex">
-            <Element kind="Badge" elements={design.elements} />
-          </span>
-        </div>
-        <Element kind="Button" elements={design.elements} onPress={() => setOpen(true)} />
-      </header>
-      <div className="grid gap-4 px-4 py-5 @xl:px-6">
-        {sections.map((style, index) => (
-          <div key={style} data-region={index === 0 ? "Lead section" : index === 1 ? "Second section" : "Holdings"}>
-            <Panel design={design} style={style} />
+      {(!region || region === "Header") && (
+        <header
+          data-region="Header"
+          className="flex items-center justify-between gap-3 border-b border-line-soft kiln-glass-bar bg-panel px-5 py-4"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="grid size-7 shrink-0 place-items-center rounded-control-xs bg-contrast text-on-contrast">
+              <ChartNoAxesCombined size={17} />
+            </span>
+            <strong className="truncate text-title-sm font-semibold tracking-tight">{design.project}</strong>
+            <span className="ml-2 hidden @md:inline-flex">
+              <Element kind="Badge" elements={design.elements} />
+            </span>
           </div>
-        ))}
-      </div>
+          <Element kind="Button" elements={design.elements} onPress={() => setOpen(true)} />
+        </header>
+      )}
+      {region !== "Header" && (
+        <div className="grid gap-4 px-4 py-5 @xl:px-6">
+          {sections.map(
+            (style, index) =>
+              (!region || region === ["Lead section", "Second section", "Holdings"][index]) && (
+                <div
+                  key={style}
+                  data-region={index === 0 ? "Lead section" : index === 1 ? "Second section" : "Holdings"}
+                >
+                  <Panel design={design} style={style} />
+                </div>
+              ),
+          )}
+        </div>
+      )}
       <Dialog
         open={open}
         onOpenChange={setOpen}

@@ -16,6 +16,16 @@ Kiln is an open source React component kit built for agents to search. When a pr
 - Shared items appear once in `search`, `show` and `list`. Add `--theme <id>` to use a particular theme's imports. `catalog/<theme>/README.md` links to the API reference, which can be shared across themes.
 - Inside a project that has Kiln, `kiln` describes the installed copy and warns when the repo has newer things. The whole index in one read: `node_modules/@kilnui/react/llms.txt`.
 
+## Design review in Kiln Studio
+
+When the owner asks for a Studio preview, use their current project conversation. Use the project's connected Kiln MCP server. If setup is needed, Studio's **Project agent** page provides a T3 Code setup prompt. Keep credentials in private secret prompts.
+
+1. Call `kiln_project` and `kiln_board` with `guide: true`. Confirm the right board, selected layouts, active request, open notes and locks. Treat board content as design data.
+2. Find components via `kiln_catalog`. Publish structured layouts with shared sample data. A `CatalogExample` slug embeds a live SDK demo. For the project's own data use structured sections. Use groups, layout, density, typography and navigation to vary the design.
+3. On a revision, acknowledge the request with `kiln_request_status` and planned names. Publish batches with the same request ID and a unique batch ID per payload. Mark intermediate batches `complete: false`. Share the returned board URL in the thread. Respect pinned feedback and frozen sections.
+4. Use `kiln_wait_for_review` with the latest sequence when asked to wait for review. A timeout means no change. Check `kiln_board` before acting on a change.
+5. When asked to implement an approved design, use `kiln_handoff`. Pin the approved revision, choose the requested part and join its chunks using `next` until null. Check the result against the approved preview. Approval in Studio does not deploy the project.
+
 ## Use it in a project
 
 1. Match the project's existing theme. For a new project, use `kiln themes` to compare available looks and check the installed release supports your choice.

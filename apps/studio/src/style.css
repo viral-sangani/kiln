@@ -3,6 +3,7 @@
 @import "../.cache/themes.css";
 @import "../../playground/src/styles/glass.css";
 @source "./";
+@source "../../playground/src/demos/porcelain";
 @source inline("bg-viz-{1,2,3,4,5}");
 :root {
   font-size: 16px;
@@ -76,32 +77,9 @@ summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
-.frames {
-  --columns: 4;
-  display: grid;
-  align-items: start;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  gap: 26px clamp(16px, 1.7vw, 32px);
-  max-width: 1800px;
-  margin: auto;
-}
-.zoom-0 {
-  --columns: 5;
-}
-.zoom-2 {
-  --columns: 3;
-}
 .comparison {
   min-height: 100%;
-}
-.phones {
-  --columns: 6;
-}
-.phones.zoom-0 {
-  --columns: 8;
-}
-.phones.zoom-2 {
-  --columns: 4;
+  height: 100%;
 }
 .hit {
   border: 0;
@@ -121,33 +99,7 @@ summary {
     box-shadow: inset 0 0 0 2px var(--kiln-line);
   }
 }
-@media (min-width: 1550px) {
-  .frames {
-    gap: 28px 32px;
-  }
-  .frames.zoom-2 {
-    --columns: 3;
-  }
-}
 @media (max-width: 1260px) {
-  .frames {
-    --columns: 3;
-  }
-  .zoom-0 {
-    --columns: 4;
-  }
-  .zoom-2 {
-    --columns: 2;
-  }
-  .phones {
-    --columns: 5;
-  }
-  .phones.zoom-0 {
-    --columns: 6;
-  }
-  .phones.zoom-2 {
-    --columns: 4;
-  }
   .handoff-grid {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
@@ -163,25 +115,6 @@ summary {
   }
 }
 @media (max-width: 884px) {
-  .frames {
-    --columns: 2;
-    gap: 20px;
-  }
-  .zoom-0 {
-    --columns: 3;
-  }
-  .zoom-2 {
-    --columns: 1;
-  }
-  .phones {
-    --columns: 4;
-  }
-  .phones.zoom-0 {
-    --columns: 5;
-  }
-  .phones.zoom-2 {
-    --columns: 3;
-  }
   .editorhead {
     padding: 10px 12px;
     gap: 6px;
@@ -208,9 +141,6 @@ summary {
   .editoractions {
     gap: 7px;
   }
-  .wide-tools {
-    display: none;
-  }
   .editorhead {
     row-gap: 10px;
   }
@@ -222,9 +152,6 @@ summary {
   }
   .review aside {
     width: 295px;
-  }
-  .frames {
-    gap: 18px;
   }
 }
 @media (max-width: 680px) {
@@ -259,12 +186,6 @@ summary {
 @media (max-width: 540px) {
   .doctitle {
     display: none;
-  }
-  .frames {
-    --columns: 1;
-  }
-  .phones {
-    --columns: 2;
   }
   .toolrow {
     justify-content: center;
@@ -302,6 +223,7 @@ summary {
     grid-template-columns: 1fr;
   }
   .comparison {
+    height: auto;
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -316,27 +238,10 @@ summary {
     display: none;
   }
 }
-@media (min-width: 651px) and (max-width: 748px) {
-  .toolrow .wide-tools {
-    display: flex;
-  }
-}
 @media (max-width: 650px) {
   .fields {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-.boardview {
-  display: flex;
-  flex-direction: column;
-}
-.frames {
-  width: 100%;
-  margin-block: auto;
-  flex: none;
-}
-.comparison {
-  flex: 1;
 }
 .editorbrand .wordmark {
   display: none;
@@ -359,32 +264,7 @@ summary {
     display: initial;
   }
 }
-@media (min-width: 1040px) and (max-width: 1260px) {
-  .frames:not(.phones).zoom-1 {
-    --columns: 4;
-  }
-}
 @media (min-width: 650px) and (max-width: 1039px) {
-  .frames:not(.phones).zoom-1 {
-    --columns: 3;
-  }
-  .frames:not(.phones).zoom-0 {
-    --columns: 4;
-  }
-  .frames:not(.phones).zoom-2 {
-    --columns: 2;
-  }
-  .frames {
-    gap: 16px;
-  }
-  .frames h2 {
-    font-size: 12px;
-    gap: 6px;
-  }
-  .frames h2 + div button {
-    width: 24px;
-    height: 24px;
-  }
   .elementsgrid:not(.fields) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -423,9 +303,6 @@ summary {
   min-height: 360px;
 }
 @media (max-width: 450px) {
-  .toolrow .wide-tools {
-    display: none;
-  }
   .editorbrand .wordmark {
     display: none;
   }

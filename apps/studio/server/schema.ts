@@ -17,10 +17,10 @@ const indices = z
 const piece = z.enum(["Button", "Input", "Badge"]);
 const choice = z.strictObject({ label: z.string().trim().min(1).max(64), choice: z.int().min(0).max(7) });
 export const elements = z.strictObject({ Button: choice, Input: choice, Badge: choice });
-export const client = z.enum(["Claude Code", "Codex", "Other MCP client"]);
+export const client = z.enum(["T3 Code", "Claude Code", "Codex", "Other MCP client"]);
 export const board = z.strictObject({
   name: label,
-  kind: z.enum(["agent", "folio", "coast", "buttons"]),
+  kind: z.enum(["agent", "folio", "coast", "buttons", "subscriptions"]),
   screen: label,
   theme,
   projectId: z.uuid().optional(),
@@ -70,12 +70,18 @@ const design = z.strictObject({
     .optional(),
   elements,
 });
+const position = z.strictObject({
+  x: z.number().min(-100000).max(100000),
+  y: z.number().min(-100000).max(100000),
+  group: z.string().trim().min(1).max(60).optional(),
+});
 export const changes = z
   .strictObject({
     design,
     defaultTheme: theme,
     pick: indices.refine((a) => a.length > 0 && a.length <= 2),
     kept: indices,
+    canvas: z.record(z.string().regex(/^(?:[0-9]|[1-8][0-9]|9[0-5])$/), position),
     draftThreads: threads,
     locks: z.array(piece).max(3),
     agent: client,
@@ -86,7 +92,13 @@ export const changes = z
 export const operation = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("patch"), changes }),
   z.strictObject({ action: z.literal("snapshot"), dark: z.boolean(), approve: z.boolean() }),
-  z.strictObject({ action: z.literal("request"), prompt: z.string().trim().max(4000) }),
+  z.strictObject({ action: z.literal("branch"), index }),
+  z.strictObject({
+    action: z.literal("request"),
+    prompt: z.string().trim().min(1).max(4000),
+    layout: index.optional(),
+    target: z.string().min(1).max(80).optional(),
+  }),
   z.strictObject({ action: z.literal("cancel") }),
 ]);
 export const mutation = z.strictObject({ seq: z.int().nonnegative(), operation });
@@ -108,15 +120,39 @@ export const section = z.strictObject({
     "Form",
     "Table",
     "EmptyState",
+    "Group",
+    "Navigation",
+    "Sidebar",
+    "PageHeader",
+    "RecordsTable",
+    "Activity",
+    "PieChart",
+    "Gauge",
+    "FunnelChart",
+    "Text",
+    "CatalogExample",
   ]),
   title: label,
   description: text.optional(),
+  slug: z
+    .string()
+    .trim()
+    .max(96)
+    .regex(/^[a-z0-9-]+$/)
+    .optional()
+    .describe("CatalogExample only. Use a Kiln catalog slug, for example records-table."),
+  columns: z
+    .tuple([label, label])
+    .optional()
+    .describe("Optional label and value column titles for RecordsTable."),
   rows: z
     .array(z.strictObject({ label, value: z.string().max(800) }))
     .min(1)
     .max(30)
     .optional()
-    .describe("List/Table label + value, FAQ question + answer or form label + placeholder"),
+    .describe(
+      "List, Table, RecordsTable and Activity use label + value. Navigation and Sidebar use label + target section ID. FAQs use question + answer, forms use label + placeholder.",
+    ),
   points: z
     .array(
       z.strictObject({
@@ -128,16 +164,52 @@ export const section = z.strictObject({
     .min(1)
     .max(60)
     .optional()
-    .describe("Numbers for charts, KPI row or progress percentages"),
-  controls: z.array(piece).max(3).optional().describe("Editable element slots, each at most once in this section"),
+    .describe(
+      "Numbers for charts and KPIs. Gauge and Progress take percentages from 0 to 100. PieChart and FunnelChart take nonnegative values.",
+    ),
+  controls: z
+    .array(piece)
+    .max(3)
+    .optional()
+    .describe("Editable element slots, each at most once in this section"),
   actionMessage: text.optional(),
 });
 export const layout = z.strictObject({
+  position: position
+    .optional()
+    .describe(
+      "Optional initial canvas location for this new direction, in desktop pixels. Frames are 672 x 465. Omit for auto-placement.",
+    ),
   name: z.string().trim().min(1).max(60),
   placements: z
     .array(
       z.strictObject({
         id,
+        parent: id
+          .optional()
+          .describe("Nest in a Group already placed in this direction. Up to three ancestor groups."),
+        layout: z
+          .enum(["grid", "stack", "split", "sidebar"])
+          .optional()
+          .describe(
+            "Group only. Grid respects child widths, stack uses full rows, split uses pairs, sidebar places the first child beside the remaining stack.",
+          ),
+        hideTitle: z
+          .boolean()
+          .optional()
+          .describe("Group only. Give a structural group an accessible name without a visible heading."),
+        density: z
+          .enum(["compact", "regular", "relaxed"])
+          .optional()
+          .describe("Padding and control size. Inherited by children."),
+        spacing: z
+          .enum(["tight", "normal", "wide"])
+          .optional()
+          .describe("Space between items. Inherited by children."),
+        typography: z
+          .enum(["compact", "body", "display", "editorial", "mono"])
+          .optional()
+          .describe("Type treatment, inherited by children."),
         width: z.enum(["full", "half", "third", "wide"]).optional(),
         surface: z.enum(["plain", "tint", "panel"]).optional(),
         align: z.enum(["center", "start"]).optional(),

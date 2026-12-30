@@ -19,6 +19,8 @@ export type Revision = {
   created: number;
 };
 export type Direction = {
+  // Duplicated starter tiles still render through the original template.
+  template?: number;
   treatments?: Partial<Record<Piece, number>>;
   name: string;
   placements: Placement[];
@@ -36,17 +38,12 @@ export type Request = {
   prompt: string;
   locks: Piece[];
   regions: string[];
+  target?: string;
+  references?: number[];
 };
-export type Message = {
-  id: string;
-  from: "user" | "assistant";
-  text: string;
-  when: number;
-  by: string;
-  first?: number;
-};
+export type CanvasPosition = { x: number; y: number; group?: string };
 export type Project = {
-  chat?: Message[];
+  canvas?: Record<string, CanvasPosition>;
   key: string;
   projectId: string;
   seq: number;
@@ -64,7 +61,7 @@ export type Project = {
   versions: Revision[];
   approved: number | null;
   locks: Piece[];
-  agent: "Claude Code" | "Codex" | "Other MCP client";
+  agent: "T3 Code" | "Claude Code" | "Codex" | "Other MCP client";
   request: string;
   task?: Request;
   sections: Section[];
@@ -72,8 +69,14 @@ export type Project = {
   frozen: string[];
   issues: { name: string; message: string }[];
 };
-export type WorkspaceData = { assistant?: boolean; user: User; boards: Project[]; access: Record<string, Access[]> };
-export type NewBoard = { name: string; kind: Kind | "buttons"; theme: string; screen: string; projectId?: string };
+export type WorkspaceData = { user: User; boards: Project[]; access: Record<string, Access[]> };
+export type NewBoard = {
+  name: string;
+  kind: Kind | "buttons" | "subscriptions";
+  theme: string;
+  screen: string;
+  projectId?: string;
+};
 export const layouts: Record<Kind, string[]> = {
   folio: [
     "Performance",
@@ -89,8 +92,17 @@ export const layouts: Record<Kind, string[]> = {
   agent: [],
 };
 export const namesOf = (p: Project) => [...layouts[p.kind], ...p.directions.map((d) => d.name)];
-export const direction = (p: Project, index: number): Direction | undefined =>
+const original = (p: Project, index: number): Direction | undefined =>
   p.directions[index - layouts[p.kind].length];
+export const templateIndex = (p: Project, index: number) => original(p, index)?.template ?? index;
+export const templateDesign = (p: Project, d: Design) => {
+  const primary = templateIndex(p, d.primary);
+  return { ...d, primary, secondary: d.combined ? templateIndex(p, d.secondary) : fallback(p.kind, primary) };
+};
+export const direction = (p: Project, index: number): Direction | undefined => {
+  const item = original(p, index);
+  return item?.template === undefined ? item : undefined;
+};
 export const letter = (i: number): string =>
   (i >= 26 ? letter(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + (i % 26));
 export const fallback = (kind: Kind, i: number) =>
@@ -120,12 +132,22 @@ export function alternative(p: Project, index: number): Design {
 export function placements(p: Project, d = p.design) {
   const lead = direction(p, d.primary)?.placements ?? [];
   if (!d.combined || !lead.length) return lead;
-  if (d.mix?.length) return d.mix.flatMap((x) => direction(p, x.from)?.placements.filter((s) => s.id === x.id) ?? []);
+  if (d.mix?.length)
+    return d.mix.flatMap((x) => direction(p, x.from)?.placements.filter((s) => s.id === x.id) ?? []);
   const rest = direction(p, d.secondary)?.placements ?? [];
   return [lead[0], ...rest.filter((s) => s.id !== lead[0].id)];
 }
 export function sectionsFor(p: Project, d = p.design) {
   return placements(p, d).map((s) => ({ ...p.sections.find((x) => x.id === s.id)!, ...s }));
+}
+// A section inherits its group's lock. Mixed drafts can contain a child on its
+// own, so only follow parents actually present in the current layout.
+export function isFrozen(p: Project, id: string) {
+  const frozen = new Set<string>();
+  for (const item of placements(p)) {
+    if (p.frozen.includes(item.id) || (item.parent && frozen.has(item.parent))) frozen.add(item.id);
+  }
+  return frozen.has(id);
 }
 export function titleOf(p: Project, d = p.design) {
   const names = namesOf(p);
@@ -137,7 +159,7 @@ export function titleOf(p: Project, d = p.design) {
 }
 export function makeBoard(key: string, values: NewBoard): Project {
   const { name, theme, screen } = values;
-  const kind = values.kind === "buttons" ? "agent" : values.kind;
+  const kind = values.kind === "buttons" || values.kind === "subscriptions" ? "agent" : values.kind;
   const finance = kind === "folio",
     custom = kind === "agent";
   return {
@@ -167,7 +189,7 @@ export function makeBoard(key: string, values: NewBoard): Project {
     versions: [],
     approved: null,
     locks: [],
-    agent: "Claude Code",
+    agent: "T3 Code",
     request: "",
     sections: [],
     directions: [],
@@ -178,7 +200,16 @@ export function makeBoard(key: string, values: NewBoard): Project {
 export type Changes = Partial<
   Pick<
     Project,
-    "defaultTheme" | "pick" | "kept" | "design" | "draftThreads" | "locks" | "agent" | "request" | "frozen"
+    | "canvas"
+    | "defaultTheme"
+    | "pick"
+    | "kept"
+    | "design"
+    | "draftThreads"
+    | "locks"
+    | "agent"
+    | "request"
+    | "frozen"
   >
 >;
 export function apply(p: Project, patch: Changes): Project {

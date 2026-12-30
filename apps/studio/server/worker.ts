@@ -1,4 +1,3 @@
-import type { Assistant } from "./chat.ts";
 import { handle } from "./api.ts";
 import { Store, type Database } from "./store.ts";
 
@@ -8,7 +7,6 @@ interface Storage {
   transactionSync<T>(fn: () => T): T;
 }
 interface Env {
-  AI?: Assistant;
   ASSETS: { fetch(request: Request): Promise<Response> };
   STUDIO_INVITE_HASH?: string;
 }
@@ -44,7 +42,6 @@ export class Studio {
   fetch(request: Request) {
     const inviteDigest = this.env.STUDIO_INVITE_HASH;
     return handle(this.store, request, {
-      assistant: this.env.AI,
       origin: "https://kiln.sidemaxx.ing",
       registration: !!inviteDigest,
       inviteDigest,

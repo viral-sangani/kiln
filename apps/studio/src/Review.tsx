@@ -1,36 +1,22 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Badge,
   Button,
-  CodeBlock,
   CommentThread,
-  CopyButton,
   Dialog,
   EmptyState,
   Select,
   SegmentedControl,
   toast,
 } from "@kilnui/react/porcelain";
-import {
-  Check,
-  CheckCheck,
-  CodeXml,
-  Download,
-  Eye,
-  FileCheck2,
-  GitBranch,
-  History,
-  MessageCircle,
-  MessagesSquare,
-  SquareArrowOutUpRight,
-} from "lucide-react";
+import { Check, FileCheck2, GitBranch, History, MessageCircle, MessagesSquare } from "lucide-react";
 import {
   direction,
   placements,
   type Changes,
   previewDesign,
-  promptFor,
   titleOf,
+  templateDesign,
   themeName,
   type Project,
   type Device,
@@ -39,7 +25,9 @@ import {
 import { Devices, Live, ThemeChooser } from "./stage";
 
 import { RequestPanel } from "./Agent";
-import { api, report, type Commit } from "./client";
+import type { Commit } from "./client";
+
+export { Handoff } from "./Handoff";
 
 export function WorkingCopy({
   p,
@@ -66,13 +54,14 @@ export function WorkingCopy({
   const [selected, select] = useState("");
   const [confirm, ask] = useState(false);
   const custom = direction(p, p.design.primary);
+  const template = templateDesign(p, p.design);
   const areas = custom
     ? placements(p).map((x) => x.id)
     : [
         "Header",
         "Lead section",
         "Second section",
-        ...(p.kind === "folio" && p.design.primary !== 1 && p.design.secondary !== 1 ? ["Holdings"] : []),
+        ...(p.kind === "folio" && template.primary !== 1 && template.secondary !== 1 ? ["Holdings"] : []),
       ];
   const region = areas.includes(selected) ? selected : areas[custom ? 0 : 1];
   const thread = p.draftThreads[region] ?? { comments: [], resolved: false, at: device };
@@ -134,14 +123,21 @@ export function WorkingCopy({
             </p>
           )}
           <div
-            className={"grid min-h-0 flex-1 gap-3 " + (previous ? "grid-rows-2 xl:grid-cols-2 xl:grid-rows-1" : "")}
+            className={
+              "grid min-h-0 flex-1 gap-3 " + (previous ? "grid-rows-2 xl:grid-cols-2 xl:grid-rows-1" : "")
+            }
           >
             {previous && (
               <div className="flex min-h-0 flex-col gap-2">
                 <Button size="xs" variant="secondary" onClick={() => compare(undefined)}>
                   Revision {previous.id} · Close comparison
                 </Button>
-                <Live project={p} design={previewDesign(previous.design)} device={device} className="min-h-0 flex-1" />
+                <Live
+                  project={p}
+                  design={previewDesign(previous.design)}
+                  device={device}
+                  className="min-h-0 flex-1"
+                />
               </div>
             )}
             <Live
@@ -152,7 +148,8 @@ export function WorkingCopy({
               onPin={(name) => {
                 select(name);
                 setTab("comments");
-                if (window.innerWidth < 680) document.getElementById("notes")?.scrollIntoView({ block: "nearest" });
+                if (window.innerWidth < 680)
+                  document.getElementById("notes")?.scrollIntoView({ block: "nearest" });
               }}
               className="min-h-0 flex-1"
             />
@@ -213,14 +210,12 @@ export function WorkingCopy({
                 labels={{ empty: "No comments yet." }}
               />
               <div className="mt-auto grid gap-2 border-t border-line pt-4">
-                <RequestPanel p={p} commit={commit} />
+                <RequestPanel p={p} commit={commit} region={region} />
               </div>
             </>
           ) : (
             <div className="flex flex-col">
-              {p.versions.length === 0 && (
-                <EmptyState size="sm" title="No revisions yet" />
-              )}
+              {p.versions.length === 0 && <EmptyState size="sm" title="No revisions yet" />}
               {[...p.versions].reverse().map((v) => (
                 <div key={v.id} className="border-b border-line-soft py-4">
                   <div className="flex items-center justify-between gap-2">
@@ -239,7 +234,11 @@ export function WorkingCopy({
                     onClick={async () => {
                       const saved = await commit({
                         action: "patch",
-                        changes: { design: previewDesign(v.design), draftThreads: v.threads, pick: [v.design.primary] },
+                        changes: {
+                          design: previewDesign(v.design),
+                          draftThreads: v.threads,
+                          pick: [v.design.primary],
+                        },
                       });
                       if (!saved) return;
                       compare(undefined);
@@ -281,148 +280,6 @@ export function WorkingCopy({
           </p>
         )}
       </Dialog>
-    </div>
-  );
-}
-
-function download(value: string, name: string) {
-  const url = URL.createObjectURL(new Blob([value], { type: "text/plain;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
-
-export function Handoff({ p, review }: { p: Project; review: () => void }) {
-  const [tab, setTab] = useState("preview");
-  const snap = p.versions.find((r) => r.id === p.approved);
-  const [artifact, set] = useState<{
-    source: string;
-    revision: number;
-    filename: string;
-    board: string;
-    instructions: string;
-  }>();
-  const [retry, load] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    if (snap)
-      api<NonNullable<typeof artifact>>("boards/" + p.key + "/handoff/" + snap.id)
-        .then((a) => {
-          if (!cancelled) set(a);
-        })
-        .catch(report);
-    return () => {
-      cancelled = true;
-    };
-  }, [p.key, snap?.id, retry]);
-  if (!snap)
-    return (
-      <div className="canvas grid min-h-0 flex-1 place-items-center p-6">
-        <div className="w-full max-w-md rounded-panel bg-panel p-6 shadow-resting">
-          <EmptyState
-            title="No approved design"
-            description="Approve a draft to get the React source."
-          >
-            <Button onClick={review} leadingIcon={<Eye />}>
-              Review draft
-            </Button>
-          </EmptyState>
-        </div>
-      </div>
-    );
-  if (artifact?.revision !== snap.id || artifact.board !== p.key)
-    return (
-      <div className="m-auto">
-        <Button variant="ghost" onClick={() => load(retry + 1)}>
-          Reload approved file
-        </Button>
-      </div>
-    );
-  const code = artifact.source,
-    name = artifact.filename;
-  const brief = promptFor(p, snap);
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="toolrow flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel px-4 py-3">
-        <div className="flex items-center gap-2">
-          <Badge tone="success" statusIcon>
-            Approved
-          </Badge>
-          <span className="text-label font-medium">Revision {snap.id}</span>
-        </div>
-        <SegmentedControl
-          size="sm"
-          value={tab}
-          onValueChange={setTab}
-          aria-label="Handoff view"
-          options={[
-            { value: "preview", label: "Preview", icon: <Eye /> },
-            { value: "code", label: "Source", icon: <CodeXml /> },
-          ]}
-        />
-      </div>
-      <div className="review flex min-h-0 flex-1">
-        <div className="handoffcanvas canvas scroll min-h-0 min-w-0 flex-1 overflow-auto p-4 sm:p-5">
-          {tab === "code" ? (
-            <CodeBlock
-              className="max-w-none!"
-              code={code}
-              language="tsx"
-              title={name}
-              maxHeight={650}
-              lineNumbers={false}
-            />
-          ) : (
-            <div className="handoff-grid grid h-full gap-4">
-              {(["desktop", "mobile"] as const).map((size) => (
-                <div key={size} className="flex min-h-0 min-w-0 flex-col gap-2">
-                  <p className="text-label font-medium">{size === "mobile" ? "Phone" : "Desktop"}</p>
-                  <Live project={p} design={previewDesign(snap.design)} device={size} className="min-h-0 flex-1" />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        <aside className="scroll flex w-[288px] shrink-0 flex-col gap-4 overflow-auto border-l border-line bg-panel p-5">
-          <h2 className="flex items-center gap-2 text-lead font-semibold">
-            <CheckCheck size={18} />
-            Implementation
-          </h2>
-          <dl className="grid gap-3 border-y border-line-soft py-4 text-label">
-            {[
-              ["Layout", titleOf(p, snap.design)],
-              ["Theme", themeName(snap.design.theme)],
-              ["Kiln UI", snap.sdk],
-              ["Mode at approval", snap.dark ? "Dark" : "Light"],
-            ].map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-2">
-                <dt className="text-ink-muted">{k}</dt>
-                <dd className="text-end font-medium">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <Button size="sm" variant="secondary" leadingIcon={<Download />} onClick={() => download(code, name)}>
-            {name}
-          </Button>
-          <p className="text-label leading-5 text-ink-muted">{artifact.instructions}</p>
-          <p className="mt-1 text-body font-semibold">{p.agent}</p>
-          <pre
-            tabIndex={0}
-            aria-label="Handoff brief"
-            className="scroll max-h-40 overflow-auto rounded-control bg-inset p-3 text-caption leading-5 whitespace-pre-wrap"
-          >
-            {brief}
-          </pre>
-          <CopyButton value={brief} label="Copy handoff brief" variant="secondary" />
-          <Button size="sm" variant="ghost" trailingIcon={<SquareArrowOutUpRight />} onClick={review}>
-            Return to draft
-          </Button>
-        </aside>
-      </div>
     </div>
   );
 }

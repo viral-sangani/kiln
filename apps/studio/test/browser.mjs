@@ -3,11 +3,10 @@ import { readFileSync as read, writeFileSync as write, mkdirSync } from "node:fs
 import { strict as assert } from "node:assert";
 import { createHash, randomUUID } from "node:crypto";
 import { studio } from "../server/http.ts";
-import { connect, call, controls, example } from "./helpers.mjs";
+import { approved, connect, call, controls, example } from "./helpers.mjs";
 const invitation = randomUUID();
 const server = studio(":memory:", undefined, true, {
   inviteDigest: createHash("sha256").update(invitation).digest("hex"),
-  assistant: { run: async () => ({ response: { reply: "Focus keeps the chart first." } }) },
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const origin = "http://127.0.0.1:" + server.address().port;
@@ -71,10 +70,12 @@ const find = (s) =>
     const x =
       controls.find(
         (x) =>
-          x.getAttribute("aria-label")?.endsWith(name) ||
+          x.getAttribute("aria-label") === name ||
           x.textContent.trim() === name ||
           x.getAttribute("value") === name,
-      ) ?? controls.find((x) => x.textContent.trim().startsWith(name));
+      ) ??
+      controls.find((x) => x.getAttribute("aria-label")?.endsWith(name)) ??
+      controls.find((x) => x.textContent.trim().startsWith(name));
     if (!x)
       throw new Error(
         "Missing " +
@@ -174,20 +175,62 @@ try {
   await until("document.querySelectorAll('[data-frame]').length===8");
   await shot("board");
   await audit("Board");
-  await click("Design chat");
+  assert.equal(await evaluate("!!document.querySelector('[aria-label=\"Design chat\"]')"), false);
+  const frameRect = () =>
+    evaluate(`(() => {
+    const r = document.querySelector('[data-frame="A"] .hit').getBoundingClientRect();
+    return {x:r.x + r.width/2, y:r.y + r.height/2};
+  })()`);
+  const pos = await frameRect();
+  await send("Input.dispatchMouseEvent", {
+    type: "mousePressed",
+    ...pos,
+    button: "left",
+    buttons: 1,
+    clickCount: 1,
+  });
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pos.x + 30, y: pos.y + 24, buttons: 1 });
+  await send("Input.dispatchMouseEvent", {
+    type: "mouseReleased",
+    x: pos.x + 30,
+    y: pos.y + 24,
+    button: "left",
+    clickCount: 1,
+  });
+  await until(`document.querySelector('[data-frame="A"] .hit').getBoundingClientRect().x > 30`);
+  await until("document.body.innerText.includes('Saved')");
+  const moved = await call(client, "kiln_board", { board });
+  assert.ok(moved.canvas[0].x > 0 && moved.canvas[0].y > 0);
+  await click("Arrange layouts");
+  await click("Design brief");
   await until("!!document.querySelector('dialog textarea')");
   await typeText("dialog textarea", "Which layout leads with the chart?");
-  await wait(160);
-  await css("dialog button[type=submit]");
-  await until("document.body.innerText.includes('Focus keeps the chart first.')");
-  await shot("chat");
-  await audit("Design chat");
-  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
-  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await shot("brief");
+  await audit("Design brief");
+  await send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
+  await send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
   await until("!document.querySelector('dialog[open]')");
   await click("Keep Focus");
   await click("Select Focus");
-  await click("Compare");
+  await click("Actions for Focus");
+  await click("Group selected");
+  await until("document.querySelectorAll('[data-group]').length >= 2");
+  await click("Zoom in");
+  await click("Fit to screen");
+  await click("Actions for Focus");
+  await click("Ungroup");
+  await until("document.querySelectorAll('[data-frame][data-group]').length === 0");
+  await css(".floatbar [role=toolbar] button:first-of-type");
   await shot("compare");
   await click("Combine");
   await click("Open combined draft");
@@ -233,8 +276,16 @@ try {
   await shot("handoff");
   await tab("handoff");
   await audit("Handoff");
-  const artifact = await call(client, "kiln_handoff", { board });
+  const artifact = await approved(client, board);
   assert.match(artifact.source, /Export CSV/);
+  await click("Compare build");
+  await until("!!document.querySelector('input[type=file]')");
+  const { root } = await send("DOM.getDocument");
+  const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" });
+  await send("DOM.setFileInputFiles", { nodeId, files: [process.cwd() + "/.cache/qa/review.png"] });
+  await until(`document.querySelector('img[src^="blob:"]')?.naturalWidth > 0`);
+  await shot("compare-build");
+  await audit("Compare build");
   await click("Source");
   await shot("source");
   await click("Layouts");
@@ -286,9 +337,28 @@ try {
   await click("Approve");
   await click("Approve and view code");
   await until("document.body.innerText.includes('Screen.tsx')");
-  const picked = await call(client, "kiln_handoff", { board: study.board });
+  const picked = await approved(client, study.board);
   assert.equal(picked.theme, "glass");
   assert.match(picked.source, /"label": "Start free",\s*"choice": 5/);
+  const sample = await call(client, "kiln_create_board", { screen: "From the SDK", theme: "glass" });
+  await call(client, "kiln_publish", {
+    board: sample.board,
+    batch: "sdk",
+    sections: [{ id: "recipe", type: "CatalogExample", title: "Recipe", slug: "button" }],
+    directions: [{ name: "Kitchen", placements: [{ id: "recipe" }] }],
+  });
+  await loadPage(origin + "/#" + sample.board);
+  await until("document.querySelector('[data-frame]')?.innerText.includes('Start cooking')");
+  await click("Actions for Kitchen");
+  await click("Duplicate layout");
+  await until("document.querySelectorAll('[data-frame]').length === 2");
+  await click("Open Kitchen");
+  await until("document.querySelector('.sheet')?.innerText.includes('Start cooking')");
+  await shot("catalog");
+  await click("Explore 8 section variations");
+  await until("document.body.innerText.includes('Waiting for your agent')");
+  assert.equal((await call(client, "kiln_board", { board: sample.board })).request.target, "recipe");
+  await click("Cancel request");
   await click("Project agent");
   await click("Revoke");
   await until("document.body.innerText.includes('No connection')");
@@ -304,7 +374,9 @@ try {
   await click("New project");
   await typeText("dialog input[type=text],dialog input:not([type])", "Trial");
   await run(() =>
-    [...document.querySelectorAll("dialog [role=radio]")].find((n) => n.textContent.includes("Button study")).click(),
+    [...document.querySelectorAll("dialog [role=radio]")]
+      .find((n) => n.textContent.includes("Button study"))
+      .click(),
   );
   await wait(120);
   await click("Create project");
@@ -313,6 +385,15 @@ try {
   await click("Open Signal");
   await until("document.querySelector('.sheet')?.innerText.includes('Start free')");
   console.log("Button study starter passed");
+  await click("Kiln Studio projects");
+  await click("New project");
+  await typeText("dialog input[type=text],dialog input:not([type])", "Fjord");
+  await click("Subscription dashboard");
+  await click("Create project");
+  await until("document.querySelectorAll('[data-frame]').length===8");
+  await until("!document.body.innerText.includes('Subscription analytics created')");
+  await shot("subscriptions");
+  await audit("Subscription starter");
 } catch (error) {
   console.error(error);
   if (!(await evaluate("!!document.querySelector('[data-token]')"))) await shot("failure");

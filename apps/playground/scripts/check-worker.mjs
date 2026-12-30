@@ -40,7 +40,7 @@ try {
   await call("api/register", { ...account, email: "second@example.com", invite }, 403);
   const p = await call("api/boards", { name: "Samples", kind: "buttons", theme: "glass", screen: "Study" }, 201);
   assert.equal(p.directions.length, 8);
-  const { token } = await call("api/boards/" + p.key + "/grant", { client: "Claude Code" });
+  const { token } = await call("api/boards/" + p.key + "/grant", { client: "T3 Code" });
   const rpc = {
     jsonrpc: "2.0",
     id: 1,
@@ -50,7 +50,28 @@ try {
   const auth = { accept: "application/json, text/event-stream", authorization: "Bearer " + token };
   const response = await call("mcp", rpc, 200, auth);
   assert.equal(response.result.structuredContent.directions.length, 8);
+  const live = response.result.structuredContent;
+  assert.equal(live.url, origin + "/studio/#" + p.key);
   const access = await call("api/workspace");
+  assert.equal("assistant" in access, false);
+  await call("api/boards/" + p.key + "/chat", {}, 404);
+  const approved = await call("api/boards/" + p.key, {
+    seq: live.seq,
+    operation: { action: "snapshot", approve: true, dark: true },
+  });
+  const part = await call("api/boards/" + p.key + "/handoff/1?part=control%3AButton");
+  assert.match(part.source, /@kilnui\/react\/glass/);
+  assert.ok(part.tokens["--kiln-ink"]);
+  const review = await call(
+    "mcp",
+    {
+      ...rpc,
+      params: { name: "kiln_wait_for_review", arguments: { board: p.key, after: live.seq, seconds: 0 } },
+    },
+    200,
+    auth,
+  );
+  assert.equal(review.result.structuredContent.approved, approved.approved);
   await call("api/boards/" + p.key + "/revoke", { id: access.access[p.projectId][0].id });
   await call("mcp", rpc, 401, auth);
   await call("api/logout", {});

@@ -29,6 +29,10 @@ await cp(resolve("../studio/.cache/hosted"), join(getWorkerAssetsDir(root), "stu
 // reads, at build time. Only the catalog's own document paths enter the bundle.
 const catalog = JSON.parse(read("catalog/catalog.json"));
 const pages = Object.fromEntries([...new Set(catalog.items.map((i) => i.doc))].map((path) => [path, read(path)]));
+for (const { id } of catalog.themes) {
+  const path = "src/themes/" + id + "/tokens.css";
+  pages[path] = read(path);
+}
 const catalogFile = JSON.stringify({
   version: catalog.version,
   sourceHash: catalog.sourceHash,

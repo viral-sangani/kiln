@@ -120,7 +120,7 @@ function Story({ style, onBook }: { style: number; onBook: () => void }) {
   );
 }
 
-export function Coast({ design }: { design: Design }) {
+export function Coast({ design, region }: { design: Design; region?: string }) {
   const [open, setOpen] = useLocal(false);
   const [query, search] = useLocal("");
   const matching = trips.filter((row) =>
@@ -128,40 +128,46 @@ export function Coast({ design }: { design: Design }) {
   );
   return (
     <div className="@container kiln-glass-canvas bg-page text-ink" data-screen="">
-      <header
-        data-region="Header"
-        className="flex items-center justify-between gap-2 border-b border-line-soft kiln-glass-bar bg-panel px-6 py-4"
-      >
-        <div className="flex min-w-0 items-center gap-2">
-          <Waves size={24} />
-          <strong className="truncate text-title-sm font-semibold">{design.project}</strong>
-          <span className="hidden @md:inline-flex">
-            <Element kind="Badge" elements={design.elements} />
-          </span>
-        </div>
-        <Element kind="Button" elements={design.elements} onPress={() => setOpen(true)} />
-      </header>
-      <section data-region="Lead section">
-        <Story style={design.primary} onBook={() => setOpen(true)} />
-      </section>
-      <section data-region="Second section" className="border-t border-line">
-        {design.secondary === 8 ? (
-          <div className="p-6">
-            <div className="ml-auto w-52 max-w-full">
-              <Element elements={design.elements} kind="Input" filter={query} setFilter={search} />
-            </div>
-            {matching.length ? (
-              <FaqSection title="Before you go" items={matching} />
-            ) : (
-              <p role="status" className="mt-4">
-                No matching questions
-              </p>
-            )}
+      {(!region || region === "Header") && (
+        <header
+          data-region="Header"
+          className="flex items-center justify-between gap-2 border-b border-line-soft kiln-glass-bar bg-panel px-6 py-4"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <Waves size={24} />
+            <strong className="truncate text-title-sm font-semibold">{design.project}</strong>
+            <span className="hidden @md:inline-flex">
+              <Element kind="Badge" elements={design.elements} />
+            </span>
           </div>
-        ) : (
-          <Story key={design.secondary} style={design.secondary} onBook={() => setOpen(true)} />
-        )}
-      </section>
+          <Element kind="Button" elements={design.elements} onPress={() => setOpen(true)} />
+        </header>
+      )}
+      {(!region || region === "Lead section") && (
+        <section data-region="Lead section">
+          <Story style={design.primary} onBook={() => setOpen(true)} />
+        </section>
+      )}
+      {(!region || region === "Second section") && (
+        <section data-region="Second section" className="border-t border-line">
+          {design.secondary === 8 ? (
+            <div className="p-6">
+              <div className="ml-auto w-52 max-w-full">
+                <Element elements={design.elements} kind="Input" filter={query} setFilter={search} />
+              </div>
+              {matching.length ? (
+                <FaqSection title="Before you go" items={matching} />
+              ) : (
+                <p role="status" className="mt-4">
+                  No matching questions
+                </p>
+              )}
+            </div>
+          ) : (
+            <Story key={design.secondary} style={design.secondary} onBook={() => setOpen(true)} />
+          )}
+        </section>
+      )}
       <Modal
         open={open}
         onOpenChange={setOpen}

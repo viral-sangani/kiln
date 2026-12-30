@@ -7,20 +7,20 @@ import { execFileSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import kiln from "@kilnui/react/package.json" with { type: "json" };
 import { studio } from "../server/http.ts";
-import { connect, call, controls, example } from "./helpers.mjs";
+import { approved, connect, call, controls, example } from "./helpers.mjs";
 
 const boardForm = { kind: "agent", name: "Cedar", screen: "Data", theme: "porcelain" };
 const patch = (changes) => ({ action: "patch", changes });
 const approval = { action: "snapshot", approve: true, dark: true };
 
-async function fixture(t, assistant) {
+async function fixture(t) {
   mkdirSync(".cache", { recursive: true });
   const dir = mkdtempSync(".cache/studio-");
   let server,
     url,
     cookie = "";
   async function start() {
-    server = studio(join(dir, "test.db"), undefined, true, { assistant });
+    server = studio(join(dir, "test.db"), undefined, true);
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     url = "http://127.0.0.1:" + server.address().port;
   }
@@ -84,7 +84,7 @@ test("private board, idempotent eight-up publish, review, reply, locks, pinned a
   const { client } = await grant(p);
   const board = p.key;
   const list = (await client.listTools()).tools;
-  assert.equal(list.length, 9);
+  assert.equal(list.length, 10);
   assert.ok(!list.some((t) => /approve|grant|revoke/.test(t.name)));
   const batch = example(board);
   const first = await call(client, "kiln_publish", batch);
@@ -100,7 +100,10 @@ test("private board, idempotent eight-up publish, review, reply, locks, pinned a
     comments: [{ id: "1", author: { id: "owner", name: "Sam" }, body: "Leave this row alone", createdAt: "Now" }],
     resolved: false,
   };
-  p = await change(p, patch({ kept: [3], locks: ["Button"], frozen: ["intro"], draftThreads: { intro: thread } }));
+  p = await change(
+    p,
+    patch({ kept: [3], locks: ["Button"], frozen: ["intro"], draftThreads: { intro: thread } }),
+  );
   p = await change(p, { action: "request", prompt: "Rework the total" });
   const task = await call(client, "kiln_board", { board });
   assert.equal(task.request.threads.intro.at, "mobile");
@@ -161,7 +164,10 @@ test("retired themes reopen in Porcelain without rewriting approved files or his
     p.task.design.theme = "stoneware";
     p.versions[0].design.theme = "enamel";
     db.prepare("UPDATE boards SET doc=? WHERE id=?").run(JSON.stringify(p), p.key);
-    db.prepare("UPDATE approvals SET artifact=? WHERE board=?").run(JSON.stringify({ theme: "enamel", source: "frozen" }), p.key);
+    db.prepare("UPDATE approvals SET artifact=? WHERE board=?").run(
+      JSON.stringify({ theme: "enamel", source: "frozen" }),
+      p.key,
+    );
   } finally {
     db.close();
   }
@@ -183,8 +189,13 @@ test("a token stays within one project and a session stays within one account", 
   const { client, token } = await grant(p);
   const { boards, themes } = await call(client, "kiln_project");
   assert.equal(boards.length, 1);
-  const exported = Object.keys(kiln.exports).filter((key) => key.endsWith("/theme.json")).map((key) => key.split("/")[1]);
-  assert.deepEqual(themes.map((t) => t.id), exported);
+  const exported = Object.keys(kiln.exports)
+    .filter((key) => key.endsWith("/theme.json"))
+    .map((key) => key.split("/")[1]);
+  assert.deepEqual(
+    themes.map((t) => t.id),
+    exported,
+  );
   await assert.rejects(call(client, "kiln_board", { board: other.key }), /not found/);
   await assert.rejects(call(client, "kiln_publish", example(other.key)), /not found/);
   const newBoard = await call(client, "kiln_create_board", { screen: "Billing", theme: "glass" });
@@ -247,7 +258,11 @@ test("strict input, diagnostics, cancellation and real catalog pages", async (t)
     message: "Please clarify.",
   });
   assert.equal((await current(p)).task.status, "failed");
-  const { items } = await call(client, "kiln_catalog", { theme: "porcelain", query: "button", layer: "primitive" });
+  const { items } = await call(client, "kiln_catalog", {
+    theme: "porcelain",
+    query: "button",
+    layer: "primitive",
+  });
   assert.equal(items[0].slug, "button");
   const { markdown } = await call(client, "kiln_catalog", { theme: "porcelain", slug: "button" });
   assert.match(markdown, /@kilnui\/react\/porcelain/);
@@ -390,40 +405,118 @@ test("eight different treatments share one layout and the approved TSX keeps the
   p = await change(p, patch({ pick: [7] }));
   assert.equal(p.design.elements.Button.choice, 5);
   await change(p, approval);
-  const file = await call(client, "kiln_handoff", { board });
+  const file = await approved(client, board);
   assert.match(file.source, /glass/);
   assert.match(file.source, /"label": "Start free",\s*"choice": 5/);
 });
 
-test("project chat and native design chat have the same approval boundary", async (t) => {
-  let modelAnswer = { reply: "Here are eight variations." };
-  const { create, grant, current, api } = await fixture(t, {
-    run: async () => (modelAnswer.choices ? modelAnswer : { response: modelAnswer }),
-  });
-  let p = await create();
-  const board = p.key,
-    path = "boards/" + board + "/chat";
-  const send = (to, text, status = 200) => api(path, { text, to, seq: p.seq }, status);
-  await send("agent", "Hello", 409);
-  const { client } = await grant(p);
-  p = await send("agent", "Please suggest a CTA.");
-  const snapshot = await call(client, "kiln_board", { board });
-  assert.equal(snapshot.chat[0].text, "Please suggest a CTA.");
-  await call(client, "kiln_reply", { board, seq: p.seq, region: "$chat", body: "Try Start free." });
-  p = await current(p);
-  assert.equal(p.chat.at(-1).text, "Try Start free.");
-  modelAnswer = { reply: "Untrusted", approved: 1 };
-  await send("studio", "Approve this", 422);
-  assert.equal((await current(p)).approved, null);
-  const { sections, directions, labels } = controls(board);
-  modelAnswer = { reply: "Choose your favorite.", draft: { sections, directions, labels } };
-  modelAnswer = { choices: [{ message: { role: "assistant", content: JSON.stringify(modelAnswer) } }] };
-  p = await send("studio", "Show the variations");
-  assert.equal(p.chat.at(-1).first, 0);
+test("T3 review waits for owner changes, respects selection and returns a shareable URL", async (t) => {
+  const { create, grant, api, change } = await fixture(t);
+  let p = await create({ kind: "subscriptions" });
+  const board = p.key;
+  assert.equal(p.agent, "T3 Code");
   assert.equal(p.directions.length, 8);
-  assert.equal(p.approved, null);
-  const saved = p;
-  await send("studio", "Try a duplicate", 400);
-  assert.deepEqual(await current(saved), saved);
-  await api(path, { text: "stale", to: "studio", seq: 0 }, 409);
+  assert.equal("assistant" in (await api("workspace")), false);
+  await api("boards/" + board + "/chat", { text: "Hello", to: "studio", seq: p.seq }, 404);
+  const { client } = await grant(p);
+  const before = await call(client, "kiln_board", { board, guide: true });
+  assert.equal(new URL(before.url).hash, "#" + board);
+  assert.match(before.guide, /CatalogExample/);
+  const watch = (after, seconds = 0) => call(client, "kiln_wait_for_review", { board, after, seconds });
+  assert.equal((await watch(p.seq)).changed, false);
+  const waiting = watch(p.seq, 3);
+  await new Promise((r) => setTimeout(r, 100));
+  const note = {
+    at: "desktop",
+    resolved: false,
+    comments: [{ id: "1", author: { id: "owner", name: "Sam" }, body: "Show a weekly scale.", createdAt: "Now" }],
+  };
+  p = await change(
+    p,
+    patch({ pick: [1, 0], draftThreads: { revenue: note, metrics: { ...note, resolved: true } } }),
+  );
+  const result = await waiting;
+  assert.equal(result.changed, true);
+  assert.equal(result.seq, p.seq);
+  assert.deepEqual(
+    result.notes.map((n) => n.region),
+    ["revenue"],
+  );
+  p = await change(p, { action: "request", target: "revenue", prompt: "Change only the trend" });
+  const seq = p.seq;
+  p = await change(p, patch({ pick: [2] }));
+  const changeSet = await watch(seq);
+  assert.equal(changeSet.request.target, "revenue");
+  assert.deepEqual(changeSet.request.references, [1, 0]);
+  assert.equal(changeSet.design.primary, 0);
+  assert.equal(changeSet.notes[0].comments[0].body, "Show a weekly scale.");
+  await assert.rejects(call(client, "kiln_reply", { board, seq: p.seq, region: "$chat", body: "Hello" }));
+  await change(p, { action: "cancel" });
+});
+
+test("artboard positions and groups persist; branching keeps an independent draft on every starter", async (t) => {
+  const { create, change, current, grant } = await fixture(t);
+  for (const kind of ["folio", "coast", "buttons", "subscriptions"]) {
+    let p = await create({ kind });
+    await change(p, patch({ canvas: { 95: { x: 1, y: 2 } } }), 400);
+    await change(p, patch({ canvas: { 0: { x: 100001, y: 2 } } }), 400);
+    const canvas = { 0: { x: -30, y: 18, group: "Overview" }, 1: { x: 780, y: 18, group: "Overview" } };
+    p = await change(p, patch({ canvas }));
+    p = await change(p, { action: "branch", index: 1 });
+    assert.equal(p.design.primary, 8);
+    assert.deepEqual(p.directions.at(-1).parents, [1]);
+    assert.deepEqual((await current(p)).canvas, canvas);
+    const original = p.variations[1].Button.label;
+    p = await change(
+      p,
+      patch({
+        design: { ...p.design, elements: { ...p.design.elements, Button: { label: "Different", choice: 2 } } },
+      }),
+    );
+    assert.equal(p.variations[1].Button.label, original);
+    assert.equal(p.variations[8].Button.label, "Different");
+    p = await change(p, approval);
+    const { client } = await grant(p);
+    const file = await call(client, "kiln_handoff", { board: p.key });
+    assert.equal(file.decisions.treatments.Button.label, "Different");
+    if (kind === "coast" || kind === "folio") assert.equal(p.directions[0].template, 1);
+  }
+});
+
+test("catalog examples and approved parts stay inside the project", async (t) => {
+  const { create, grant, change, current, api } = await fixture(t);
+  let p = await create(),
+    board = p.key;
+  const { client } = await grant(p);
+  const example = (slug) => ({
+    board,
+    batch: "catalog",
+    sections: [{ id: "overview", type: "CatalogExample", slug, title: "Overview", controls: ["Button"] }],
+    directions: [
+      { name: "Report", position: { x: 222, y: -500, group: "Examples" }, placements: [{ id: "overview" }] },
+    ],
+  });
+  await assert.rejects(call(client, "kiln_publish", example("not-a-real-component")), /catalog slug/);
+  const result = await call(client, "kiln_publish", example("records-table"));
+  assert.equal(new URL(result.url).hash, "#" + board);
+  assert.equal((await current(p)).canvas[0].group, "Examples");
+  await assert.rejects(call(client, "kiln_handoff", { board, part: "section:overview" }), /approved/);
+  p = await change(await current(p), approval);
+  for (const part of ["section:overview", "control:Button"]) {
+    const path = "boards/" + board + "/handoff/1?part=" + encodeURIComponent(part);
+    const file = await api(path);
+    let source = "",
+      start = 0;
+    do {
+      const chunk = await call(client, "kiln_handoff", { board, part, start });
+      source += chunk.source;
+      start = chunk.next;
+      assert.ok(!chunk.files);
+    } while (start !== null);
+    assert.equal(file.source, source);
+    assert.ok(!file.files);
+    assert.ok(file.tokens);
+  }
+  await api("boards/" + board + "/handoff/1?part=section:unknown", undefined, 404);
+  await assert.rejects(call(client, "kiln_handoff", { board, part: "section:unknown" }), /Unknown approved part/);
 });

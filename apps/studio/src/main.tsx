@@ -39,7 +39,7 @@ import { Handoff, WorkingCopy } from "./Review";
 import { Workspace, NewProject } from "./Workspace";
 import { namesOf, promptFor, type Changes, type NewBoard, type Device, type Page, type Project } from "./data";
 import { api, base, report, useWorkspace, type Commit } from "./client";
-import { Conversation } from "./Conversation";
+import { Brief } from "./Brief";
 import { Auth, Welcome } from "./Auth";
 import type { Design } from "./Pieces";
 
@@ -61,12 +61,25 @@ function Studio() {
   }, [dark]);
   useEffect(() => {
     if (data && !data.user) {
-      setKey("");
-      go("projects");
+      // A board link shared in T3 should survive the sign-in screen.
+      const linked = location.hash.slice(1);
+      setKey(linked);
+      go(linked ? "layouts" : "projects");
       show(null);
       setDark(false);
     }
   }, [data?.user?.id]);
+  useEffect(() => {
+    const follow = () => {
+      const linked = location.hash.slice(1);
+      show(null);
+      setKey(linked);
+      go(linked ? "layouts" : "projects");
+      void refresh();
+    };
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
   if (!data)
     return (
       <div className="grid h-full place-items-center">
@@ -81,7 +94,8 @@ function Studio() {
     return <Auth registration={data.registration} invited={data.invited} refresh={() => refresh(true)} />;
   const user = data.user;
   const projects = data.boards;
-  const p = projects.find((b) => b.key === selected) ?? projects[0];
+  const linked = projects.find((b) => b.key === selected);
+  const p = linked ?? projects[0];
   const toggle = () => setDark((on) => !on);
   const create = () => show("project");
   const addBoard = () => show("board");
@@ -122,6 +136,28 @@ function Studio() {
         <Welcome create={create} logout={logout} name={user.name} />
         {modal}
       </>
+    );
+  if (selected && !linked)
+    return (
+      <main className="canvas grid h-full place-items-center p-5">
+        <EmptyState
+          title="Board unavailable"
+          description="Check the link or sign in with the account that owns this board."
+        >
+          <Button
+            onClick={() => {
+              history.replaceState(null, "", base);
+              setKey("");
+              go("projects");
+            }}
+          >
+            My projects
+          </Button>
+          <Button onClick={logout} variant="ghost">
+            Sign out
+          </Button>
+        </EmptyState>
+      </main>
     );
   const key = p.key;
   const commit: Commit = (op) => save(key, op);
@@ -231,17 +267,12 @@ function Studio() {
             </div>
             <div className="editoractions flex items-center justify-end gap-1.5">
               <span className="disclosure mr-1 text-caption text-ink-muted">{status}</span>
-              <Conversation
+              <Brief
                 key={key}
                 p={p}
-                assistant={!!data.assistant}
-                connected={!!access.length}
-                refresh={() => refresh(true)}
+                commit={commit}
                 connect={() => go("connections")}
-                openLayout={(index) => {
-                  update({ pick: [index] });
-                  go("review");
-                }}
+                connected={access.some((a) => !!a.used)}
               />
               <IconButton
                 variant="ghost"
@@ -252,7 +283,12 @@ function Studio() {
               >
                 <Plug strokeWidth={1.7} />
               </IconButton>
-              <IconButton size="sm" variant="ghost" aria-label={dark ? "Light mode" : "Dark mode"} onClick={toggle}>
+              <IconButton
+                size="sm"
+                variant="ghost"
+                aria-label={dark ? "Light mode" : "Dark mode"}
+                onClick={toggle}
+              >
                 {dark ? <Sun strokeWidth={1.6} /> : <Moon strokeWidth={1.6} />}
               </IconButton>
               <DropdownMenu
@@ -332,11 +368,9 @@ function Studio() {
                 <EmptyState
                   title={p.screen}
                   description={
-                    data.assistant
-                      ? "Ask for layouts in Design chat or connect your agent."
-                      : access.length
-                        ? "Paste the prompt into your agent’s chat to create layouts."
-                        : "Connect your agent, then send it the prompt."
+                    access.length
+                      ? "Ask your project agent for the first eight layouts."
+                      : "Connect your project agent to publish designs here."
                   }
                 >
                   <Button onClick={() => go("connections")} leadingIcon={<Plug />}>
@@ -347,7 +381,29 @@ function Studio() {
               </div>
             </div>
           ) : page === "layouts" ? (
-            <Board key={key} planned={planned} {...editor} />
+            <Board
+              key={key}
+              planned={planned}
+              {...editor}
+              person={{ id: user.id, name: user.name }}
+              onBranch={async (index) => {
+                if (await commit({ action: "branch", index })) toast.success("Layout duplicated");
+              }}
+              onExplore={async (index) => {
+                if (
+                  await commit({
+                    action: "request",
+                    layout: index,
+                    prompt:
+                      "Explore eight variations of " +
+                      namesOf(p)[index] +
+                      " using the same content. Keep locked sections and address open feedback.",
+                  })
+                ) {
+                  toast.success("Eight variations requested");
+                }
+              }}
+            />
           ) : page === "elements" ? (
             <ElementsPanel key={key} {...editor} />
           ) : page === "review" ? (

@@ -1,19 +1,5 @@
 import { useState } from "react";
-import {
-  ArrowRight,
-  Bookmark,
-  Check,
-  CheckCircle2,
-  Circle,
-  Columns2,
-  Eye,
-  GitMerge,
-  LayoutGrid,
-  Lock,
-  Maximize2,
-  Minus,
-  Plus,
-} from "lucide-react";
+import { ArrowRight, Bookmark, CheckCircle2, Columns2, Eye, GitMerge, LayoutGrid, Lock, Maximize2 } from "lucide-react";
 import {
   Badge,
   Button,
@@ -29,7 +15,8 @@ import {
 } from "@kilnui/react/porcelain";
 import { alternative, namesOf, themeFor, direction, type Changes, letter, type Device, type Project } from "./data";
 import { Element, labels, pieces, type Piece, type Design } from "./Pieces";
-import { Devices, Live, Skin, ThemeChooser, Thumb } from "./stage";
+import { Devices, Live, Skin, ThemeChooser } from "./stage";
+import { Canvas, type BoardActions } from "./Canvas";
 
 export type Editor = {
   p: Project;
@@ -39,9 +26,16 @@ export type Editor = {
   review: (value: Design) => void;
 };
 
-export function Board({ p, update, device, setDevice, review, planned }: Editor & { planned: string[] }) {
+export function Board({
+  p,
+  update,
+  device,
+  setDevice,
+  review,
+  planned,
+  ...actions
+}: Editor & BoardActions & { planned: string[] }) {
   const [view, viewAs] = useState("all");
-  const [size, zoom] = useState(1);
   const [blending, blend] = useState(false);
   const [allThemes, all] = useState(true);
   const [mix, setMix] = useState<Design["mix"]>();
@@ -56,17 +50,27 @@ export function Board({ p, update, device, setDevice, review, planned }: Editor 
     if (chosen && compare) viewAs("all");
     update({ pick: chosen ? p.pick.filter((v) => v !== i) : [...p.pick.slice(-1), i] });
   };
+  // A group takes its descendants with it. Individual children can also be
+  // selected independently, in which case the renderer treats orphans as roots.
+  function family(index: number, id: string) {
+    const members = new Set([id]);
+    for (const item of direction(p, index)?.placements ?? []) {
+      if (item.parent && members.has(item.parent)) members.add(item.id);
+    }
+    return [...members].map((id) => ({ from: index, id }));
+  }
   function combine(from: number) {
     lead(from);
     const a = p.pick[from],
       b = p.pick[1 - from];
     const header = direction(p, a)?.placements[0];
+    const leadSections = header ? family(a, header.id) : [];
     setMix(
       header
         ? [
-            { id: header.id, from: a },
+            ...leadSections,
             ...(direction(p, b)?.placements ?? [])
-              .filter((x) => x.id !== header.id)
+              .filter((x) => !leadSections.some((s) => s.id === x.id))
               .map(({ id }) => ({ id, from: b })),
           ].slice(0, 16)
         : undefined,
@@ -82,7 +86,6 @@ export function Board({ p, update, device, setDevice, review, planned }: Editor 
   };
   const pair = p.pick.length === 2;
   const active = focus ?? 0;
-  const gridClass = (device === "mobile" ? "phones " : "") + "zoom-" + size;
   function action(id: string) {
     if (id === "compare") viewAs(compare ? "all" : "compare");
     if (id === "combine") {
@@ -91,184 +94,145 @@ export function Board({ p, update, device, setDevice, review, planned }: Editor 
     }
     if (id === "review") review(p.design);
   }
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="toolrow flex min-h-13 flex-wrap items-center justify-between gap-2 border-b border-line-soft bg-page px-4 py-2.5">
-        <SegmentedControl
-          size="sm"
-          aria-label="Show designs"
-          value={view}
-          onValueChange={viewAs}
-          options={[
-            { value: "all", label: "All " + names.length, icon: <LayoutGrid /> },
-            { value: "kept", label: "Kept " + p.kept.length, icon: <Bookmark /> },
-            ...(compare ? [{ value: "compare", label: "Compare" }] : []),
-          ]}
+  const tools = (
+    <>
+      <SegmentedControl
+        size="sm"
+        aria-label="Show designs"
+        className="max-[405px]:[&_svg]:hidden max-[360px]:[&_button]:px-1.5!"
+        value={view}
+        onValueChange={viewAs}
+        options={[
+          { value: "all", label: "All " + names.length, icon: <LayoutGrid /> },
+          { value: "kept", label: "Kept " + p.kept.length, icon: <Bookmark /> },
+          ...(compare ? [{ value: "compare", label: "Compare" }] : []),
+        ]}
+      />
+      <div className="flex flex-wrap items-center gap-2 max-sm:order-last max-sm:mx-auto max-[380px]:gap-1">
+        <Checkbox size="sm" label="All layouts" checked={allThemes} onCheckedChange={all} />
+        <ThemeChooser
+          value={allThemes ? p.defaultTheme : themeFor(p, active)}
+          change={(theme) =>
+            update(allThemes ? { defaultTheme: theme } : { design: { ...alternative(p, active), theme } })
+          }
         />
-        <div className="flex flex-wrap items-center gap-2">
-          <Checkbox size="sm" label="All layouts" checked={allThemes} onCheckedChange={all} />
-          <ThemeChooser
-            value={allThemes ? p.defaultTheme : themeFor(p, active)}
-            change={(theme) =>
-              update(allThemes ? { defaultTheme: theme } : { design: { ...alternative(p, active), theme } })
-            }
-          />
-          <Devices value={device} change={setDevice} />
-          {!compare && (
-            <div className="wide-tools flex items-center gap-1 border-l border-line pl-2">
-              <IconButton
-                size="xs"
-                variant="ghost"
-                disabled={size === 0}
-                aria-label="Smaller frames"
-                onClick={() => zoom(size - 1)}
-              >
-                <Minus />
-              </IconButton>
-              <span className="w-9 text-center text-caption tabular-nums text-ink-muted">
-                {["Small", "Fit", "Large"][size]}
-              </span>
-              <IconButton
-                size="xs"
-                variant="ghost"
-                disabled={size === 2}
-                aria-label="Larger frames"
-                onClick={() => zoom(size + 1)}
-              >
-                <Plus />
-              </IconButton>
-            </div>
-          )}
-        </div>
+        <Devices value={device} change={setDevice} />
       </div>
-      <div className="canvas relative flex min-h-0 flex-1 flex-col">
-        <div key={view + device} className="boardview scroll min-h-0 flex-1 overflow-auto px-4 pt-5 pb-5 sm:px-6">
-          {showing.length === 0 ? (
-            <div className="grid min-h-80 place-items-center">
-              <EmptyState title="No saved layouts" description="Bookmark a layout to keep it here.">
-                <Button size="sm" onClick={() => viewAs("all")}>
-                  See all layouts
-                </Button>
-              </EmptyState>
-            </div>
-          ) : (
-            <div className={compare ? "comparison grid gap-5 sm:grid-cols-2" : "frames " + gridClass}>
-              {showing.map((i) => {
-                const selected = p.pick.includes(i);
-                const saved = p.kept.includes(i);
-                const name = names[i];
-                const sample = alternative(p, i);
-                return (
-                  <section data-frame={letter(i)} className="flex min-w-0 flex-col gap-1.5" key={i}>
-                    <div className="flex min-w-0 items-center justify-between gap-1">
-                      <h2 className="flex min-w-0 items-center gap-2 text-label font-medium">
-                        <span
-                          className={`flex size-5 shrink-0 items-center justify-center rounded-key font-mono text-caption font-medium ${selected ? "bg-signal-ink text-on-contrast" : "bg-panel text-ink-muted shadow-hairline"}`}
-                        >
-                          {letter(i)}
-                        </span>
-                        <span className="truncate">{name}</span>
-                      </h2>
-                      <div className="flex shrink-0 gap-0.5">
-                        <IconButton
-                          size="xs"
-                          variant="ghost"
-                          aria-label={(saved ? "Unkeep " : "Keep ") + name}
-                          aria-pressed={saved}
-                          onClick={() => update({ kept: saved ? p.kept.filter((n) => n !== i) : [...p.kept, i] })}
-                        >
-                          <Bookmark
-                            strokeWidth={1.7}
-                            className={saved ? "text-ink" : "text-ink-muted"}
-                            fill={saved ? "currentColor" : "none"}
-                          />
-                        </IconButton>
-                        <IconButton
-                          size="xs"
-                          variant="ghost"
-                          aria-label={"Open " + name}
-                          onClick={() => review(sample)}
-                        >
-                          <Maximize2 className="text-ink-muted" strokeWidth={1.65} />
-                        </IconButton>
-                      </div>
-                    </div>
-                    {compare ? (
-                      <Live project={p} design={sample} device={device} className="min-h-[405px] flex-1" />
-                    ) : (
-                      <div
-                        className={`relative isolate overflow-hidden rounded-control bg-page shadow-resting ${selected ? "outline-2 outline-signal outline-offset-2" : ""} ${device === "mobile" ? "aspect-[360/600]" : "aspect-[672/465]"}`}
-                      >
-                        <Thumb project={p} design={sample} device={device} />
-                        <button
-                          type="button"
-                          className="hit absolute inset-0 w-full cursor-pointer rounded-[inherit]"
-                          aria-label={"Select " + name}
-                          aria-pressed={selected}
-                          onClick={() => toggle(i)}
-                          onDoubleClick={() => review(sample)}
-                        >
-                          <span
-                            className={`corner absolute right-2 bottom-2 grid size-5 place-items-center rounded-full border-2 border-panel shadow-resting ${selected ? "bg-signal-ink text-on-contrast" : "bg-panel text-ink-muted"}`}
-                          >
-                            {selected ? <Check size={12} strokeWidth={3} /> : <Circle size={15} />}
-                          </span>
-                        </button>
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
-              {view === "all" &&
-                planned.map((name) => (
-                  <div key={name} className="flex flex-col gap-2">
-                    <h2 className="truncate text-label font-medium">{name}</h2>
-                    <div className="grid aspect-[672/465] place-items-center rounded-control border border-dashed border-rail-strong text-label text-ink-muted">
-                      Pending
-                    </div>
-                  </div>
-                ))}
-            </div>
-          )}
-        </div>
-        <div className="resultbar relative flex shrink-0 flex-col items-center gap-1.5 px-2 pb-4 pt-2">
-          {!pair && (
-            <span className="rounded-control bg-backdrop px-2 text-caption text-ink-muted">
-              Select another layout to compare or combine.
-            </span>
-          )}
-          <div className="floatbar flex items-center gap-2 rounded-full bg-float py-1.5 pr-1.5 pl-3 shadow-floating">
-            <span className="inline-flex gap-1.5" aria-label="Selected layouts">
-              {p.pick.map((i) => (
-                <span
-                  key={i}
-                  className="flex size-6 items-center justify-center rounded-chip bg-signal-wash text-label font-semibold text-signal-ink"
-                >
-                  {letter(i)}
-                </span>
-              ))}
-            </span>
-            <span className="h-5 border-l border-line" />
-            <Toolbar
-              aria-label="Layout actions"
-              size="sm"
-              variant="outline"
-              className="bg-transparent! p-0! shadow-none! ring-0!"
-              onAction={action}
-              items={[
-                { id: "compare", label: compare ? "All layouts" : "Compare", icon: <Columns2 />, disabled: !pair },
-                {
-                  id: "combine",
-                  label: "Combine",
-                  icon: <GitMerge />,
-                  disabled: !pair || !!direction(p, p.pick[0]) !== !!direction(p, p.pick[1]),
-                },
-              ]}
-            />
-            <Button size="sm" onClick={() => action("review")} trailingIcon={<ArrowRight />}>
-              Review {p.design.combined ? "draft" : letter(active)}
-            </Button>
+    </>
+  );
+  return (
+    <div className="flex min-h-0 flex-1 flex-col bg-backdrop">
+      {!compare && showing.length ? (
+        <Canvas
+          key={view + device}
+          {...actions}
+          onBranch={
+            actions.onBranch &&
+            ((index) => {
+              viewAs("all");
+              actions.onBranch?.(index);
+            })
+          }
+          {...{ p, update, review, device, setDevice, showing, toggle, tools }}
+          planned={view === "all" ? planned : []}
+        />
+      ) : (
+        <>
+          <div className="toolrow flex min-h-13 flex-wrap items-center justify-between gap-2 border-b border-line-soft bg-page px-4 py-2.5">
+            {tools}
           </div>
+          <div className="canvas scroll min-h-0 flex-1 overflow-auto p-4 sm:px-6">
+            {!showing.length ? (
+              <div className="grid min-h-80 place-items-center">
+                <EmptyState title="No saved layouts" description="Bookmark a layout to keep it here.">
+                  <Button size="sm" onClick={() => viewAs("all")}>
+                    See all layouts
+                  </Button>
+                </EmptyState>
+              </div>
+            ) : (
+              <div className="comparison grid gap-5 sm:grid-cols-2">
+                {showing.map((i) => {
+                  const selected = p.pick.includes(i);
+                  const saved = p.kept.includes(i);
+                  const name = names[i];
+                  const sample = alternative(p, i);
+                  return (
+                    <section data-frame={letter(i)} className="flex min-w-0 flex-col gap-1.5" key={i}>
+                      <div className="flex min-w-0 items-center justify-between gap-1">
+                        <h2 className="flex min-w-0 items-center gap-2 text-label font-medium">
+                          <span
+                            className={`flex size-5 shrink-0 items-center justify-center rounded-key font-mono text-caption font-medium ${selected ? "bg-signal-ink text-on-contrast" : "bg-panel text-ink-muted shadow-hairline"}`}
+                          >
+                            {letter(i)}
+                          </span>
+                          <span className="truncate">{name}</span>
+                        </h2>
+                        <div className="flex shrink-0 gap-0.5">
+                          <IconButton
+                            size="xs"
+                            variant="ghost"
+                            aria-label={(saved ? "Unkeep " : "Keep ") + name}
+                            aria-pressed={saved}
+                            onClick={() => update({ kept: saved ? p.kept.filter((n) => n !== i) : [...p.kept, i] })}
+                          >
+                            <Bookmark
+                              strokeWidth={1.7}
+                              className={saved ? "text-ink" : "text-ink-muted"}
+                              fill={saved ? "currentColor" : "none"}
+                            />
+                          </IconButton>
+                          <IconButton
+                            size="xs"
+                            variant="ghost"
+                            aria-label={"Open " + name}
+                            onClick={() => review(sample)}
+                          >
+                            <Maximize2 className="text-ink-muted" strokeWidth={1.65} />
+                          </IconButton>
+                        </div>
+                      </div>
+                      <Live project={p} design={sample} device={device} className="min-h-[405px] flex-1" />
+                    </section>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+      <div className="resultbar relative flex shrink-0 justify-center px-2 pt-2 pb-4">
+        <div className="floatbar flex items-center gap-2 rounded-full bg-float py-1.5 pr-1.5 pl-3 shadow-floating">
+          <span className="inline-flex gap-1.5" aria-label="Selected layouts">
+            {p.pick.map((i) => (
+              <span
+                key={i}
+                className="flex size-6 items-center justify-center rounded-chip bg-signal-wash text-label font-semibold text-signal-ink"
+              >
+                {letter(i)}
+              </span>
+            ))}
+          </span>
+          <span className="h-5 border-l border-line" />
+          <Toolbar
+            aria-label="Layout actions"
+            size="sm"
+            variant="outline"
+            className="bg-transparent! p-0! shadow-none! ring-0!"
+            onAction={action}
+            items={[
+              { id: "compare", label: compare ? "All layouts" : "Compare", icon: <Columns2 />, disabled: !pair },
+              {
+                id: "combine",
+                label: "Combine",
+                icon: <GitMerge />,
+                disabled: !pair || !!direction(p, p.pick[0]) !== !!direction(p, p.pick[1]),
+              },
+            ]}
+          />
+          <Button size="sm" onClick={() => action("review")} trailingIcon={<ArrowRight />}>
+            Review {p.design.combined ? "draft" : letter(active)}
+          </Button>
         </div>
       </div>
       <Dialog
@@ -323,8 +287,11 @@ export function Board({ p, update, device, setDevice, review, planned }: Editor 
                           size="sm"
                           checked={mix.some((x) => x.from === i && x.id === id)}
                           onCheckedChange={(checked) => {
-                            const next = mix.filter((x) => x.id !== id);
-                            if (checked) next.push({ id, from: i });
+                            const picked = family(i, id);
+                            const next = mix.filter(
+                              (x) => (!checked && x.from !== i) || !picked.some((s) => s.id === x.id),
+                            );
+                            if (checked) next.push(...picked);
                             setMix(
                               [merged.primary, merged.secondary].flatMap((j) =>
                                 direction(p, j)!.placements.flatMap((s) =>
@@ -391,9 +358,7 @@ export function ElementsPanel({ p, update, device, setDevice, review }: Editor) 
       <div className="canvas scroll grid min-h-0 flex-1 overflow-auto p-4 sm:p-6">
         <div className="mx-auto my-auto flex min-w-0 w-full max-w-[1250px] flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-title-sm font-semibold tracking-tight">
-              {context ? p.screen : kind + " variations"}
-            </h2>
+            <h2 className="text-title-sm font-semibold tracking-tight">{context ? p.screen : kind + " variations"}</h2>
             <div className="flex items-center gap-2">
               {context ? (
                 <Devices value={device} change={setDevice} />

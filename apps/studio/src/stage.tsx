@@ -7,12 +7,12 @@ import { Monitor, Smartphone, MessageCirclePlus } from "lucide-react";
 import { Folio } from "./Folio";
 import { Coast } from "./Coast";
 import { Screen } from "./Screen";
-import { direction, sectionsFor, themes, type Device, type Project } from "./data";
+import { direction, sectionsFor, templateDesign, themes, type Device, type Project } from "./data";
 import type { Design } from "./Pieces";
 
 export function ThemeChooser({ value, change }: { value: string; change: (id: string) => void }) {
   return (
-    <div className="w-[148px] max-w-full">
+    <div className="w-[148px] max-w-full max-[380px]:w-30">
       <Select
         size="sm"
         label="Design theme"
@@ -80,7 +80,7 @@ export function Thumb({ project, design, device = "desktop" }: ScreenProps) {
   const [scale, set] = useState(0);
   useLayoutEffect(() => {
     const node = ref.current!;
-    const resize = () => set(node.getBoundingClientRect().width / width);
+    const resize = () => set(node.clientWidth / width);
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(node);
@@ -107,9 +107,9 @@ export function Thumb({ project, design, device = "desktop" }: ScreenProps) {
               {direction(project, design.primary) ? (
                 <Screen key={design.primary + "-" + design.secondary} design={design} sections={sections} />
               ) : project.kind === "folio" ? (
-                <Folio design={design} />
+                <Folio design={templateDesign(project, design)} />
               ) : (
-                <Coast design={design} />
+                <Coast design={templateDesign(project, design)} />
               )}
             </Skin>
           </MotionConfig>
@@ -148,14 +148,23 @@ export function Live({
     const node = ref.current;
     if (!node || !onPin) return;
     const regions = [...node.querySelectorAll<HTMLElement>("[data-region]")];
-    const update = () =>
-      setPins(
-        regions.map((e) => ({
-          region: e.dataset.region!,
-          y: e.getBoundingClientRect().top - node.getBoundingClientRect().top + 4,
-          x: Math.max(0, e.getBoundingClientRect().left - node.getBoundingClientRect().left - 25),
-        })),
-      );
+    const update = () => {
+      const rect = node.getBoundingClientRect();
+      const placed: typeof pins = [];
+      for (const element of regions) {
+        const region = element.dataset.region!;
+        const box = element.getBoundingClientRect();
+        const x = Math.max(0, Math.min(rect.width - 28, box.left - rect.left - 25));
+        let y = region === "Header" ? Math.round(39 * factor) : box.top - rect.top + 4;
+        // A group without a title can start at the same corner as its first child.
+        // Leave enough room for the full 28px button and its keyboard focus ring.
+        for (const pin of placed.filter((p) => Math.abs(x - p.x) < 32).sort((a, b) => a.y - b.y)) {
+          if (Math.abs(pin.y - y) < 32) y = pin.y + 32;
+        }
+        placed.push({ region, x, y });
+      }
+      setPins(placed);
+    };
     const observer = new ResizeObserver(update);
     regions.forEach((e) => observer.observe(e));
     update();
@@ -177,9 +186,9 @@ export function Live({
                     sections={sectionsFor(project, design)}
                   />
                 ) : project.kind === "folio" ? (
-                  <Folio design={design} />
+                  <Folio design={templateDesign(project, design)} />
                 ) : (
-                  <Coast design={design} />
+                  <Coast design={templateDesign(project, design)} />
                 )}
               </div>
               {onPin &&
@@ -189,7 +198,7 @@ export function Live({
                     <span
                       key={region}
                       className="absolute z-10"
-                      style={{ left: x, top: region === "Header" ? Math.round(39 * factor) : y }}
+                      style={{ left: x, top: y }}
                     >
                       <IconButton
                         size="xs"

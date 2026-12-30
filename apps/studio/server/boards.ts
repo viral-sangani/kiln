@@ -2,8 +2,11 @@ import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import {
   apply,
+  alternative,
+  templateIndex,
   direction,
   fallback,
+  isFrozen,
   keyOf,
   namesOf,
   placements,
@@ -11,10 +14,12 @@ import {
   type Project,
   type Revision,
 } from "../src/model.ts";
-import { handoff, sdk } from "./source.ts";
+import { handoff, sdk, search } from "./source.ts";
 import { hash, requireThat, type Store } from "./store.ts";
 import type { Batch, Operation } from "./schema.ts";
+import type { Placement, Section } from "../src/Screen";
 
+const catalogSlugs = new Set(search("porcelain", "").map((item) => item.slug));
 export const pending = (p: Project) => p.task?.status === "waiting" || p.task?.status === "acknowledged";
 
 // Only the authenticated browser can enter this path. The agent can append but never replace a design or approve one.
@@ -24,6 +29,11 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
   if (op.action === "patch") {
     const next = apply(p, op.changes);
     const d = next.design;
+    if (op.changes.canvas)
+      requireThat(
+        Object.keys(op.changes.canvas).every((key) => names[Number(key)]),
+        "Unknown artboard.",
+      );
     requireThat(d.project === p.name && [...next.pick, ...next.kept].every((n) => names[n]), "Unknown layout.");
     if (d.mix)
       requireThat(
@@ -57,6 +67,24 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
     );
     return db.save(next);
   }
+  if (op.action === "branch") {
+    requireThat(names[op.index], "Unknown layout.");
+    const index = names.length;
+    requireThat(index < 96, "Start a new board to explore more designs.");
+    const base = alternative(p, op.index);
+    const original = direction(p, op.index);
+    let name = names[op.index] + " copy";
+    for (let suffix = 2; names.includes(name); suffix++) name = names[op.index] + " copy " + suffix;
+    p.directions.push({
+      ...(original ?? { template: templateIndex(p, op.index), placements: [] }),
+      parents: [op.index],
+      name,
+    });
+    p.variations ??= Object.fromEntries(names.map((_, i) => [i, p.design.elements]));
+    p.variations[index] = base.elements;
+    p.overrides[index] = base.theme;
+    return db.save(apply(p, { pick: [index] }));
+  }
   if (op.action === "snapshot") {
     requireThat(names.length, "Publish a layout first.");
     const rev: Revision = {
@@ -75,6 +103,17 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
     }
   } else if (op.action === "request") {
     requireThat(!pending(p), "Cancel the outstanding request first.");
+    if (op.layout !== undefined) {
+      requireThat(names[op.layout], "Unknown layout.");
+      p = apply(p, { pick: [op.layout] });
+    }
+    if (op.target) {
+      const regions = direction(p, p.design.primary)
+        ? placements(p).map((x) => x.id)
+        : ["Header", "Lead section", "Second section", "Holdings"];
+      requireThat(names.length && regions.includes(op.target), "Unknown region.");
+      requireThat(!isFrozen(p, op.target), "Unlock this section or its parent group before varying it.");
+    }
     p.request = op.prompt;
     p.task = {
       id: randomUUID(),
@@ -84,12 +123,48 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
       prompt: op.prompt,
       locks: p.locks,
       regions: p.frozen,
+      references: p.pick,
+      target: op.target,
     };
   } else {
     requireThat(p.task, "There is no active request.");
     delete p.task;
   }
   return db.save(p);
+}
+
+// Parents precede their children in the flat wire format. This makes cycles
+// impossible and keeps comments and handoffs addressable by one section ID.
+export function validateLayout(items: Placement[], library: ReadonlyMap<string, Section>) {
+  const seen = new Set<string>();
+  const groups = new Map<string, { depth: number; count: number }>();
+  for (const item of items) {
+    requireThat(!seen.has(item.id), "Each section may appear once per direction.");
+    seen.add(item.id);
+    const section = library.get(item.id);
+    requireThat(section, "Define the missing section " + item.id + ".");
+    let depth = 0;
+    if (item.parent) {
+      const group = groups.get(item.parent);
+      requireThat(group, "Place Group " + item.parent + " before its child " + item.id + ".");
+      group.count++;
+      depth = group.depth;
+    }
+    if (section.type === "Group") {
+      requireThat(depth < 3, "Use at most three nested groups.");
+      groups.set(item.id, { depth: depth + 1, count: 0 });
+    } else {
+      requireThat(
+        item.layout === undefined && item.hideTitle === undefined,
+        "Only Group accepts layout and hideTitle.",
+      );
+    }
+  }
+  for (const [id, group] of groups) {
+    requireThat(group.count, "Place at least one child in Group " + id + ".");
+    if (items.find((item) => item.id === id)?.layout === "sidebar")
+      requireThat(group.count >= 2, "A sidebar layout needs a rail and content in Group " + id + ".");
+  }
 }
 
 export function publish(db: Store, p: Project, input: Batch) {
@@ -107,7 +182,10 @@ export function publish(db: Store, p: Project, input: Batch) {
     "For a multi-batch request provide requestId. Otherwise omit complete.",
   );
   if (input.requestId || pending(p))
-    requireThat(pending(p) && input.requestId === p.task?.id, "Check kiln_board and include the current requestId.");
+    requireThat(
+      pending(p) && input.requestId === p.task?.id,
+      "Check kiln_board and include the current requestId.",
+    );
   requireThat(start + input.directions.length <= 96, "Start a new board to explore more designs.");
   if (input.labels) {
     requireThat(!start, "The owner controls labels after the first publish.");
@@ -118,29 +196,74 @@ export function publish(db: Store, p: Project, input: Batch) {
   }
   const library = new Map(p.sections.map((s) => [s.id, s]));
   for (const s of input.sections) {
+    if (s.type === "CatalogExample")
+      requireThat(s.slug && catalogSlugs.has(s.slug), "Choose a catalog slug from kiln_catalog.");
+    else requireThat(s.slug === undefined, "Only CatalogExample accepts a slug.");
     requireThat(!library.has(s.id), "Section " + s.id + " already exists. Reuse it or assign a new ID.");
     requireThat(
       input.directions.some((d) => d.placements.some((x) => x.id === s.id)),
       "Unused section " + s.id + ".",
     );
-    if (["LineChart", "BarChart", "Progress", "KpiRow"].includes(s.type))
+    if (s.columns) requireThat(s.type === "RecordsTable", "Only RecordsTable accepts columns.");
+    if (s.type.endsWith("Chart") || ["Progress", "Gauge", "KpiRow"].includes(s.type))
       requireThat(s.points?.length, "Supply points for " + s.id + ".");
     if (s.type === "Controls") requireThat(s.controls?.length, "Supply controls for " + s.id + ".");
     if (s.type.endsWith("Chart")) requireThat(s.points!.length >= 2, "Charts need at least two points.");
-    if (s.type === "Progress")
+    if (s.type === "PieChart" || s.type === "FunnelChart")
+      requireThat(
+        s.points!.every((point) => point.value >= 0),
+        "Use nonnegative values in " + s.id + ".",
+      );
+    if (s.type === "Progress" || s.type === "Gauge")
       requireThat(
         s.points!.every((x) => x.value >= 0 && x.value <= 100),
         "Use percentages from 0 to 100.",
       );
-    if (["List", "Table", "Settings", "Checklist", "FaqSection", "Form"].includes(s.type))
+    if (
+      [
+        "List",
+        "Table",
+        "Settings",
+        "Checklist",
+        "FaqSection",
+        "Form",
+        "Activity",
+        "RecordsTable",
+        "Navigation",
+        "Sidebar",
+      ].includes(s.type)
+    )
       requireThat(s.rows?.length, "Supply rows for " + s.id + ".");
     requireThat(new Set(s.controls).size === (s.controls?.length ?? 0), "Duplicate control in " + s.id + ".");
     library.set(s.id, s);
   }
-  const locked = placements(p, p.task && input.requestId ? p.task.design : p.design);
-  const protectedIds = new Set([...p.frozen, ...(input.requestId ? (p.task?.regions ?? []) : [])]);
+  const request = input.requestId ? p.task : undefined;
+  const locked = placements(p, request?.design ?? p.design);
+  const protectedIds = new Set([...p.frozen, ...(request?.regions ?? [])]);
+  // A group lock protects the entire nested arrangement. Locking an individual
+  // child also preserves inherited styling, while its siblings stay editable.
+  for (const item of locked) if (item.parent && protectedIds.has(item.parent)) protectedIds.add(item.id);
+  const protectedGroups = [...protectedIds].filter(
+    (id) => library.get(id)?.type === "Group" && locked.some((x) => x.id === id),
+  );
+  for (const item of [...locked].reverse())
+    if (item.parent && protectedIds.has(item.id)) protectedIds.add(item.parent);
+  // A user may switch layouts and edit an unlocked control while an agent is
+  // working. A reply still owes the user the label and style they locked in
+  // the original brief. Preserve any new locks as well.
+  const lockedSlots = new Set([...p.locks, ...(request?.locks ?? [])]);
+  const baseElements = { ...p.design.elements };
+  if (request) {
+    for (const slot of request.locks) {
+      requireThat(
+        !p.locks.includes(slot) || isDeepStrictEqual(baseElements[slot], request.design.elements[slot]),
+        "The locked " + slot + " changed. Cancel the request and submit a new one.",
+      );
+      baseElements[slot] = request.design.elements[slot];
+    }
+  }
   const names = new Set(namesOf(p));
-  if (!p.variations && input.directions.some((d) => d.treatments))
+  if (!p.variations && (request?.locks.length || input.directions.some((d) => d.treatments)))
     p.variations = Object.fromEntries(namesOf(p).map((_, i) => [i, p.design.elements]));
   for (const d of input.directions) {
     requireThat(!names.has(d.name), "Give each direction a unique name. Already used " + d.name + ".");
@@ -149,11 +272,15 @@ export function publish(db: Store, p: Project, input: Batch) {
       (d.parents ?? []).every((i) => i < start),
       "Reference existing parent indices from kiln_board.",
     );
-    requireThat(
-      new Set(d.placements.map((x) => x.id)).size === d.placements.length,
-      "Each section may appear once per direction.",
-    );
-    for (const x of d.placements) requireThat(library.has(x.id), "Define the missing section " + x.id + ".");
+    validateLayout(d.placements, library);
+    for (const group of protectedGroups)
+      requireThat(
+        isDeepStrictEqual(
+          locked.filter((item) => item.parent === group),
+          d.placements.filter((item) => item.parent === group),
+        ),
+        "Preserve the children and order of locked Group " + group + ".",
+      );
     for (const id of protectedIds) {
       const match = d.placements.find((x) => x.id === id);
       const original = locked.find((x) => x.id === id);
@@ -162,13 +289,13 @@ export function publish(db: Store, p: Project, input: Batch) {
         "Preserve the locked placement " + id + " exactly.",
       );
     }
-    for (const slot of p.locks)
+    for (const slot of lockedSlots)
       requireThat(
         d.placements.some((x) => library.get(x.id)?.controls?.includes(slot)),
         "Include locked control " + slot + ".",
       );
     if (p.variations) {
-      const elements = { ...p.design.elements };
+      const elements = { ...baseElements };
       for (const slot of Object.keys(d.treatments ?? {}) as (keyof typeof elements)[]) {
         const choice = d.treatments![slot]!;
         requireThat(
@@ -176,7 +303,7 @@ export function publish(db: Store, p: Project, input: Batch) {
           "Include the control " + slot + " for its treatment.",
         );
         requireThat(
-          !p.locks.includes(slot) || elements[slot].choice === choice,
+          !lockedSlots.has(slot) || elements[slot].choice === choice,
           "Preserve the locked " + slot + " treatment.",
         );
         elements[slot] = { ...elements[slot], choice };
@@ -191,7 +318,12 @@ export function publish(db: Store, p: Project, input: Batch) {
       ),
       "Change the arrangement of " + d.name + ". An identical direction exists.",
     );
-    p.directions.push({ ...d, parents: d.parents ?? (input.requestId && start ? [p.task!.design.primary] : []) });
+    const { position, ...layout } = d;
+    if (position) (p.canvas ??= {})[names.size - 1] = position;
+    p.directions.push({
+      ...layout,
+      parents: d.parents ?? (input.requestId && start ? [p.task!.design.primary] : []),
+    });
   }
   p.sections.push(...input.sections);
   if (!start) {
@@ -228,6 +360,32 @@ export function publish(db: Store, p: Project, input: Batch) {
   return result;
 }
 
+// The owner can move on while an agent is still working on the requested layout.
+export function feedback(p: Project) {
+  const active = pending(p) ? p.task : undefined;
+  const design = active?.design ?? p.design;
+  const key = keyOf(design);
+  const threads = key === keyOf(p.design) ? p.draftThreads : (p.notes[key] ?? active?.threads ?? {});
+  return {
+    seq: p.seq,
+    approved: p.approved,
+    selected: p.pick,
+    design,
+    request: active && {
+      id: active.id,
+      status: active.status,
+      prompt: active.prompt,
+      references: active.references,
+      target: active.target,
+      locks: active.locks,
+      frozen: active.regions,
+    },
+    notes: Object.entries(threads)
+      .filter(([, t]) => !t.resolved && t.comments.length)
+      .map(([region, thread]) => ({ region, ...thread })),
+  };
+}
+
 export function context(p: Project) {
   return {
     board: p.key,
@@ -240,14 +398,20 @@ export function context(p: Project) {
     design: p.design,
     kept: p.kept,
     picks: p.pick,
-    chat: p.chat?.slice(-12),
+    canvas: p.canvas,
+    review: feedback(p),
     locks: p.locks,
     frozen: p.frozen,
     request: p.task,
     threads: p.draftThreads,
     approved: p.approved,
     issues: p.issues,
-    directions: namesOf(p).map((name, index) => ({ index, name, ...direction(p, index) })),
+    directions: namesOf(p).map((name, index) => ({
+      index,
+      name,
+      ...direction(p, index),
+      ...(templateIndex(p, index) === index ? {} : { template: templateIndex(p, index) }),
+    })),
     activeSections: sectionsFor(p),
     availableSections: p.sections.map(({ id, title, type }) => ({ id, title, type })),
   };
@@ -259,10 +423,12 @@ export function buttonStudy(board: string): Batch {
     batch: "button-study",
     sections: [{ id: "cta", type: "Controls", title: "Main call to action", controls: ["Button"] }],
     labels: { Button: "Start free" },
-    directions: ["Ink", "Arrow", "Raised", "Signal", "Metal", "Outline", "Compact", "Text"].map((name, Button) => ({
-      name,
-      placements: [{ id: "cta" }],
-      treatments: { Button },
-    })),
+    directions: ["Ink", "Arrow", "Raised", "Signal", "Metal", "Outline", "Compact", "Text"].map(
+      (name, Button) => ({
+        name,
+        placements: [{ id: "cta" }],
+        treatments: { Button },
+      }),
+    ),
   };
 }

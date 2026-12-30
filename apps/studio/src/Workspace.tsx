@@ -49,6 +49,7 @@ export function NewProject({
   const [theme, pick] = useState(parent?.design.theme ?? "porcelain");
   const defaultScreen = {
     agent: "Overview",
+    subscriptions: "Subscription analytics",
     buttons: "Call to action",
     folio: "Portfolio overview",
     coast: "Retreat landing",
@@ -115,6 +116,7 @@ export function NewProject({
           onValueChange={(s) => choose(s as NewBoard["kind"])}
           options={[
             { label: "Blank board", value: "agent" },
+            { label: "Subscription dashboard", value: "subscriptions" },
             { label: "Button study", value: "buttons" },
             { label: "Portfolio dashboard", value: "folio" },
             { label: "Retreat landing page", value: "coast" },

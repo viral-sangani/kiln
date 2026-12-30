@@ -69,3 +69,16 @@ export function example(board) {
 }
 
 export { buttonStudy as controls } from "../server/boards.ts";
+
+export async function approved(client, board) {
+  const first = await call(client, "kiln_handoff", { board });
+  let start = first.next;
+  let source = first.source;
+  while (start !== null) {
+    const page = await call(client, "kiln_handoff", { board, revision: first.revision, start });
+    if (page.next !== null && page.next <= start) throw Error("Non-advancing handoff");
+    source += page.source;
+    start = page.next;
+  }
+  return { ...first, source, next: null };
+}

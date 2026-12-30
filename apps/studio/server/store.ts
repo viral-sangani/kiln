@@ -72,7 +72,6 @@ export class Store {
       CREATE TABLE IF NOT EXISTS grants (id TEXT PRIMARY KEY, project TEXT REFERENCES projects, hash TEXT UNIQUE, client TEXT, used INTEGER);
       CREATE TABLE IF NOT EXISTS approvals (board TEXT REFERENCES boards, revision INTEGER, artifact TEXT, PRIMARY KEY(board,revision));
       CREATE TABLE IF NOT EXISTS batches (board TEXT REFERENCES boards, batch TEXT, hash TEXT, response TEXT, PRIMARY KEY(board,batch));
-      CREATE TABLE IF NOT EXISTS assistant_usage (owner TEXT REFERENCES users, day TEXT, calls INTEGER, PRIMARY KEY(owner,day));
       CREATE TABLE IF NOT EXISTS invitations (digest TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY, start INTEGER, count INTEGER);
     `);

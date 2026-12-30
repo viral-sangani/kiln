@@ -1,36 +1,46 @@
 import { useState } from "react";
 import { Badge, Button, Card, CopyButton, RadioGroup, Textarea, toast } from "@kilnui/react/porcelain";
-import { Check, CodeXml, Keyboard, LockKeyhole, Plug, Terminal } from "lucide-react";
+import { Check, CodeXml, Keyboard, LockKeyhole, Plug, Terminal, PanelsTopLeft } from "lucide-react";
 import { api, base, report, type Commit } from "./client";
-import { namesOf, promptFor, type Access, type Project } from "./data";
+import { isFrozen, namesOf, promptFor, type Access, type Project } from "./data";
 
 export function RequestPanel({
   p,
   commit,
   showStatus = false,
+  region,
 }: {
   p: Project;
   commit: Commit;
   showStatus?: boolean;
+  region?: string;
 }) {
-  const [message, write] = useState(p.request);
+  const [message, write] = useState("");
   const task = p.task;
   const active = task?.status === "waiting" || task?.status === "acknowledged";
   const [saving, set] = useState(false);
-  const submit = async () => {
+  const submit = async (explore?: string) => {
     set(true);
-    await commit(
+    const ok = await commit(
       active
         ? { action: "cancel" }
         : {
             action: "request",
-            prompt:
-              message.trim() ||
-              (namesOf(p).length
-                ? "Use the selected layouts and address the unresolved comments."
-                : "Propose eight distinct layouts with the same sample content."),
+            target: explore,
+            prompt: explore
+              ? (
+                  "Explore eight alternatives for " +
+                  explore +
+                  ". Keep the rest of the layout and data unchanged. " +
+                  message.trim()
+                ).slice(0, 4000)
+              : message.trim() ||
+                (namesOf(p).length
+                  ? "Use the selected layouts and address the unresolved comments."
+                  : "Propose eight distinct layouts with the same sample content."),
           },
     );
+    if (ok) write("");
     set(false);
   };
   return (
@@ -63,9 +73,14 @@ export function RequestPanel({
           placeholder={namesOf(p).length ? "Make the header smaller" : "Design a sales dashboard"}
         />
       )}
-      <Button disabled={saving} size="sm" onClick={submit} variant={active ? "secondary" : "primary"}>
+      <Button disabled={saving} size="sm" onClick={() => submit()} variant={active ? "secondary" : "primary"}>
         {active ? "Cancel request" : namesOf(p).length ? "Request revision" : "Request designs"}
       </Button>
+      {region && !active && !isFrozen(p, region) && (
+        <Button disabled={saving} size="sm" variant="secondary" onClick={() => submit(region)}>
+          Explore 8 section variations
+        </Button>
+      )}
       <CopyButton
         value={promptFor(active ? p : { ...p, request: message })}
         label={active ? "Copy resume prompt" : "Copy agent prompt"}
@@ -73,7 +88,9 @@ export function RequestPanel({
         size="sm"
       />
       <p className="text-caption text-ink-muted">
-        Your agent reads requests and comments on its next tool call. Paste the prompt to resume an idle chat.
+        {active
+          ? "If your agent is idle, paste the resume prompt in your project thread."
+          : "Open comments and locks are included."}
       </p>
     </div>
   );
@@ -98,17 +115,25 @@ export function Connections({
   const variable = "KILN_" + p.projectId.slice(0, 8).toUpperCase() + "_TOKEN";
   const alias = "kiln-" + p.projectId.slice(0, 8);
   const command =
-    p.agent === "Claude Code"
-      ? "claude mcp add --transport http --scope local " +
+    p.agent === "T3 Code"
+      ? "Connect Kiln Studio to this T3 project only. Use request_secret to collect my project token privately. Use t3_mcp_server_update with this project ID, name " +
         alias +
-        " " +
+        ", URL " +
         endpoint +
-        ' --header "Authorization: Bearer $' +
-        variable +
-        '"'
-      : p.agent === "Codex"
-        ? "codex mcp add " + alias + " --url " + endpoint + " --bearer-token-env-var " + variable
-        : endpoint;
+        " and an Authorization header using the secret reference with prefix 'Bearer '. Verify with kiln_project. Open board " +
+        p.key +
+        " with kiln_board, guide enabled. Wait for my brief before publishing or editing files."
+      : p.agent === "Claude Code"
+        ? "claude mcp add --transport http --scope local " +
+          alias +
+          " " +
+          endpoint +
+          ' --header "Authorization: Bearer $' +
+          variable +
+          '"'
+        : p.agent === "Codex"
+          ? "codex mcp add " + alias + " --url " + endpoint + " --bearer-token-env-var " + variable
+          : endpoint;
   const change = async (id?: string) => {
     set(true);
     try {
@@ -145,6 +170,7 @@ export function Connections({
             value={p.agent}
             onValueChange={(agent) => update({ agent: agent as Project["agent"] })}
             options={[
+              { value: "T3 Code", label: "T3 Code", icon: <PanelsTopLeft /> },
               { value: "Claude Code", label: "Claude Code", icon: <Terminal /> },
               { value: "Codex", label: "Codex", icon: <CodeXml /> },
               { value: "Other MCP client", label: "Other MCP client", icon: <Keyboard /> },
@@ -174,9 +200,11 @@ export function Connections({
               </Button>
             )}
             <p className="wrap-anywhere text-label leading-5 text-ink-muted">
-              {p.agent === "Other MCP client"
-                ? "Use Streamable HTTP. Send the bearer token in the Authorization header."
-                : `Set ${variable} to the token in the shell you use for ${p.agent}. Run this in the project folder and reopen the chat.`}
+              {p.agent === "T3 Code"
+                ? "Paste the setup prompt in your T3 project thread. Enter the token only in the private prompt."
+                : p.agent === "Other MCP client"
+                  ? "Use Streamable HTTP. Send the bearer token in the Authorization header."
+                  : `Set ${variable} to the token in the shell you use for ${p.agent}. Run this in the project folder and reopen the chat.`}
             </p>
             <pre
               tabIndex={0}
@@ -185,7 +213,13 @@ export function Connections({
               {command}
             </pre>
             <CopyButton
-              label={p.agent === "Other MCP client" ? "Copy MCP URL" : "Copy command"}
+              label={
+                p.agent === "T3 Code"
+                  ? "Copy setup prompt"
+                  : p.agent === "Other MCP client"
+                    ? "Copy MCP URL"
+                    : "Copy command"
+              }
               value={command}
               size="sm"
               variant="secondary"

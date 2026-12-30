@@ -4,9 +4,9 @@ import { board, client, mutation } from "./schema.ts";
 import { edit, buttonStudy, publish } from "./boards.ts";
 import { serveMcp } from "./mcp.ts";
 
-import { sendMessage, type Assistant } from "./chat.ts";
+import { selectArtifact } from "./source.ts";
+import { subscriptions } from "./subscriptions.ts";
 export type Options = {
-  assistant?: Assistant;
   origin: string;
   registration: boolean;
   ip: string;
@@ -19,7 +19,11 @@ function send(data: unknown, status = 200, headers: Record<string, string> = {})
 }
 export function failure(error: unknown) {
   if (error instanceof Problem)
-    return send({ error: error.message }, error.status, error.status === 401 ? { "WWW-Authenticate": "Bearer" } : {});
+    return send(
+      { error: error.message },
+      error.status,
+      error.status === 401 ? { "WWW-Authenticate": "Bearer" } : {},
+    );
   if (error instanceof z.ZodError) {
     const issue = error.issues[0];
     return send({ error: issue.path.join(".") + " " + issue.message }, 400);
@@ -114,7 +118,7 @@ export async function handle(db: Store, request: Request, options: Options): Pro
     if (!post && path === "/api/workspace") {
       const { data, etag } = db.workspace(user, request.headers.get("if-none-match") ?? undefined);
       if (!data) return new Response(null, { status: 304, headers: { ...noStore, etag } });
-      return send({ ...data, assistant: !!options.assistant }, 200, { etag });
+      return send(data, 200, { etag });
     }
     if (post && path === "/api/boards")
       return send(
@@ -122,20 +126,24 @@ export async function handle(db: Store, request: Request, options: Options): Pro
           const form = board.parse(value);
           const p = db.create(user.id, form);
           if (form.kind === "buttons") publish(db, p, buttonStudy(p.key));
+          if (form.kind === "subscriptions") publish(db, p, subscriptions(p.key));
           return p;
         }),
         201,
       );
-    const chat = path.match(/^\/api\/boards\/([\w-]+)\/chat$/);
-    if (post && chat) return send(await sendMessage(db, user, chat[1], value, options.assistant));
     const match = path.match(/^\/api\/boards\/([\w-]+)(?:\/(grant|revoke|handoff)(?:\/(\d+))?)?$/);
     requireThat(match, "Route not found.", 404);
     const [, key, action, id] = match;
     const response = db.transaction(() => {
       const p = db.owned(user.id, key);
-      if (!post && action === "handoff" && id) return db.artifact(key, Number(id));
+      if (!post && action === "handoff" && id) {
+        const artifact = selectArtifact(db.artifact(key, Number(id)), url.searchParams.get("part") ?? undefined);
+        requireThat(artifact, "Unknown approved part.", 404);
+        return artifact;
+      }
       requireThat(post && !id, "Route not found.", 404);
-      if (action === "grant") return { token: db.grant(p.projectId, z.strictObject({ client }).parse(value).client) };
+      if (action === "grant")
+        return { token: db.grant(p.projectId, z.strictObject({ client }).parse(value).client) };
       if (action === "revoke") {
         db.revoke(p.projectId, z.strictObject({ id: z.uuid() }).parse(value).id);
         return { ok: true };
