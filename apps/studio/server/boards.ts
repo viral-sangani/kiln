@@ -17,6 +17,7 @@ import {
 } from "../src/model.ts";
 import { handoff, sdk, search } from "./source.ts";
 import { hash, requireThat, type Store } from "./store.ts";
+import { clearHistory, record, restore } from "./history.ts";
 import type { Batch, Operation } from "./schema.ts";
 import type { Placement, Section } from "../src/Screen";
 
@@ -26,6 +27,12 @@ export const pending = (p: Project) => p.task?.status === "waiting" || p.task?.s
 // Only the authenticated browser can enter this path. The agent can append but never replace a design or approve one.
 export function edit(db: Store, p: Project, seq: number, op: Operation) {
   requireThat(p.seq === seq, "The board changed in another window. Review the latest version and retry.", 409);
+  if (op.action === "undo" || op.action === "redo") return restore(db, p, op.action);
+  const before = p;
+  const save = (next: Project) => {
+    record(db, before, next, op);
+    return db.save(next);
+  };
   const names = namesOf(p);
   if (op.action === "patch") {
     const next = apply(p, op.changes);
@@ -66,7 +73,7 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
       next.frozen.every((id) => p.sections.some((s) => s.id === id)),
       "Unknown locked section.",
     );
-    return db.save(next);
+    return save(next);
   }
   if (op.action === "branch") {
     requireThat(names[op.index], "Unknown layout.");
@@ -76,6 +83,12 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
     const original = direction(p, op.index);
     let name = names[op.index] + " copy";
     for (let suffix = 2; names.includes(name); suffix++) name = names[op.index] + " copy " + suffix;
+    p = {
+      ...p,
+      directions: [...p.directions],
+      overrides: { ...p.overrides },
+      variations: p.variations && { ...p.variations },
+    };
     p.directions.push({
       ...(original ?? { template: templateIndex(p, op.index), placements: [] }),
       parents: [op.index],
@@ -84,19 +97,20 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
     p.variations ??= Object.fromEntries(names.map((_, i) => [i, p.design.elements]));
     p.variations[index] = base.elements;
     p.overrides[index] = base.theme;
-    return db.save(apply(p, { pick: [index] }));
+    return save(apply(p, { pick: [index] }));
   }
   if (op.action === "moveZone") {
     requireThat(names[op.index], "Unknown artboard.");
     const finals = { ...finalIds(p) };
     if (Boolean(finals[op.index]) === op.final) return p;
     // Positions are relative to their zone. Let the destination find a free slot.
+    p = { ...p, canvas: p.canvas && { ...p.canvas } };
     if (p.canvas) delete p.canvas[op.index];
     if (!op.final) {
       delete finals[op.index];
       p.finals = finals;
       p.approved = Math.max(0, ...Object.values(finals)) || null;
-      return db.save(p);
+      return save(p);
     }
     if (p.design.primary !== op.index) p = apply(p, { pick: [op.index] });
   }
@@ -112,7 +126,7 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
       dark: op.dark,
       created: Date.now(),
     };
-    p.versions.push(rev);
+    p = { ...p, versions: [...p.versions, rev] };
     if (approve) {
       p.finals = { ...finalIds(p), [rev.design.primary]: rev.id };
       p.approved = rev.id;
@@ -147,7 +161,7 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
     requireThat(p.task, "There is no active request.");
     delete p.task;
   }
-  return db.save(p);
+  return save(p);
 }
 
 // Parents precede their children in the flat wire format. This makes cycles
@@ -369,6 +383,7 @@ export function publish(db: Store, p: Project, input: Batch) {
       message: input.directions[0].note,
     };
   }
+  clearHistory(db, p);
   db.save(p);
   const result = {
     board: p.key,

@@ -208,7 +208,25 @@ try {
     }
     throw Error("No board change: " + condition);
   };
-  await synced((m) => m.canvas?.[0]?.x > 0 && m.canvas[0].y > 0);
+  const shortcut = async (modifiers, key = "z") => {
+    for (const type of ["keyDown", "keyUp"])
+      await send("Input.dispatchKeyEvent", {
+        type,
+        modifiers,
+        key,
+        code: "Key" + key.toUpperCase(),
+        windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0),
+      });
+  };
+  const moved = await synced((m) => m.canvas?.[0]?.x > 0 && m.canvas[0].y > 0);
+  await shortcut(2); // Ctrl+Z after a real mouse drag, no focus workaround.
+  await synced((m) => !m.canvas?.[0]);
+  await shortcut(2 | 8); // Ctrl+Shift+Z
+  await synced((m) => m.canvas?.[0]?.x === moved.canvas[0].x);
+  await click("Undo");
+  await synced((m) => !m.canvas?.[0]);
+  await click("Redo");
+  await synced((m) => m.canvas?.[0]?.x === moved.canvas[0].x);
   await click("Actions for Overview");
   await click("Arrange all");
   await synced((m) => !m.canvas?.[0]);
@@ -290,6 +308,13 @@ try {
   await mouse(await frameRect());
   await until("!!document.querySelector('[data-popover-panel] textarea')");
   await typeText("[data-thread] textarea", "Keep the chart.");
+  // The editor's native undo must not touch the canvas behind it.
+  assert.equal(
+    await evaluate(
+      `document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"z", ctrlKey:true, bubbles:true,cancelable:true}))`,
+    ),
+    true,
+  );
   await click("Send");
   const withPin = await synced((m) => m.review.notes.length === 1);
   const first = withPin.review.notes[0];
@@ -316,6 +341,10 @@ try {
   // The original centre is now the pinned comment button.
   const dragFrom = await frameRect();
   await mouse({ ...dragFrom, x: dragFrom.x - 50 }, target);
+  await synced((m) => m.finals[0] === 1);
+  await shortcut(4); // Command+Z
+  await synced((m) => !m.finals[0]);
+  await shortcut(4 | 8); // Command+Shift+Z restores the same approval
   await synced((m) => m.finals[0] === 1);
   const artifact = await approved(client, board);
   assert.equal(artifact.notes[0].comments[0].body, "Keep the chart.");

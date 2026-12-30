@@ -69,6 +69,7 @@ export class Store {
       CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, owner TEXT REFERENCES users, expires INTEGER);
       CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, owner TEXT REFERENCES users, name TEXT);
       CREATE TABLE IF NOT EXISTS boards (id TEXT PRIMARY KEY, project TEXT REFERENCES projects, seq INTEGER, doc TEXT, updated INTEGER);
+      CREATE TABLE IF NOT EXISTS canvas_history (board TEXT PRIMARY KEY REFERENCES boards, entries TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS grants (id TEXT PRIMARY KEY, project TEXT REFERENCES projects, hash TEXT UNIQUE, client TEXT, used INTEGER);
       CREATE TABLE IF NOT EXISTS approvals (board TEXT REFERENCES boards, revision INTEGER, artifact TEXT, PRIMARY KEY(board,revision));
       CREATE TABLE IF NOT EXISTS batches (board TEXT REFERENCES boards, batch TEXT, hash TEXT, response TEXT, PRIMARY KEY(board,batch));

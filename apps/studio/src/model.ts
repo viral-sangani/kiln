@@ -47,6 +47,7 @@ export type Request = {
 };
 export type CanvasPosition = { x: number; y: number; group?: string };
 export type Project = {
+  history?: { undo: boolean; redo: boolean };
   canvas?: Record<string, CanvasPosition>;
   finals?: Record<number, number>;
   key: string;

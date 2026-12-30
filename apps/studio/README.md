@@ -55,6 +55,8 @@ For example, ask the agent to “Open my Orders board with kiln_board, read the 
 
 The canvas has two areas, **Review** and **Final**. Pan with the hand tool or a trackpad. Pinch to zoom or use Ctrl/Command and the wheel. Press **0** to fit the board and **1** for actual size. Drag a design to move it. On a phone, drag its title and swipe elsewhere to pan. Use the arrow keys on a focused design to move it. Shift-click another design to select a pair for grouping.
 
+Press **Ctrl+Z** (Mac **⌘Z**) to undo a canvas edit, or add **Shift** to redo it. There are also Undo and Redo buttons on the canvas. Text fields keep their own undo behavior. History follows the board across reloads and holds up to 50 edits (1 MiB). A new agent publication or reply starts a fresh history so undo cannot remove agent work. Moving a design to Final can be undone without deleting its approved file. Copies referenced by a saved version or submitted request stay available.
+
 Double-click a design or choose **Open preview** from its menu to interact with it and try phone and desktop widths. Use the same menu to duplicate a design or ask your project agent for eight variations.
 
 Press **C** or choose the comment tool, then click the design where the feedback belongs. Each pin stays with its design as it moves. Click the pin to reply, resolve it or request a revision. The comment count in the header steps through open threads. Your agent reads requests on its next MCP call.

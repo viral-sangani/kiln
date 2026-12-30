@@ -3,6 +3,7 @@ import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { clearHistory } from "./history.ts";
 import { context, feedback, pending, publish } from "./boards.ts";
 import { alternative, keyOf, namesOf, sectionsFor } from "../src/model.ts";
 import { reference, sdk, search, themes, selectArtifact } from "./source.ts";
@@ -327,6 +328,7 @@ export function studioTools(
             author: { id: "agent-" + g.id, name: g.client },
             createdAt: new Date().toISOString(),
           });
+          clearHistory(db, p);
           db.save(p);
           return { region, seq: p.seq };
         }),

@@ -96,6 +96,8 @@ export const operation = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("patch"), changes }),
   z.strictObject({ action: z.literal("snapshot"), dark: z.boolean(), approve: z.boolean() }),
   z.strictObject({ action: z.literal("branch"), index }),
+  z.strictObject({ action: z.literal("undo") }),
+  z.strictObject({ action: z.literal("redo") }),
   z.strictObject({ action: z.literal("moveZone"), index, final: z.boolean(), dark: z.boolean() }),
   z.strictObject({
     action: z.literal("request"),

@@ -29,6 +29,7 @@ import {
   Scan,
   Ungroup,
   Undo2,
+  Redo2,
   Lock,
   Unlock,
   X,
@@ -84,6 +85,7 @@ type CanvasProps = {
   planned: string[];
   commit: Commit;
   dark: boolean;
+  saving: boolean;
   jump: number;
   person: { id: string; name: string };
 };
@@ -128,7 +130,18 @@ function regionAt(target: HTMLElement, x: number, y: number) {
     })?.dataset.region;
 }
 
-export function Canvas({ p, update, device, setDevice, commit, dark, jump, planned, person }: CanvasProps) {
+export function Canvas({
+  p,
+  update,
+  device,
+  setDevice,
+  commit,
+  dark,
+  jump,
+  planned,
+  person,
+  saving,
+}: CanvasProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const [size, resize] = useState({ width: 0, height: 0 });
   const [custom, setCamera] = useState<Camera>();
@@ -236,7 +249,7 @@ export function Canvas({ p, update, device, setDevice, commit, dark, jump, plann
     if (await commit({ action: "moveZone", index, final, dark })) {
       setCamera(undefined);
       setPin(undefined);
-      toast.success(final ? "Moved to Final · Approved" : "Moved to Review");
+      toast.success(final ? "Moved to Final · Approved" : "Moved to Review", { id: "canvas-zone" });
     }
   }
   function toggle(i: number, extend: boolean) {
@@ -399,6 +412,37 @@ export function Canvas({ p, update, device, setDevice, commit, dark, jump, plann
     e.preventDefault();
   }
 
+  function travel(action: "undo" | "redo") {
+    if (gesture.current || dialog || (!p.history?.[action] && !saving)) return;
+    setPin(undefined);
+    raise(undefined);
+    toast.dismiss("canvas-zone");
+    void commit({ action });
+  }
+  // A drag, menu action or toolbar click may leave focus on the document.
+  // Leave native editing and every other open dialog in charge of its own keys.
+  useLayoutEffect(() => {
+    function shortcut(e: globalThis.KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing || e.altKey || !(e.ctrlKey || e.metaKey)) return;
+      const letter = e.key.toLowerCase();
+      if (letter !== "z" && !(letter === "y" && e.ctrlKey && !e.shiftKey)) return;
+      if (
+        document.querySelector("dialog[open]") ||
+        (e.target instanceof HTMLElement &&
+          (e.target.isContentEditable ||
+            e.target.closest(
+              'input,textarea,select,[role="textbox"],[role="dialog"],[role="menu"],[data-popover-panel]',
+            )))
+      )
+        return;
+      e.preventDefault();
+      if (!e.repeat) travel(e.shiftKey || letter === "y" ? "redo" : "undo");
+    }
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
+  });
+  useLayoutEffect(() => setCamera(undefined), [finalCount]);
+
   function actions(i: number): DropdownMenuEntry[] {
     const group = all[i].group;
     const paired = p.pick.length === 2 && p.pick.includes(i) && p.pick.every((k) => !!finals[i] === !!finals[k]);
@@ -532,7 +576,8 @@ export function Canvas({ p, update, device, setDevice, commit, dark, jump, plann
       >
         <span className="sr-only" id="canvas-keys">
           Use arrow keys to pan or move a focused layout. Shift moves further. Shift-click selects two designs.
-          Press C to comment, V to select, H to pan. Plus and minus zoom, 0 fits, 1 resets.
+          Press C to comment, V to select, H to pan. Plus and minus zoom, 0 fits, 1 resets. Use Control or Command
+          with Z to undo and add Shift to redo.
         </span>
 
         {region(geometry.review, false)}
@@ -790,6 +835,34 @@ export function Canvas({ p, update, device, setDevice, commit, dark, jump, plann
             <Icon />
           </IconButton>
         ))}
+      </div>
+      <div
+        role="group"
+        aria-label="Canvas history"
+        className="absolute start-5 bottom-6 z-30 flex items-center gap-0.5 rounded-control bg-panel p-1 shadow-floating max-sm:start-3 max-sm:bottom-20"
+      >
+        <IconButton
+          size="xs"
+          variant="ghost"
+          aria-label="Undo"
+          title="Undo (⌘Z / Ctrl+Z)"
+          aria-keyshortcuts="Control+z Meta+z"
+          disabled={!p.history?.undo}
+          onClick={() => travel("undo")}
+        >
+          <Undo2 />
+        </IconButton>
+        <IconButton
+          size="xs"
+          variant="ghost"
+          aria-label="Redo"
+          title="Redo (⇧⌘Z / Ctrl+Shift+Z)"
+          aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y"
+          disabled={!p.history?.redo}
+          onClick={() => travel("redo")}
+        >
+          <Redo2 />
+        </IconButton>
       </div>
       <div
         role="group"

@@ -629,3 +629,105 @@ test("only the owner moves designs to Final, with independent retrievable approv
   assert.equal(stored.source, file.source);
   assert.ok((await api("workspace")).updated[board] >= start);
 });
+
+test("canvas history survives reload, skips selection and discards redo on a new edit", async (t) => {
+  const { create, current, change, restart } = await fixture(t);
+  let p = await create({ kind: "folio" });
+  const other = await create({ kind: "folio" });
+  const origin = p;
+  const moved = { 0: { x: 32, y: 50, group: "Together" }, 1: { x: 720, y: 50, group: "Together" } };
+  p = await change(p, patch({ canvas: moved }));
+  p = await change(p, patch({ pick: [1] }));
+  await change(origin, { action: "undo" }, 409);
+  await restart();
+  p = await current(p);
+  assert.deepEqual(p.history, { undo: true, redo: false });
+  p = await change(p, { action: "undo" });
+  assert.equal(p.canvas, undefined);
+  assert.deepEqual(p.pick, [1]);
+  assert.deepEqual(p.history, { undo: false, redo: true });
+  assert.equal((await change(other, { action: "redo" })).seq, other.seq);
+  p = await change(p, { action: "redo" });
+  assert.deepEqual(p.canvas, moved);
+  p = await change(p, patch({ canvas: {} }));
+  p = await change(p, { action: "undo" });
+  assert.deepEqual(p.canvas, moved);
+  p = await change(p, patch({ canvas: { 0: { x: 5, y: 0 } } }));
+  assert.equal(p.history.redo, false);
+  assert.equal((await change(p, { action: "redo" })).seq, p.seq);
+  for (let x = 0; x < 52; x++) p = await change(p, patch({ canvas: { 0: { x, y: 1 } } }));
+  for (let i = 0; i < 50; i++) p = await change(p, { action: "undo" });
+  assert.equal(p.history.undo, false);
+  assert.equal(p.canvas[0].x, 1);
+});
+
+test("undo and redo move between Review and Final without replacing an immutable approval", async (t) => {
+  const { create, change, api } = await fixture(t);
+  let p = await create({ kind: "folio" });
+  const move = { action: "moveZone", index: 0, final: true, dark: false };
+  const canvas = { 0: { x: 50, y: 90 } };
+  p = await change(p, patch({ canvas }));
+  p = await change(p, move);
+  const latest = () => api("boards/" + p.key + "/handoff/1");
+  const saved = await latest();
+  p = await change(p, { action: "undo" });
+  assert.equal(p.approved, null);
+  assert.deepEqual(p.canvas, canvas);
+  assert.deepEqual(await latest(), saved);
+  p = await change(p, { action: "redo" });
+  assert.deepEqual(p.finals, { 0: 1 });
+  assert.equal(p.versions.length, 1);
+  p = await change(p, { ...move, index: 1 });
+  p = await change(p, { ...move, final: false });
+  p = await change(p, { action: "undo" });
+  assert.deepEqual(p.finals, { 0: 1, 1: 2 });
+  p = await change(p, { action: "undo" });
+  assert.deepEqual(p.finals, { 0: 1 });
+  assert.equal(p.approved, 1);
+  assert.equal(p.versions.length, 2);
+  assert.deepEqual(await latest(), saved);
+});
+
+test("undo covers duplicates, theme and comments, without erasing new agent output", async (t) => {
+  const { create, change, grant, current } = await fixture(t);
+  let p = await create();
+  const { client } = await grant(p);
+  const board = p.key;
+  await call(client, "kiln_publish", example(board));
+  p = await current(p);
+  p = await change(p, { action: "branch", index: 0 });
+  assert.equal(p.directions.length, 9);
+  p = await change(p, { action: "undo" });
+  assert.equal(p.directions.length, 8);
+  assert.deepEqual(p.pick, [0]);
+  p = await change(p, { action: "redo" });
+  assert.deepEqual(p.pick, [8]);
+  p = await change(p, patch({ pick: [8], design: { ...p.design, theme: "glass" } }));
+  p = await change(p, { action: "undo" });
+  assert.equal(p.design.theme, "porcelain");
+  p = await change(p, { action: "redo" });
+  assert.equal(p.design.theme, "glass");
+  const intro = {
+    at: "desktop",
+    resolved: false,
+    comments: [{ id: "mine", author: { id: "owner", name: "Sam" }, body: "Shorter", createdAt: "Now" }],
+  };
+  p = await change(p, patch({ draftThreads: { intro } }));
+  p = await change(p, { action: "undo" });
+  assert.deepEqual(p.draftThreads, {});
+  p = await change(p, { action: "redo" });
+  assert.deepEqual(p.draftThreads.intro, intro);
+  await call(client, "kiln_reply", { board, seq: p.seq, region: "intro", body: "On it" });
+  p = await change(await current(p), { action: "undo" });
+  assert.equal(p.draftThreads.intro.comments.length, 2);
+  p = await change(p, { action: "branch", index: 1 });
+  await call(client, "kiln_publish", {
+    board,
+    batch: "more",
+    sections: [],
+    directions: [{ name: "One more", placements: [{ id: "intro" }] }],
+  });
+  p = await change(await current(p), { action: "undo" });
+  assert.equal(p.directions.length, 11);
+  assert.equal(p.directions.at(-1).name, "One more");
+});

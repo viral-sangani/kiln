@@ -291,6 +291,7 @@ function Studio() {
           {names.length ? (
             <Canvas
               key={p.key}
+              saving={status === "Saving…"}
               {...{ p, update, device, setDevice, commit, dark, planned, jump }}
               person={{ id: user.id, name: user.name }}
             />
