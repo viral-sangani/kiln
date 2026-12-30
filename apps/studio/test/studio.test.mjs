@@ -592,3 +592,40 @@ test("pairing an HTTP agent requires the owner's session, with no project form",
   assert.deepEqual((await api("workspace")).access, {});
   await api("connections/revoke", { id: grant.id }, 404);
 });
+
+test("only the owner moves designs to Final, with independent retrievable approvals", async (t) => {
+  const { create, api, change, grant, current } = await fixture(t);
+  let p = await create({ kind: "buttons" });
+  const { client } = await grant(p);
+  const board = p.key;
+  const zone = (index, final = true) => ({ action: "moveZone", index, final, dark: true });
+  const start = (await api("workspace")).updated[board];
+  assert.ok(start > 0);
+  await change(p, zone(95), 400);
+  await change(p, patch({ finals: { 0: 99 } }), 400);
+  const pin = {
+    at: "mobile",
+    anchor: { region: "cta", x: 0.32, y: 0.91 },
+    resolved: false,
+    comments: [{ id: "1", author: { id: "me", name: "Sam" }, body: "Add a calendar", createdAt: "Now" }],
+  };
+  await change(p, patch({ draftThreads: { cta: { ...pin, anchor: { ...pin.anchor, x: 1.1 } } } }), 400);
+  p = await change(p, patch({ draftThreads: { cta: pin }, canvas: { 0: { x: 22, y: 33 }, 1: { x: 12, y: 8 } } }));
+  p = await change(p, zone(0));
+  const file = await approved(client, board);
+  assert.deepEqual(file.notes[0].anchor, pin.anchor);
+  assert.equal(p.canvas[0], undefined);
+  assert.deepEqual(p.canvas[1], { x: 12, y: 8 });
+  assert.equal((await change(p, zone(0))).versions.length, 1);
+  p = await change(p, zone(1));
+  assert.deepEqual((await call(client, "kiln_board", { board })).finals, { 0: 1, 1: 2 });
+  assert.equal((await approved(client, board)).revision, 2);
+  p = await change(p, zone(1, false));
+  assert.deepEqual(await approved(client, board), file);
+  p = await change(p, zone(0, false));
+  assert.equal((await current(p)).approved, null);
+  await assert.rejects(approved(client, board), /approved/);
+  const stored = await api("boards/" + board + "/handoff/1");
+  assert.equal(stored.source, file.source);
+  assert.ok((await api("workspace")).updated[board] >= start);
+});

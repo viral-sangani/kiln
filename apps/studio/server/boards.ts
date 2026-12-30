@@ -6,6 +6,7 @@ import {
   templateIndex,
   direction,
   fallback,
+  finalIds,
   isFrozen,
   keyOf,
   namesOf,
@@ -85,19 +86,35 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
     p.overrides[index] = base.theme;
     return db.save(apply(p, { pick: [index] }));
   }
-  if (op.action === "snapshot") {
+  if (op.action === "moveZone") {
+    requireThat(names[op.index], "Unknown artboard.");
+    const finals = { ...finalIds(p) };
+    if (Boolean(finals[op.index]) === op.final) return p;
+    // Positions are relative to their zone. Let the destination find a free slot.
+    if (p.canvas) delete p.canvas[op.index];
+    if (!op.final) {
+      delete finals[op.index];
+      p.finals = finals;
+      p.approved = Math.max(0, ...Object.values(finals)) || null;
+      return db.save(p);
+    }
+    if (p.design.primary !== op.index) p = apply(p, { pick: [op.index] });
+  }
+  if (op.action === "snapshot" || op.action === "moveZone") {
+    const approve = op.action === "moveZone" || op.approve;
     requireThat(names.length, "Publish a layout first.");
     const rev: Revision = {
       id: p.versions.length + 1,
       design: p.design,
       threads: p.draftThreads,
-      reason: op.approve ? "Approved" : "Saved",
+      reason: approve ? "Approved" : "Saved",
       sdk,
       dark: op.dark,
       created: Date.now(),
     };
     p.versions.push(rev);
-    if (op.approve) {
+    if (approve) {
+      p.finals = { ...finalIds(p), [rev.design.primary]: rev.id };
       p.approved = rev.id;
       db.db.prepare("INSERT INTO approvals VALUES(?,?,?)").run(p.key, rev.id, JSON.stringify(handoff(p, rev)));
     }
@@ -338,7 +355,9 @@ export function publish(db: Store, p: Project, input: Batch) {
     for (const [offset, d] of input.directions.entries()) {
       const primary = start + offset;
       const linked = Object.fromEntries(
-        Object.entries(comments).filter(([id, t]) => !t.resolved && d.placements.some((x) => x.id === id)),
+        Object.entries(comments).filter(
+          ([id, t]) => !t.resolved && d.placements.some((x) => x.id === (t.anchor?.region ?? id)),
+        ),
       );
       if (!start && !offset) p.draftThreads = linked;
       else p.notes[keyOf({ ...p.design, primary, secondary: primary, combined: false, mix: undefined })] = linked;
@@ -369,6 +388,7 @@ export function feedback(p: Project) {
   return {
     seq: p.seq,
     approved: p.approved,
+    finals: finalIds(p),
     selected: p.pick,
     design,
     request: active && {
@@ -405,6 +425,7 @@ export function context(p: Project) {
     request: p.task,
     threads: p.draftThreads,
     approved: p.approved,
+    finals: finalIds(p),
     issues: p.issues,
     directions: namesOf(p).map((name, index) => ({
       index,

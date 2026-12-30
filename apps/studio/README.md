@@ -19,11 +19,11 @@ For the combined homepage run `pnpm dev` and use the printed address with `/stud
 
 ## Open an agent review
 
-Ask your project agent to show a design in Kiln. Follow the private link it returns. Signing in takes you straight to that board. An empty inbox opens the first published design automatically. Use **Reviews** to return to earlier work.
+Ask your project agent to show a design in Kiln. Follow the private link it returns. Signing in takes you straight to that board. An empty inbox opens the first published design automatically. Choose **Projects** to return to the gallery. You can also open `#projects` on your Studio URL. Each card opens its canvas and shows up to three live previews, the design count, the last update time and any open comment threads. Press **/** to search by project or screen name.
 
 For example, “Show eight ways to review subscription revenue. Reuse the same numbers. Include a chart-first view, a renewals table and a report. Wait for my review before changing files.”
 
-Use the brief and the pins on the canvas for feedback. Your existing project thread is the conversation. Studio has no model credentials or repository access. Manual starters are optional under **Reviews → Review options → New project**.
+Use pins on the canvas for feedback or open **Design request** from your avatar. Your existing project thread is the conversation. Studio has no model credentials or repository access. Manual starters are optional under **Projects → avatar → New project**.
 
 ## Local T3 Code connection
 
@@ -37,7 +37,7 @@ For a combined server use its actual URL, for example `http://localhost:5174/stu
 
 ## Hosted or remote T3 Code connection
 
-Choose **Connect agent** in the empty inbox or under **Review options**, select **T3 Code** and create an agent token. Paste the setup prompt into the project thread and enter the token only in the private secret prompt. The new connection starts with no boards and cannot see any existing designs. For access to an existing set of boards use its **Project agent** page.
+Choose **Connect agent** in the empty inbox or from the avatar menu on **Projects**, select **T3 Code** and create an agent token. Paste the setup prompt into the project thread and enter the token only in the private secret prompt. The new connection starts with no boards and cannot see any existing designs. For access to an existing set of boards open its canvas and choose **Project agent** from the avatar menu.
 
 The board refreshes about every two seconds while visible. An active agent can use `kiln_wait_for_review` to wait up to 25 seconds for a change. A disconnected or idle thread needs **Copy resume prompt**. A timeout never grants approval.
 
@@ -53,15 +53,13 @@ For example, ask the agent to “Open my Orders board with kiln_board, read the 
 
 ## Review a design
 
-Drag artboards by their headers. Pan with a trackpad or the hand tool. Pinch to zoom or use Ctrl/Command and the wheel. Select a layout and use the arrow keys to move it. Press **0** to fit the board or **1** for actual size. Use the layout menu to duplicate a direction, group a selected pair or request eight variations. Duplicates keep their own theme, controls and review history.
+The canvas has two areas, **Review** and **Final**. Pan with the hand tool or a trackpad. Pinch to zoom or use Ctrl/Command and the wheel. Press **0** to fit the board and **1** for actual size. Drag a design to move it. On a phone, drag its title and swipe elsewhere to pan. Use the arrow keys on a focused design to move it. Shift-click another design to select a pair for grouping.
 
-Choose two directions to compare. **Combine** lets you assemble sections from both agent layouts or combine two examples from the same starter. Bookmarks keep a shortlist. Change the theme across the board or clear **All layouts** to change only the active direction. **Components** offers eight treatments each for the Button, Badge and Input slots. A slot appears in context wherever the agent placed it.
+Double-click a design or choose **Open preview** from its menu to interact with it and try phone and desktop widths. Use the same menu to duplicate a design or ask your project agent for eight variations.
 
-Use the comment icon on a layout to add a note on the canvas. Open **Review** to pin a comment on a section, choose the desktop or phone preview, save a revision, or compare a saved revision with the draft. A section lock requires new submissions to keep its immutable content and placement. A control lock preserves its treatment. Unlock the relevant item before requesting a conflicting change.
+Press **C** or choose the comment tool, then click the design where the feedback belongs. Each pin stays with its design as it moves. Click the pin to reply, resolve it or request a revision. The comment count in the header steps through open threads. Your agent reads requests on its next MCP call.
 
-**Request revision** records a brief for the next tool call. **Explore 8 section variations** targets the selected section and asks the project agent to keep the surrounding design. An idle agent needs the resume prompt. You can cancel a request, see a failure, or review the new directions as they arrive. Comments stay on their original design. An open thread also follows its section ID to the requested revision when that ID survives.
-
-**Approve** saves the exact TSX, fixture data, unresolved notes, theme, mode, catalog source hash and dependency versions. An earlier approval remains retrievable by revision number. Use **Handoff** to download the full screen, a section with its descendants, or a single control. Approvals created before partial export support retain their original full file. Copy the implementation prompt to the same project thread. In **Compare build**, choose a local screenshot for each device to compare it with the approved design. Screenshots stay in browser memory and disappear when you leave this view. Approval never edits project files. The interactive preview uses the SDK running in Studio, so the stored source and dependency versions are authoritative across upgrades.
+**Move to Final approves a version.** Drag a design into Final or use its menu. Studio saves the exact TSX, fixture data, open notes, theme, mode, SDK source hash and dependencies. The agent can retrieve the newest approval or use the revision number in `finals` for a particular design. Moving a design back to Review withdraws it from the current selection while preserving historical exports. Open **Version history** from your avatar to download an approved file. Approving never edits project files or deploys a site.
 
 ## Agent tools
 

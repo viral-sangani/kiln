@@ -1,11 +1,18 @@
 "use client";
 
-import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  memo,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type MouseEvent,
+} from "react";
 import {
   ArrowUpRight,
-  Bookmark,
-  Check,
-  Circle,
+  CircleCheck,
+  CircleDot,
   CopyPlus,
   Ellipsis,
   Group,
@@ -14,11 +21,17 @@ import {
   Maximize,
   Maximize2,
   MessageCircle,
+  MessageCirclePlus,
   Minus,
+  MousePointer2,
   Move,
   Plus,
   Scan,
   Ungroup,
+  Undo2,
+  Lock,
+  Unlock,
+  X,
 } from "lucide-react";
 import {
   Button,
@@ -27,39 +40,55 @@ import {
   DropdownMenu,
   IconButton,
   Input,
-  Select,
+  Popover,
   toast,
   type DropdownMenuEntry,
 } from "@kilnui/react/porcelain";
-import { alternative, direction, keyOf, letter, namesOf, templateDesign, type Device, type Project } from "./data";
-import { Thumb } from "./stage";
 import {
+  canvasDesign,
+  direction,
+  finalIds,
+  isFrozen,
+  letter,
+  namesOf,
+  openThreads,
+  threadsAt,
+  type Changes,
+  type Device,
+  type Project,
+  type Thread,
+} from "./data";
+import { Thumb, Devices, Live, ThemeChooser } from "./stage";
+import {
+  boardGeometry,
   desktop,
   fit,
+  fitZones,
+  inZone,
   move,
   phone,
-  positions,
   regroup,
   zoomAt,
   type Camera,
   type Point,
   type Positions,
+  type Zone,
 } from "./CanvasGeometry";
-import type { Editor } from "./Board";
+import type { Commit } from "./client";
 
-export type BoardActions = {
-  person?: { id: string; name: string };
-  onBranch?: (index: number) => void;
-  onExplore?: (index: number) => void;
+type CanvasProps = {
+  p: Project;
+  update: (patch: Changes) => void;
+  device: Device;
+  setDevice: (device: Device) => void;
+  planned: string[];
+  commit: Commit;
+  dark: boolean;
+  jump: number;
+  person: { id: string; name: string };
 };
-
-type CanvasProps = Editor &
-  BoardActions & {
-    showing: number[];
-    toggle: (index: number) => void;
-    planned: string[];
-    tools: ReactNode;
-  };
+type Pin = { index: number; region: string; anchor?: Thread["anchor"] };
+type Mode = "select" | "hand" | "comment";
 
 type Gesture = {
   start: Point;
@@ -79,7 +108,7 @@ const Thumbnail = memo(function Thumbnail({
   index: number;
   device: Device;
 }) {
-  return <Thumb project={project} design={alternative(project, index)} device={device} />;
+  return <Thumb project={project} design={canvasDesign(project, index)} device={device} />;
 });
 
 function centerOf(pointers: Map<number, Point>) {
@@ -89,113 +118,131 @@ function centerOf(pointers: Map<number, Point>) {
     : { center: a, distance: 0 };
 }
 
-function threads(p: Project, i: number) {
-  const id = keyOf(alternative(p, i));
-  return id === keyOf(p.design) ? p.draftThreads : (p.notes[id] ?? {});
+function regionAt(target: HTMLElement, x: number, y: number) {
+  // Nested regions paint after their parent. Choose the deepest matching one.
+  return Array.from(target.closest("[data-frame]")!.querySelectorAll<HTMLElement>("[data-region]"))
+    .reverse()
+    .find((node) => {
+      const r = node.getBoundingClientRect();
+      return r.left <= x && r.right >= x && r.top <= y && r.bottom >= y;
+    })?.dataset.region;
 }
 
-function Notes({
-  p,
-  update,
-  device,
-  index,
-  person,
-}: Pick<CanvasProps, "p" | "update" | "device"> & {
-  index: number;
-  person: NonNullable<BoardActions["person"]>;
-}) {
-  const from = direction(p, index);
-  const d = templateDesign(p, alternative(p, index));
-  const areas = from
-    ? from.placements.map(({ id }) => ({ value: id, label: p.sections.find((s) => s.id === id)?.title ?? id }))
-    : [
-        "Header",
-        "Lead section",
-        "Second section",
-        ...(p.kind === "folio" && d.primary !== 1 && d.secondary !== 1 ? ["Holdings"] : []),
-      ].map((value) => ({ value, label: value }));
-  const notes = threads(p, index);
-  const [area, select] = useState(
-    () => areas.find(({ value }) => notes[value]?.comments.length)?.value ?? areas[0].value,
-  );
-  const thread = notes[area] ?? { at: device, comments: [], resolved: false };
-  const edit = (changes: Partial<typeof thread>) =>
-    update({
-      pick: [index],
-      draftThreads: { ...notes, [area]: { ...thread, ...changes } },
-    });
-  return (
-    <div className="grid min-w-0 gap-4">
-      <Select label="Comment location" value={area} options={areas} onValueChange={select} />
-      <CommentThread
-        key={area}
-        headingLevel={3}
-        title={thread.at === "mobile" ? "Phone" : "Desktop"}
-        comments={thread.comments}
-        currentUser={person}
-        resolved={thread.resolved}
-        onCommentsChange={(comments) => edit({ comments })}
-        onResolvedChange={(resolved) => edit({ resolved })}
-        placeholder="Add a note"
-        labels={{ empty: "No comments yet." }}
-        className="min-w-0 w-full"
-      />
-    </div>
-  );
-}
-
-export function Canvas({
-  p,
-  update,
-  toggle,
-  review,
-  person,
-  onExplore,
-  onBranch,
-  showing,
-  device,
-  planned,
-  tools,
-}: CanvasProps) {
+export function Canvas({ p, update, device, setDevice, commit, dark, jump, planned, person }: CanvasProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const [size, resize] = useState({ width: 0, height: 0 });
   const [custom, setCamera] = useState<Camera>();
   const [drag, setDrag] = useState<Positions>();
-  const [hand, panMode] = useState(false);
-  const [dialog, openDialog] = useState<{ index: number; mode: "move" | "comment" }>();
+  const [mode, setMode] = useState<Mode>("select");
+  const hand = mode === "hand";
+  const [dialog, openDialog] = useState<{ index: number; mode: "move" | "preview" }>();
+  const [pin, setPin] = useState<Pin>();
   const gesture = useRef<Gesture | null>(null);
   const pointers = useRef(new Map<number, Point>());
   const suppressClick = useRef(false);
   const [raised, raise] = useState<number>();
   const names = namesOf(p);
   const frame = device === "desktop" ? desktop : phone;
-  const columns = Math.max(
-    size.width < 660 ? 2 : size.width < 1000 ? 3 : 4,
-    Math.ceil(Math.sqrt(names.length + planned.length)),
-  );
-  const all = positions(names.length, columns, p.canvas);
-  const future = positions(names.length + planned.length, columns, all);
-  const visible = [...showing.map((i) => all[i]), ...planned.map((_, k) => future[names.length + k])];
-  const fitted = fit(visible, frame, size);
-  // On a phone open the selected layout at a readable width. The full-board
-  // fit stays available separately, including after grouping on desktop.
-  const active = p.pick.findLast((i) => showing.includes(i)) ?? showing[0];
-  const initial = size.width < 660 ? fit([all[active]], frame, size) : fitted;
+  const finals = finalIds(p);
+  const finalCount = Object.keys(finals).length;
+  const count = names.length + planned.length;
+  const columns = Math.max(1, Math.ceil(Math.sqrt(count - finalCount)));
+  const geometry = boardGeometry(count, columns, finals, p.canvas);
+  const all = geometry.items;
+  const fitted = fitZones(geometry.review, geometry.final, frame, size);
+  const active = p.design.primary;
+  const initial =
+    size.width < 660 ? fit([all[active]], frame, { width: size.width - 40, height: size.height - 90 }) : fitted;
+  if (size.width < 660) initial.x += 20;
   const camera = custom ?? initial;
   const center = { x: size.width / 2, y: size.height / 2 };
-  const zoom = (scale: number) => setCamera(zoomAt(camera, scale, center));
-  const focusFrame = (index: number) => setCamera(fit([all[index]], frame, size, 1.25));
+  const zoom = (scale: number) => {
+    setPin(undefined);
+    setCamera(zoomAt(camera, scale, center));
+  };
+  const focusFrame = (i: number) => {
+    const focused = fit([all[i]], frame, { ...size, height: size.height - 90 }, 1.25);
+    setCamera(focused);
+  };
   const { x, y, zoom: z } = camera;
-  const scaleX = (frame.width / desktop.width) * z;
-  const scaleY = (frame.height / desktop.height) * z;
-  const cardWidth = frame.width * z;
-  const cardHeight = frame.height * z;
-  const toScreen = (point: Point) => ({
+  const scaleX = (frame.width * z) / desktop.width,
+    scaleY = (frame.height * z) / desktop.height;
+  const cardWidth = frame.width * z,
+    cardHeight = frame.height * z;
+  const toScreen = (at: Point) => ({
     width: cardWidth,
     height: cardHeight,
-    transform: "translate(" + (x + point.x * scaleX) + "px," + (y + point.y * scaleY) + "px)",
+    transform: "translate(" + (x + at.x * scaleX) + "px," + (y + at.y * scaleY) + "px)",
   });
-
+  const notes = openThreads(p);
+  const pins: Pin[] = notes.map((n) => ({ index: n.index, region: n.region, anchor: n.thread.anchor }));
+  if (pin && !pins.some((n) => n.index === pin.index && n.region === pin.region)) pins.push(pin);
+  const lastJump = useRef(0);
+  useLayoutEffect(() => {
+    if (lastJump.current === jump) return;
+    lastJump.current = jump;
+    if (!notes.length) {
+      setMode("comment");
+      return;
+    }
+    const wanted = notes[(jump - 1) % notes.length];
+    focusFrame(wanted.index);
+    showNote({ index: wanted.index, region: wanted.region, anchor: wanted.thread.anchor });
+  }, [jump]);
+  const editThread = (where: Pin, patch: Partial<Thread>) => {
+    const old = threadsAt(p, where.index);
+    const t = old[where.region] ?? { at: device, comments: [], resolved: false, anchor: where.anchor };
+    update({
+      pick: [where.index],
+      design: canvasDesign(p, where.index),
+      draftThreads: { ...old, [where.region]: { ...t, ...patch } },
+    });
+    if (patch.resolved) setPin(undefined);
+  };
+  function showNote(next: Pin) {
+    setPin(next);
+    setMode("select");
+    if (p.design.primary !== next.index) update({ pick: [next.index], design: canvasDesign(p, next.index) });
+  }
+  function newNote(i: number, event?: MouseEvent<HTMLButtonElement>) {
+    const at = event?.currentTarget.getBoundingClientRect();
+    const pointer = event && event.detail > 0;
+    const region =
+      (pointer ? regionAt(event.currentTarget, event.clientX, event.clientY) : null) ??
+      direction(p, i)?.placements[0]?.id ??
+      "Header";
+    const id = Object.hasOwn(threadsAt(p, i), region) ? "pin-" + crypto.randomUUID() : region;
+    showNote({
+      index: i,
+      region: id,
+      anchor: {
+        region,
+        x: pointer && at ? Math.max(0, Math.min(1, (event.clientX - at.x) / at.width)) : 0.8,
+        y: pointer && at ? Math.max(0, Math.min(1, (event.clientY - at.y) / at.height)) : 0.25,
+      },
+    });
+  }
+  function savePositions(next: Positions) {
+    const canvas = Object.fromEntries(
+      names.map((_, i) => {
+        const item = next[i];
+        return [i, { ...item, x: item.x - (finals[i] ? geometry.offset : 0) }];
+      }),
+    );
+    update({ canvas });
+  }
+  async function changeZone(index: number) {
+    const final = !finals[index];
+    if (await commit({ action: "moveZone", index, final, dark })) {
+      setCamera(undefined);
+      setPin(undefined);
+      toast.success(final ? "Moved to Final · Approved" : "Moved to Review");
+    }
+  }
+  function toggle(i: number, extend: boolean) {
+    const pick = extend && i !== active ? [active, i] : [i];
+    update({ pick, design: canvasDesign(p, i) });
+  }
   useLayoutEffect(() => {
     const el = viewport.current!;
     const measure = () => {
@@ -222,6 +269,7 @@ export function Canvas({
     const el = viewport.current!;
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
+      setPin(undefined);
       if (gesture.current) return;
       const box = el.getBoundingClientRect();
       const anchor = { x: event.clientX - box.left, y: event.clientY - box.top };
@@ -252,9 +300,10 @@ export function Canvas({
     if (e.button > 1 || !(e.target instanceof Element) || !e.currentTarget.contains(e.target)) return;
     if (!pointers.current.size) suppressClick.current = false;
     if (e.target.closest("[data-tools]") || pointers.current.size >= 2) return;
+    setPin(undefined);
     const target = e.target.closest<HTMLElement>("[data-index]");
     // A touch on the preview itself pans. Drag the title to reposition it.
-    const pan = hand || (e.pointerType === "touch" && e.target.closest(".hit"));
+    const pan = mode !== "select" || (e.pointerType === "touch" && e.target.closest(".hit"));
     const index = !pan && target && e.button === 0 ? Number(target.dataset.index) : undefined;
     if (e.button === 1) e.preventDefault();
     pointers.current.set(e.pointerId, point(e));
@@ -294,7 +343,11 @@ export function Canvas({
     if (g?.moving && g.index !== undefined && e.type === "pointerup") {
       const end = point(e);
       const result = move(g.base, g.index, { x: (end.x - g.start.x) / scaleX, y: (end.y - g.start.y) / scaleY });
-      update({ canvas: result });
+      const at = result[g.index];
+      const destination = finals[g.index] ? geometry.review : geometry.final;
+      const dropped = inZone({ x: at.x + desktop.width / 2, y: at.y + desktop.height / 2 }, destination);
+      if (dropped) void changeZone(g.index);
+      else savePositions(result);
     }
     setDrag(undefined);
     const [start] = pointers.current.values();
@@ -318,7 +371,7 @@ export function Canvas({
       if (el && !hand) {
         const i = Number(el.dataset.index);
         const next = move(all, i, { x: dx, y: dy });
-        update({ canvas: next });
+        savePositions(next);
         const left = x + next[i].x * scaleX;
         const top = y + next[i].y * scaleY;
         const offscreen =
@@ -327,7 +380,9 @@ export function Canvas({
       } else {
         setCamera({ ...camera, x: x - dx * 5, y: y - dy * 5 });
       }
-    } else if (e.key === "=" || e.key === "+") zoom(z * 1.25);
+    } else if (e.key === "c" || e.key === "h" || e.key === "v")
+      setMode(e.key === "c" ? "comment" : e.key === "h" ? "hand" : "select");
+    else if (e.key === "=" || e.key === "+") zoom(z * 1.25);
     else if (e.key === "-") zoom(z / 1.25);
     else if (e.key === "0") setCamera(fitted);
     else if (e.key === "1") zoom(1);
@@ -338,141 +393,119 @@ export function Canvas({
         gesture.current = null;
         setDrag(undefined);
       }
-      panMode(false);
+      setMode("select");
+      setPin(undefined);
     } else return;
     e.preventDefault();
   }
 
-  function arrange() {
-    const grid = positions(names.length, columns);
-    names.forEach((_, i) => {
-      grid[i].group = all[i].group;
-    });
-    update({ canvas: grid });
-    setCamera(undefined);
-  }
-
   function actions(i: number): DropdownMenuEntry[] {
     const group = all[i].group;
-    const canGroup =
-      p.pick.length === 2 && p.pick.includes(i) && (!group || !p.pick.every((n) => all[n].group === group));
+    const paired = p.pick.length === 2 && p.pick.includes(i) && p.pick.every((k) => !!finals[i] === !!finals[k]);
     return [
       {
-        id: "comment",
-        label: "Comment on layout",
-        icon: <MessageCircle />,
-        onSelect: () => (person ? openDialog({ mode: "comment", index: i }) : review(alternative(p, i))),
+        id: "open",
+        label: "Open preview",
+        icon: <Maximize2 />,
+        onSelect: () => openDialog({ index: i, mode: "preview" }),
       },
-      { id: "zoom", label: "Zoom to layout", icon: <Scan />, onSelect: () => focusFrame(i) },
+      { id: "comment", label: "Add comment", icon: <MessageCircle />, onSelect: () => newNote(i) },
+      {
+        id: "final",
+        label: finals[i] ? "Move to Review" : "Move to Final",
+        icon: finals[i] ? <Undo2 /> : <CircleCheck />,
+        onSelect: () => void changeZone(i),
+      },
+      { type: "separator" },
+      { id: "zoom", label: "Zoom to design", icon: <Scan />, onSelect: () => focusFrame(i) },
+      { id: "move", label: "Move to…", icon: <Move />, onSelect: () => openDialog({ index: i, mode: "move" }) },
       {
         id: "duplicate",
-        label: "Duplicate layout",
+        label: "Duplicate design",
         icon: <CopyPlus />,
-        disabled: !onBranch || names.length >= 96,
-        onSelect: () => onBranch?.(i),
+        disabled: names.length >= 96,
+        onSelect: () => void commit({ action: "branch", index: i }),
       },
       {
         id: "variations",
         label: "Explore 8 variations",
         icon: <ArrowUpRight />,
-        disabled: !onExplore || p.task?.status === "waiting" || p.task?.status === "acknowledged",
-        onSelect: () => onExplore?.(i),
+        disabled: p.task?.status === "waiting" || p.task?.status === "acknowledged",
+        onSelect: () =>
+          void commit({
+            action: "request",
+            layout: i,
+            prompt: "Explore eight variations of " + names[i] + ". Preserve the data, locks and open feedback.",
+          }),
       },
-      { type: "separator" },
-      { id: "move", label: "Move to…", icon: <Move />, onSelect: () => openDialog({ index: i, mode: "move" }) },
-      {
-        id: "group",
-        label: "Group selected",
-        icon: <Group />,
-        disabled: !canGroup,
-        onSelect: () => {
-          update({ canvas: regroup(all, p.pick) });
-          toast.success("Layouts grouped");
-        },
-      },
+      ...(paired && (!group || !p.pick.every((k) => all[k].group === group))
+        ? [
+            {
+              id: "group",
+              label: "Group selected",
+              icon: <Group />,
+              onSelect: () => savePositions(regroup(all, p.pick)),
+            },
+          ]
+        : []),
       ...(group
         ? [
             {
               id: "ungroup",
               label: "Ungroup",
               icon: <Ungroup />,
-              onSelect: () => update({ canvas: regroup(all, [i], true) }),
+              onSelect: () => savePositions(regroup(all, [i], true)),
             },
           ]
         : []),
+      {
+        id: "arrange",
+        label: "Arrange all",
+        icon: <LayoutGrid />,
+        onSelect: () => {
+          update({ canvas: {} });
+          setCamera(undefined);
+        },
+      },
     ];
   }
-
-  // Keep title bars readable without covering the top of the design or
-  // the artboard in the previous row when the entire board is zoomed out.
-  const compact = cardWidth < 160;
-  const tiny = cardWidth < 72 || cardHeight < 56;
-  const inset = tiny ? 0 : Math.max(0, 42 - scaleY * 135);
-  const gridSize = 32 * z * 2 ** Math.round(Math.log2(0.5 / z));
-  return (
-    <>
-      <div className="toolrow flex min-h-13 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line-soft bg-page px-4 py-2.5">
-        {tools}
-        <div role="group" aria-label="Canvas tools" className="flex items-center gap-0.5 max-sm:gap-0">
-          <IconButton
-            size="xs"
-            variant={hand ? "soft" : "ghost"}
-            aria-pressed={hand}
-            title="Pan over layouts"
-            aria-label="Pan over layouts"
-            onClick={() => panMode(!hand)}
-          >
-            <Hand />
-          </IconButton>
-          <IconButton size="xs" variant="ghost" title="Arrange layouts" aria-label="Arrange layouts" onClick={arrange}>
-            <LayoutGrid />
-          </IconButton>
-          <span aria-hidden className="mx-1 h-4 border-l border-line max-sm:hidden" />
-          <IconButton
-            size="xs"
-            variant="ghost"
-            aria-label="Zoom out"
-            title="Zoom out (−)"
-            disabled={z <= 0.05}
-            onClick={() => zoom(z / 1.25)}
-          >
-            <Minus />
-          </IconButton>
-          <Button
-            size="xs"
-            variant="ghost"
-            className="w-13 tabular-nums max-sm:w-11 max-sm:px-0!"
-            aria-label={Math.round(z * 100) + "% · Reset to 100%"}
-            title="Reset to 100% (1)"
-            onClick={() => zoom(1)}
-          >
-            {Math.round(z * 100)}%
-          </Button>
-          <IconButton
-            size="xs"
-            variant="ghost"
-            aria-label="Zoom in"
-            title="Zoom in (+)"
-            disabled={z >= 2.5}
-            onClick={() => zoom(z * 1.25)}
-          >
-            <Plus />
-          </IconButton>
-          <IconButton
-            size="xs"
-            variant="ghost"
-            aria-label="Fit to screen"
-            title="Fit to screen (0)"
-            onClick={() => setCamera(fitted)}
-          >
-            <Maximize />
-          </IconButton>
-        </div>
+  const gridSize = 36 * z * 2 ** Math.round(Math.log2(0.5 / z));
+  function region(box: Zone, final: boolean) {
+    const dropping =
+      drag &&
+      raised !== undefined &&
+      !!finals[raised] !== final &&
+      inZone({ x: drag[raised].x + desktop.width / 2, y: drag[raised].y + desktop.height / 2 }, box);
+    const label = final ? "Final" : "Review";
+    const amount = final ? finalCount : names.length - finalCount;
+    return (
+      <div
+        data-zone={label}
+        style={{ ...toScreen(box), width: box.width * scaleX, height: box.height * scaleY }}
+        className={`pointer-events-none absolute start-0 top-0 rounded-panel-lg border border-dashed ${dropping ? "border-signal bg-signal-wash" : final ? "border-positive/45 bg-positive-wash/50" : "border-rail-strong bg-tint/40"}`}
+      >
+        <h2
+          className={`absolute -top-9 start-0 flex items-center gap-2 text-body-lg font-medium ${final ? "text-positive-ink" : "text-ink-muted"}`}
+        >
+          {final ? <CircleCheck size={17} /> : <CircleDot size={16} />} {label}{" "}
+          <span className="font-normal text-ink-muted">{amount}</span>
+        </h2>
+        {!amount && box.width * scaleX > 108 && (
+          <span className="absolute inset-2 grid place-content-center text-center text-label text-ink-muted">
+            {final ? "Drop here to approve" : "Move here to revise"}
+          </span>
+        )}
       </div>
+    );
+  }
+  const selectedPreview = dialog ? canvasDesign(p, dialog.index) : undefined;
+  return (
+    <div className="relative isolate flex min-h-0 flex-1 flex-col">
       <div
         ref={viewport}
         className="canvas relative isolate min-h-0 flex-1 cursor-grab touch-none overflow-clip select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-signal active:cursor-grabbing"
         style={{ backgroundPosition: x + "px " + y + "px", backgroundSize: gridSize + "px " + gridSize + "px" }}
+        data-mode={mode}
         tabIndex={0}
         role="region"
         aria-label="Canvas"
@@ -498,121 +531,54 @@ export function Canvas({
         }}
       >
         <span className="sr-only" id="canvas-keys">
-          Use arrow keys to pan or move a focused layout. Shift moves further. Plus and minus zoom, 0 fits, 1 resets.
+          Use arrow keys to pan or move a focused layout. Shift moves further. Shift-click selects two designs.
+          Press C to comment, V to select, H to pan. Plus and minus zoom, 0 fits, 1 resets.
         </span>
-        {size.width > 0 &&
-          showing.map((i) => {
+
+        {region(geometry.review, false)}
+        {region(geometry.final, true)}
+        {!!size.width &&
+          names.map((name, i) => {
             const placed = (drag ?? all)[i];
             const selected = p.pick.includes(i);
-            const saved = p.kept.includes(i);
-            const name = names[i];
-            const comments = Object.values(threads(p, i)).filter((t) => !t.resolved && t.comments.length).length;
-            const open = () => review(alternative(p, i));
-            const edit = () => (person ? openDialog({ index: i, mode: "comment" }) : open());
-            const keep = () => update({ kept: saved ? p.kept.filter((n) => n !== i) : [...p.kept, i] });
-            const entries = actions(i);
-            if (compact) {
-              entries.unshift({
-                id: "keep",
-                label: saved ? "Remove bookmark" : "Bookmark",
-                icon: <Bookmark />,
-                onSelect: keep,
-              });
-              entries.unshift({ id: "open", label: "Open " + name, icon: <Maximize2 />, onSelect: open });
-            }
+            const focused = raised === i;
+            const title = cardWidth < 120 ? letter(i) : name;
             return (
               <section
-                key={i}
                 data-frame={letter(i)}
-                data-index={i}
                 data-group={placed.group}
-                className="absolute top-0 left-0 focus-within:z-40!"
-                style={{ ...toScreen(placed), zIndex: i === raised ? 3 : selected ? 2 : 1 }}
+                data-index={i}
+                key={i}
+                style={{ ...toScreen(placed), zIndex: focused ? 3 : selected ? 2 : 1 }}
+                className="absolute top-0 left-0 focus-within:z-10"
               >
-                {!tiny && (
-                  <div
-                    className="absolute inset-x-0 z-10 flex min-w-0 items-center justify-between gap-1"
-                    style={{ top: inset - 36 }}
-                  >
-                    <h2 title={name} className="flex min-w-0 flex-1 items-center gap-1.5 text-label font-medium">
-                      <span
-                        className={`grid h-5 min-w-5 shrink-0 place-items-center rounded-key px-1 font-mono text-caption ${selected ? "bg-signal-ink text-on-contrast" : "bg-panel text-ink-muted shadow-hairline"}`}
-                      >
-                        {letter(i)}
-                      </span>
-                      {cardWidth >= 116 && <span className="truncate">{name}</span>}
-                      {placed.group && cardWidth >= 195 && (
-                        <span
-                          title={placed.group}
-                          className="inline-flex min-w-0 items-center gap-1 text-caption text-signal-ink"
-                        >
-                          <Group size={13} className="shrink-0" />
-                          <span className="truncate">{placed.group}</span>
-                        </span>
-                      )}
-                    </h2>
-                    <div className="flex shrink-0" data-tools="">
-                      {!compact && (
-                        <>
-                          {(comments > 0 || cardWidth > 245) && (
-                            <IconButton
-                              size="xs"
-                              variant="ghost"
-                              aria-label={"Comment on " + name}
-                              title={comments ? comments + " open threads" : "Comment on layout"}
-                              className={comments ? "text-signal-ink" : "text-ink-muted"}
-                              onClick={edit}
-                              indicator={comments > 0}
-                            >
-                              <MessageCircle />
-                            </IconButton>
-                          )}
-                          <IconButton
-                            size="xs"
-                            variant="ghost"
-                            aria-label={(saved ? "Unkeep " : "Keep ") + name}
-                            aria-pressed={saved}
-                            title={saved ? "Remove bookmark" : "Bookmark"}
-                            onClick={keep}
-                          >
-                            <Bookmark
-                              className={saved ? "text-ink" : "text-ink-muted"}
-                              fill={saved ? "currentColor" : "none"}
-                            />
-                          </IconButton>
-                          <IconButton
-                            size="xs"
-                            variant="ghost"
-                            aria-label={"Open " + name}
-                            title="Open layout"
-                            onClick={open}
-                          >
-                            <Maximize2 className="text-ink-muted" />
-                          </IconButton>
-                        </>
-                      )}
-                      <DropdownMenu
-                        align="end"
-                        width={218}
-                        items={entries}
-                        trigger={
-                          <IconButton
-                            size="xs"
-                            variant="ghost"
-                            aria-label={"Actions for " + name}
-                            title="Layout actions"
-                          >
-                            <Ellipsis className="text-ink-muted" />
-                          </IconButton>
-                        }
-                      />
-                    </div>
-                  </div>
-                )}
                 <div
-                  style={{ top: inset, height: cardHeight - inset }}
-                  className={`relative isolate w-full overflow-hidden rounded-control bg-page shadow-resting ${selected ? "outline-2 outline-signal outline-offset-2" : ""}`}
+                  className="absolute inset-x-0 flex items-center gap-1 text-ink-muted"
+                  style={{ top: Math.max(-34, -98 * scaleY) }}
                 >
+                  <h3 className="min-w-0 flex-1 cursor-grab truncate text-label font-medium" title={name}>
+                    {title}
+                  </h3>
+                  {placed.group && cardWidth > 178 && <Group size={14} aria-label={placed.group} />}
+                  <div data-tools="" className="shrink-0">
+                    <DropdownMenu
+                      align="end"
+                      width={224}
+                      trigger={
+                        <IconButton
+                          size="xs"
+                          variant="ghost"
+                          aria-label={"Actions for " + name}
+                          title={"Actions for " + name}
+                        >
+                          <Ellipsis />
+                        </IconButton>
+                      }
+                      items={actions(i)}
+                    />
+                  </div>
+                </div>
+                <div className="absolute inset-0 isolate overflow-hidden rounded-nested bg-page shadow-resting">
                   <div
                     className="pointer-events-none absolute top-0 left-0 origin-top-left"
                     style={{ ...frame, transform: "scale(" + z + ")" }}
@@ -622,47 +588,286 @@ export function Canvas({
                   <button
                     type="button"
                     aria-label={"Select " + name}
+                    title="Double-click to open preview"
                     aria-pressed={selected}
-                    className={`hit absolute inset-0 size-full rounded-[inherit] active:cursor-grabbing! ${hand ? "cursor-grab!" : ""}`}
+                    className={`hit absolute inset-0 size-full rounded-[inherit] ${selected && p.pick.length === 2 ? "ring-2 ring-inset ring-signal" : ""}`}
                     onClick={(e) => {
                       if (e.detail && (hand || suppressClick.current)) return;
-                      if (tiny) focusFrame(i);
-                      toggle(i);
+                      if (mode === "comment") {
+                        newNote(i, e);
+                        return;
+                      }
+                      if (!e.detail) {
+                        openDialog({ index: i, mode: "preview" });
+                        return;
+                      }
+                      raise(i);
+                      toggle(i, e.shiftKey);
                     }}
                     onDoubleClick={() => {
-                      if (!hand && !suppressClick.current) open();
+                      if (mode === "select" && !suppressClick.current) openDialog({ index: i, mode: "preview" });
                     }}
-                  >
-                    {!tiny && (
-                      <span
-                        className={`corner absolute right-2 bottom-2 grid size-5 place-items-center rounded-full border-2 border-panel shadow-resting ${selected ? "bg-signal-ink text-on-contrast" : "bg-panel text-ink-muted"}`}
-                      >
-                        {selected ? <Check size={12} strokeWidth={3} /> : <Circle size={15} />}
-                      </span>
-                    )}
-                  </button>
+                  />
                 </div>
               </section>
             );
           })}
+        {pins.map((note, k) => {
+          const { index: i, region: id } = note;
+          const at = (drag ?? all)[i];
+          const offset = note.anchor ?? {
+            x: 0.15 + 0.12 * (k % 6),
+            y: 0.2 + 0.2 * (Math.floor(k / 6) % 4),
+            region: id,
+          };
+          const thread = threadsAt(p, i)[id];
+          const selected = pin?.region === id && pin.index === i;
+          const point = { x: at.x + offset.x * desktop.width, y: at.y + offset.y * desktop.height };
+          const custom = direction(p, i);
+          const locked = isFrozen(p, offset.region);
+          const label = p.sections.find((s) => s.id === offset.region)?.title ?? offset.region;
+          return (
+            <div
+              key={i + ":" + id}
+              data-tools=""
+              className="absolute z-20"
+              style={{ left: x + point.x * scaleX, top: y + point.y * scaleY }}
+            >
+              <Popover
+                portal
+                width={306}
+                align="start"
+                side={size.width < 660 ? "bottom" : "right"}
+                padding="sm"
+                aria-label={"Comment on " + label}
+                showClose={false}
+                open={selected}
+                onOpenChange={(v) =>
+                  v ? showNote(note) : setPin((old) => (old?.index === i && old.region === id ? undefined : old))
+                }
+                trigger={
+                  <button
+                    type="button"
+                    data-pin={id}
+                    aria-label={"Comment " + (k + 1) + " on " + names[i]}
+                    className="grid size-8 -translate-x-1/4 -translate-y-3/4 place-items-center rounded-full rounded-bl-mini border-2 border-panel bg-signal-ink text-label font-semibold text-on-contrast shadow-resting"
+                  >
+                    {k + 1}
+                  </button>
+                }
+              >
+                <div
+                  className="scroll grid max-h-[min(55dvh,420px)] min-w-0 gap-2 overflow-auto p-1"
+                  data-thread=""
+                >
+                  <div className="flex min-w-0 items-center gap-1">
+                    <span className="ms-1 me-auto truncate text-label font-medium">{label}</span>
+                    {thread?.comments.length ? (
+                      <IconButton
+                        size="xs"
+                        variant="ghost"
+                        title="Resolve"
+                        aria-label="Resolve comment"
+                        onClick={() => editThread(note, { resolved: true })}
+                      >
+                        <CircleCheck />
+                      </IconButton>
+                    ) : null}
+                    {custom && (
+                      <IconButton
+                        size="xs"
+                        variant="ghost"
+                        aria-label={locked ? "Unlock section" : "Lock section"}
+                        disabled={locked && !p.frozen.includes(offset.region)}
+                        onClick={() =>
+                          update({
+                            frozen: locked
+                              ? p.frozen.filter((f) => f !== offset.region)
+                              : [...p.frozen, offset.region],
+                          })
+                        }
+                      >
+                        {locked ? <Lock /> : <Unlock />}
+                      </IconButton>
+                    )}
+                    <IconButton
+                      size="xs"
+                      variant="ghost"
+                      aria-label="Close comment"
+                      onClick={() => setPin(undefined)}
+                    >
+                      <X />
+                    </IconButton>
+                  </div>
+                  <CommentThread
+                    className="shadow-none!"
+                    currentUser={person}
+                    comments={thread?.comments ?? []}
+                    resolved={thread?.resolved ?? false}
+                    title=""
+                    placeholder={thread ? "Reply…" : "Add a comment…"}
+                    labels={{ empty: "" }}
+                    onResolvedChange={(resolved) => editThread(note, { resolved })}
+                    onCommentsChange={(comments) => editThread(note, { comments })}
+                  />
+                  {thread?.comments.length &&
+                  !locked &&
+                  p.task?.status !== "waiting" &&
+                  p.task?.status !== "acknowledged" ? (
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      onClick={() => {
+                        void commit({
+                          action: "request",
+                          layout: i,
+                          target: offset.region,
+                          prompt: "Revise " + label + " using the pinned comments. Keep the rest unchanged.",
+                        });
+                        setPin(undefined);
+                      }}
+                    >
+                      Request revision
+                    </Button>
+                  ) : null}
+                </div>
+              </Popover>
+            </div>
+          );
+        })}
         {planned.map((name, k) => (
           <div
             key={name}
-            style={toScreen(future[names.length + k])}
-            className="absolute top-0 left-0 grid place-items-center overflow-hidden rounded-control border border-dashed border-rail-strong text-label text-ink-muted"
+            style={toScreen(all[names.length + k])}
+            className="absolute left-0 top-0 grid place-content-center rounded-nested border border-dashed border-rail-strong text-label text-ink-muted"
           >
-            <span className="max-w-full truncate">{name} · Pending</span>
+            {name} · Pending
           </div>
         ))}
       </div>
-      {dialog && (
+      {size.width < 660 && (
+        <Button
+          size="xs"
+          variant="secondary"
+          className="absolute end-3 top-3 z-30"
+          onClick={() => {
+            const focused = (size.width / 2 - x) / scaleX > geometry.final.x;
+            const box = focused ? geometry.review : geometry.final;
+            const index = names.findIndex((_, i) => Boolean(finals[i]) !== focused);
+            if (index >= 0) focusFrame(index);
+            else
+              setCamera(fit([{ x: box.x + 54, y: box.y + 106 }], frame, { ...size, height: size.height - 90 }));
+          }}
+        >
+          {(size.width / 2 - x) / scaleX > geometry.final.x ? "Review" : "Final"}
+        </Button>
+      )}
+      <div
+        role="toolbar"
+        aria-label="Canvas tools"
+        className="absolute bottom-5 start-1/2 z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-menu bg-panel p-1.5 shadow-floating max-sm:start-3 max-sm:translate-x-0"
+      >
+        {(
+          [
+            ["select", "Select (V)", MousePointer2],
+            ["hand", "Pan (H)", Hand],
+            ["comment", "Comment (C)", MessageCirclePlus],
+          ] as const
+        ).map(([value, label, Icon]) => (
+          <IconButton
+            key={value}
+            variant={mode === value ? "solid" : "ghost"}
+            shape="square"
+            aria-label={label}
+            title={label}
+            aria-pressed={mode === value}
+            onClick={() => {
+              setPin(undefined);
+              setMode(mode === value ? "select" : value);
+              viewport.current?.focus({ preventScroll: true });
+            }}
+          >
+            <Icon />
+          </IconButton>
+        ))}
+      </div>
+      <div
+        role="group"
+        aria-label="Zoom"
+        className="absolute bottom-6 end-5 z-30 flex items-center rounded-control bg-panel p-1 shadow-floating max-sm:end-3"
+      >
+        <IconButton
+          size="xs"
+          variant="ghost"
+          aria-label="Zoom out"
+          disabled={z <= 0.05}
+          onClick={() => zoom(z / 1.25)}
+        >
+          <Minus />
+        </IconButton>
+        <Button
+          size="xs"
+          variant="ghost"
+          className="w-12 px-0! tabular-nums"
+          title="Reset to 100%"
+          onClick={() => zoom(1)}
+        >
+          {Math.round(z * 100)}%
+        </Button>
+        <IconButton
+          size="xs"
+          variant="ghost"
+          aria-label="Zoom in"
+          disabled={z >= 2.5}
+          onClick={() => zoom(z * 1.25)}
+        >
+          <Plus />
+        </IconButton>
+        <span className="mx-1 h-4 border-l border-line" />
+        <IconButton
+          size="xs"
+          variant="ghost"
+          aria-label="Fit to screen"
+          onClick={() => {
+            setPin(undefined);
+            setCamera(fitted);
+          }}
+        >
+          <Maximize />
+        </IconButton>
+      </div>
+      {dialog && selectedPreview && (
         <Dialog
           open
-          title={(dialog.mode === "move" ? "Move " : "Comments on ") + names[dialog.index]}
-          onOpenChange={(v) => !v && openDialog(undefined)}
+          title={dialog.mode === "move" ? "Move " + names[dialog.index] : names[dialog.index]}
+          className={dialog.mode === "preview" ? "max-w-[1120px]!" : ""}
+          onOpenChange={(v) => {
+            if (!v) openDialog(undefined);
+          }}
         >
-          {dialog.mode === "comment" && person ? (
-            <Notes p={p} update={update} device={device} index={dialog.index} person={person} />
+          {dialog.mode === "preview" ? (
+            <div className="grid min-w-0 gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Devices value={device} change={setDevice} />
+                {!finals[dialog.index] && (
+                  <ThemeChooser
+                    value={selectedPreview.theme}
+                    change={(theme) => update({ pick: [dialog.index], design: { ...selectedPreview, theme } })}
+                  />
+                )}
+                <Button
+                  className="ms-auto"
+                  size="sm"
+                  onClick={() => {
+                    void changeZone(dialog.index);
+                    openDialog(undefined);
+                  }}
+                >
+                  {finals[dialog.index] ? "Move to Review" : "Move to Final"}
+                </Button>
+              </div>
+              <Live project={p} design={selectedPreview} device={device} className="h-[min(65dvh,770px)]" />
+            </div>
           ) : (
             <form
               className="grid grid-cols-2 gap-4"
@@ -674,7 +879,7 @@ export function Canvas({
                   x: Number(data.get("x")) - at.x,
                   y: Number(data.get("y")) - at.y,
                 });
-                update({ canvas: next });
+                savePositions(next);
                 setCamera(undefined);
                 openDialog(undefined);
               }}
@@ -703,6 +908,6 @@ export function Canvas({
           )}
         </Dialog>
       )}
-    </>
+    </div>
   );
 }

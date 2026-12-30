@@ -1,6 +1,17 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { desktop, phone, fit, positions, regroup, move, zoomAt } from "../src/CanvasGeometry.ts";
+import {
+  boardGeometry,
+  fitZones,
+  inZone,
+  desktop,
+  phone,
+  fit,
+  positions,
+  regroup,
+  move,
+  zoomAt,
+} from "../src/CanvasGeometry.ts";
 
 test("streaming new frames skips both occupied and partly covered slots, leaving the original positions intact", () => {
   const saved = { 0: { x: 280, y: 0 }, 1: { x: 0, y: -350 } };
@@ -67,6 +78,28 @@ test("wheel zoom preserves the pointer anchor, pinch follows its moving centre e
         const before = (origin[axis] - c[axis]) / c.zoom;
         const after = (dest[axis] - result[axis]) / result.zoom;
         assert.ok(Math.abs(after - before) < 1e-6);
+      }
+    }
+  }
+});
+
+test("Final has a visible drop target, independent coordinates and space for new arrivals", () => {
+  for (const ids of [{}, { 0: 1 }, { 0: 1, 1: 2, 2: 3 }]) {
+    const layout = boardGeometry(3, 2, ids);
+    for (const [key, pt] of Object.entries(layout.items)) {
+      const centre = { x: pt.x + desktop.width / 2, y: pt.y + desktop.height / 2 };
+      assert.equal(inZone(centre, layout.review), !ids[key]);
+      assert.equal(inZone(centre, layout.final), !!ids[key]);
+    }
+    for (const frame of [desktop, phone]) {
+      const v = { width: 1440, height: 760 };
+      const c = fitZones(layout.review, layout.final, frame, v);
+      for (const box of [layout.review, layout.final]) {
+        const left = c.x + (box.x * c.zoom * frame.width) / desktop.width;
+        const top = c.y + (box.y * c.zoom * frame.height) / desktop.height;
+        assert.ok(left >= 30 && top > 40);
+        assert.ok(left + (box.width * c.zoom * frame.width) / desktop.width <= v.width - 30);
+        assert.ok(top + (box.height * c.zoom * frame.height) / desktop.height <= v.height - 80);
       }
     }
   }

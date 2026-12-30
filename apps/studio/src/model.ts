@@ -3,11 +3,15 @@ import type { Design, Piece } from "./Pieces";
 import type { Section, Placement } from "./Screen";
 
 export type Kind = "folio" | "coast" | "agent";
-export type Page = "layouts" | "elements" | "review" | "handoff" | "projects" | "connections" | "appearance";
 export type Device = "desktop" | "mobile";
 export type User = { id: string; name: string; email: string };
 export type Access = { id: string; client: string; used: number | null };
-export type Thread = { comments: CommentThreadComment[]; resolved: boolean; at: Device };
+export type Thread = {
+  anchor?: { x: number; y: number; region: string };
+  comments: CommentThreadComment[];
+  resolved: boolean;
+  at: Device;
+};
 export type Threads = Record<string, Thread>;
 export type Revision = {
   id: number;
@@ -44,6 +48,7 @@ export type Request = {
 export type CanvasPosition = { x: number; y: number; group?: string };
 export type Project = {
   canvas?: Record<string, CanvasPosition>;
+  finals?: Record<number, number>;
   key: string;
   projectId: string;
   seq: number;
@@ -69,7 +74,12 @@ export type Project = {
   frozen: string[];
   issues: { name: string; message: string }[];
 };
-export type WorkspaceData = { user: User; boards: Project[]; access: Record<string, Access[]> };
+export type WorkspaceData = {
+  updated: Record<string, number>;
+  user: User;
+  boards: Project[];
+  access: Record<string, Access[]>;
+};
 export type NewBoard = {
   name: string;
   kind: Kind | "buttons" | "subscriptions";
@@ -113,6 +123,13 @@ export const keyOf = (d: Design) =>
   d.secondary +
   (d.combined ? "-combined" : "") +
   (d.mix ?? []).map((x) => "/" + x.from + ":" + x.id).join("");
+// Boards saved before the two-zone canvas have one active approval.
+export function finalIds(p: Project): Record<number, number> {
+  if (p.finals) return p.finals;
+  const saved = p.versions.find((v) => v.id === p.approved);
+  return saved ? { [saved.design.primary]: saved.id } : {};
+}
+
 export const themeFor = (p: Project, index: number) => p.overrides[index] ?? p.defaultTheme;
 // Templates share one treatment by default. A board with an explicit agent treatment
 // keeps a separate set for each layout. A user lock always takes precedence.

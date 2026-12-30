@@ -185,7 +185,7 @@ export class Store {
   workspace(user: User, tag?: string) {
     const rows = this.db
       .prepare(
-        "SELECT boards.id,seq FROM boards JOIN projects ON projects.id=boards.project WHERE owner=? ORDER BY updated DESC",
+        "SELECT boards.id,seq,updated FROM boards JOIN projects ON projects.id=boards.project WHERE owner=? ORDER BY updated DESC",
       )
       .all(user.id);
     const grants = this.db
@@ -203,7 +203,8 @@ export class Store {
         used: g.used === null ? null : Number(g.used),
       });
     const boards = rows.map((r) => this.owned(user.id, String(r.id)));
-    return { etag, data: { user, boards, access } };
+    const updated = Object.fromEntries(rows.map((row) => [String(row.id), Number(row.updated)]));
+    return { etag, data: { user, boards, access, updated } };
   }
   save(p: Project) {
     const seq = p.seq++;

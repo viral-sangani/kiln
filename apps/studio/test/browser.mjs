@@ -3,7 +3,7 @@ import { readFileSync as read, writeFileSync as write, mkdirSync } from "node:fs
 import { strict as assert } from "node:assert";
 import { createHash, randomUUID } from "node:crypto";
 import { studio } from "../server/http.ts";
-import { approved, connect, call, controls, example } from "./helpers.mjs";
+import { approved, connect, call, example } from "./helpers.mjs";
 const invitation = randomUUID();
 const server = studio(":memory:", undefined, true, {
   inviteDigest: createHash("sha256").update(invitation).digest("hex"),
@@ -199,174 +199,177 @@ try {
     clickCount: 1,
   });
   await until(`document.querySelector('[data-frame="A"] .hit').getBoundingClientRect().x > 30`);
-  await until("document.body.innerText.includes('Saved')");
-  const moved = await call(client, "kiln_board", { board });
-  assert.ok(moved.canvas[0].x > 0 && moved.canvas[0].y > 0);
-  await click("Arrange layouts");
-  await click("Design brief");
-  await until("!!document.querySelector('dialog textarea')");
-  await typeText("dialog textarea", "Which layout leads with the chart?");
-  await shot("brief");
-  await audit("Design brief");
-  await send("Input.dispatchKeyEvent", {
-    type: "keyDown",
-    key: "Escape",
-    code: "Escape",
-    windowsVirtualKeyCode: 27,
-  });
-  await send("Input.dispatchKeyEvent", {
-    type: "keyUp",
-    key: "Escape",
-    code: "Escape",
-    windowsVirtualKeyCode: 27,
-  });
-  await until("!document.querySelector('dialog[open]')");
-  await click("Keep Focus");
-  await click("Select Focus");
-  await click("Actions for Focus");
-  await click("Group selected");
-  await until("document.querySelectorAll('[data-group]').length >= 2");
+
+  const synced = async (condition) => {
+    for (let i = 0; i < 90; i++) {
+      const state = await call(client, "kiln_board", { board });
+      if (condition(state)) return state;
+      await wait(100);
+    }
+    throw Error("No board change: " + condition);
+  };
+  await synced((m) => m.canvas?.[0]?.x > 0 && m.canvas[0].y > 0);
+  await click("Actions for Overview");
+  await click("Arrange all");
+  await synced((m) => !m.canvas?.[0]);
   await click("Zoom in");
   await click("Fit to screen");
-  await click("Actions for Focus");
-  await click("Ungroup");
-  await until("document.querySelectorAll('[data-frame][data-group]').length === 0");
-  await css(".floatbar [role=toolbar] button:first-of-type");
-  await shot("compare");
-  await click("Combine");
-  await click("Open combined draft");
-  await tab("review");
-  await shot("review");
-  await audit("Review");
-  await click("Comment on intro");
-  await typeText("#notes textarea", "Keep the totals on mobile.");
-  await wait(120);
+  await click("Kiln Studio projects");
+  await until("document.querySelector('main h1')?.innerText === 'Projects'");
+  await tab("projects");
+  // Add two independently linked projects to the private test account.
+  await run(async () => {
+    for (const [kind, name, screen, theme] of [
+      ["subscriptions", "Ledger", "Subscription analytics", "porcelain"],
+      ["coast", "Fjord", "Fjord Travel", "glass"],
+    ]) {
+      const r = await fetch("/api/boards", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind, name, screen, theme }),
+      });
+      if (!r.ok) throw Error("Unable to seed gallery");
+    }
+  });
+  await until("document.querySelectorAll('[data-project]').length === 3");
+  await until("document.querySelectorAll('.gallery-art .stage').length === 9");
+  assert.equal(
+    await evaluate("new Set([...document.querySelectorAll('[data-project]')].map(e=>e.offsetTop)).size"),
+    1,
+  );
+  await shot("gallery");
+  await audit("Projects gallery");
+  await width(390);
+  await shot("gallery-phone");
+  await audit("Phone gallery");
+  assert.equal(
+    await evaluate("new Set([...document.querySelectorAll('[data-project]')].map(e=>e.offsetTop)).size"),
+    2,
+  );
+  await width(1440);
+  await click("Workspace menu");
+  await click("Dark mode");
+  await shot("gallery-dark");
+  await audit("Dark gallery");
+  await click("Workspace menu");
+  await click("Light mode");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "/", code: "Slash" });
+  assert.equal(await evaluate("document.activeElement.getAttribute('aria-label')"), "Search projects");
+  await typeText('input[aria-label="Search projects"]', "XYZ");
+  await until("document.body.innerText.includes('No matching projects')");
+  await typeText('input[aria-label="Search projects"]', "cedar");
+  await until("document.querySelectorAll('[data-project]').length === 1");
+  const cover = await evaluate(`(() => {
+    const r=document.querySelector(".gallery-cover").getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height/2};
+  })()`);
+  await send("Input.dispatchMouseEvent", {
+    type: "mousePressed",
+    ...cover,
+    button: "left",
+    buttons: 1,
+    clickCount: 1,
+  });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...cover, button: "left", clickCount: 1 });
+  await until("document.querySelectorAll('[data-frame]').length===8");
+  await tab("canvas");
+  assert.equal(await evaluate("location.href"), reviewUrl);
+  assert.equal(await evaluate("document.querySelector('.editorsteps, aside') === null"), true);
+  const mouse = async (from, to = from) => {
+    await send("Input.dispatchMouseEvent", {
+      type: "mousePressed",
+      ...from,
+      button: "left",
+      buttons: 1,
+      clickCount: 1,
+    });
+    if (to !== from) await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...to, buttons: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...to, button: "left", clickCount: 1 });
+  };
+  await click("Comment (C)");
+  await mouse(await frameRect());
+  await until("!!document.querySelector('[data-popover-panel] textarea')");
+  await typeText("[data-thread] textarea", "Keep the chart.");
   await click("Send");
+  const withPin = await synced((m) => m.review.notes.length === 1);
+  const first = withPin.review.notes[0];
+  assert.ok(Math.abs(first.anchor.x - 0.5) < 0.02 && Math.abs(first.anchor.y - 0.5) < 0.02);
+  await shot("pin");
+  await audit("Comment pin");
   await click("Request revision");
-  await until("document.body.innerText.includes('Waiting for your agent')");
-  const { request } = await call(client, "kiln_board", { board });
-  assert.equal(request.threads.intro.comments[0].body, "Keep the totals on mobile.");
-  await call(client, "kiln_request_status", { board, requestId: request.id, status: "acknowledged" });
+  const pending = await synced((m) => m.request?.status === "waiting");
+  assert.equal(pending.request.target, first.anchor.region);
+  await call(client, "kiln_request_status", { board, requestId: pending.request.id, status: "acknowledged" });
   await call(client, "kiln_publish", {
     board,
-    batch: "revision",
+    batch: "update",
+    requestId: pending.request.id,
     sections: [],
-    directions: [{ name: "Updated", parents: [0, 1], placements: [{ id: "intro" }, { id: "chart" }] }],
-    requestId: request.id,
+    directions: [{ name: "Updated", placements: [{ id: "chart" }, { id: "intro" }] }],
   });
-  await until("document.body.innerText.includes('Review new layout')");
-  await click("Review new layout");
-  await click("Save revision");
-  await until("document.body.innerText.includes('Compare with draft')");
-  await click("Compare with draft");
-  await click("Revision 1 · Close comparison");
-  await click("Load as draft");
-  await click("Components");
-  assert.equal(await evaluate("document.querySelectorAll('.elementsgrid input[type=radio]').length"), 8);
-  assert.equal(await evaluate("document.body.innerText.includes('Eight treatments in the same theme.')"), false);
-  await click("Signal");
-  await typeText('input[aria-label="Element text"]', "Export CSV");
-  await wait(120);
-  await click("In context");
-  await shot("in-context");
-  await click("Apply to draft");
-  await tab("review");
-  await click("Approve");
-  await click("Approve and view code");
-  await until("document.body.innerText.includes('Screen.tsx')");
-  await shot("handoff");
-  await tab("handoff");
-  await audit("Handoff");
-  const artifact = await approved(client, board);
-  assert.match(artifact.source, /Export CSV/);
-  await click("Compare build");
-  await until("!!document.querySelector('input[type=file]')");
-  const { root } = await send("DOM.getDocument");
-  const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: "input[type=file]" });
-  await send("DOM.setFileInputFiles", { nodeId, files: [process.cwd() + "/.cache/qa/review.png"] });
-  await until(`document.querySelector('img[src^="blob:"]')?.naturalWidth > 0`);
-  await shot("compare-build");
-  await audit("Compare build");
-  await click("Source");
-  await shot("source");
-  await click("Layouts");
-  await click("Dark mode");
-  await shot("night");
-  await audit("Dark board");
-  await click("Light mode");
-  await click("Kiln Studio reviews");
-  await shot("projects");
-  await audit("Reviews");
-  assert.equal(await evaluate("document.querySelector('main h1').innerText"), "Reviews");
-  assert.equal(await evaluate("document.querySelectorAll('main h2:not([inert] *)').length"), 1);
-  await typeText('input[aria-label="Search reviews"]', "Cedar");
-  await until("document.querySelector('main h2 button')?.innerText === 'Cedar'");
-  await click("Themes");
-  await shot("themes");
-  await audit("Themes");
-  assert.deepEqual(
-    await evaluate("Array.from(document.querySelectorAll('main h2 button[aria-pressed]'), b => b.innerText)"),
-    ["Porcelain", "Liquid Glass"],
-  );
-  assert.equal(await evaluate("document.querySelectorAll('main h2 + p').length"), 0);
-  await click("Open board");
-  await width(390);
-  await shot("phone-layouts");
-  await click("Components");
-  await shot("phone-components");
-  await click("Review");
-  await shot("phone-review");
-  await audit("Phone review");
-  await click("Handoff");
-  await shot("phone-handoff");
-  await audit("Phone handoff");
-  await loadPage();
   await until("document.querySelectorAll('[data-frame]').length===9");
-  await width(1340);
-  const study = await call(client, "kiln_create_board", { screen: "Call to action", theme: "porcelain" });
-  await call(client, "kiln_publish", controls(study.board));
-  await loadPage(origin + "/?study#" + study.board);
-  await until("document.querySelectorAll('[data-frame]').length===8");
-  await until("document.querySelector('[data-frame]')?.innerText.includes('Start free')");
-  await shot("buttons");
-  await audit("Button study");
-  await click("Open Outline");
-  await css(".toolrow [role=combobox]");
-  await wait(240);
+  await click("Dismiss");
+  await until("!document.body.innerText.includes('Designs ready')");
+  const target = await evaluate(
+    `(()=>{const r=document.querySelector('[data-zone="Final"]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`,
+  );
+  // The original centre is now the pinned comment button.
+  const dragFrom = await frameRect();
+  await mouse({ ...dragFrom, x: dragFrom.x - 50 }, target);
+  await synced((m) => m.finals[0] === 1);
+  const artifact = await approved(client, board);
+  assert.equal(artifact.notes[0].comments[0].body, "Keep the chart.");
+  await until(`(() => {
+    const pin=document.querySelector('[data-pin]')?.getBoundingClientRect();
+    const zone=document.querySelector('[data-zone=Final]').getBoundingClientRect();
+    return pin && pin.x > zone.x && pin.right < zone.right;
+  })()`);
+  await shot("final");
+  await audit("Final zone");
+  await click("Actions for Overview");
+  await click("Move to Review");
+  await synced((m) => !m.approved);
+  await click("Actions for Focus");
+  await click("Open preview");
+  await until("!!document.querySelector('.sheet')");
+  await css("dialog [role=combobox]");
+  await wait(210);
   await click("Liquid Glass");
   await until("!!document.querySelector('.sheet [data-kiln-stage=glass]')");
-  await click("Approve");
-  await click("Approve and view code");
-  await until("document.body.innerText.includes('Screen.tsx')");
-  const picked = await approved(client, study.board);
-  assert.equal(picked.theme, "glass");
-  assert.match(picked.source, /"label": "Start free",\s*"choice": 5/);
-  const sample = await call(client, "kiln_create_board", { screen: "From the SDK", theme: "glass" });
-  await call(client, "kiln_publish", {
-    board: sample.board,
-    batch: "sdk",
-    sections: [{ id: "recipe", type: "CatalogExample", title: "Recipe", slug: "button" }],
-    directions: [{ name: "Kitchen", placements: [{ id: "recipe" }] }],
-  });
-  await loadPage(origin + "/#" + sample.board);
-  await until("document.querySelector('[data-frame]')?.innerText.includes('Start cooking')");
-  await click("Actions for Kitchen");
-  await click("Duplicate layout");
-  await until("document.querySelectorAll('[data-frame]').length === 2");
-  await click("Open Kitchen");
-  await until("document.querySelector('.sheet')?.innerText.includes('Start cooking')");
-  await shot("catalog");
-  await click("Explore 8 section variations");
-  await until("document.body.innerText.includes('Waiting for your agent')");
-  assert.equal((await call(client, "kiln_board", { board: sample.board })).request.target, "recipe");
-  await click("Cancel request");
+  await click("Move to Final");
+  await synced((m) => m.finals[1] === 2);
+  assert.equal((await approved(client, board)).theme, "glass");
+  await click("Workspace menu");
+  await click("Version history");
+  await until("!!document.querySelector('.sheet')");
+  await click("Close");
+  await width(390);
+  await until("!document.body.innerText.includes('Moved to Final')");
+  await shot("phone-canvas");
+  await audit("Phone canvas");
+  await click("Review");
+  await css(".studio-header a[href='#projects']");
+  await until("document.querySelectorAll('[data-project]').length === 3");
+  await shot("gallery-with-notes");
+  await click("Cedar");
+  await until("document.querySelectorAll('[data-frame]').length === 9");
+  await width(1440);
+  await loadPage();
+  await until("document.querySelectorAll('[data-frame]').length===9");
+  await click("Kiln Studio projects");
+  await until("document.querySelector('main h1')?.innerText === 'Projects'");
+  await until(`document.querySelector('[data-project="${board}"]')?.innerText.includes("open comment")`);
+  await click("Cedar");
+  await tab("canvas");
+  await click("Workspace menu");
   await click("Project agent");
   await click("Revoke");
   await until("document.body.innerText.includes('No connection')");
   await assert.rejects(call(client, "kiln_project"));
+  await click("Close");
+  await click("Workspace menu");
   await click("Sign out");
   await until("!!document.querySelector('input[name=email]')");
-  // A signed-out recipient opens the exact review shared by the agent.
   await loadPage("about:blank");
   await loadPage(reviewUrl);
   await until("!!document.querySelector('input[name=email]')");
@@ -376,34 +379,8 @@ try {
   await css("form button[type=submit]");
   await until("document.querySelectorAll('[data-frame]').length === 9");
   assert.equal(await evaluate("location.href"), reviewUrl);
-  await tab("layouts");
-  console.log("Reload, revocation and sign-in to exact linked review passed");
-  await click("Kiln Studio reviews");
-  await click("Review options");
-  await click("New project");
-  await typeText("dialog input[type=text],dialog input:not([type])", "Trial");
-  await run(() =>
-    [...document.querySelectorAll("dialog [role=radio]")]
-      .find((n) => n.textContent.includes("Button study"))
-      .click(),
-  );
-  await wait(120);
-  await click("Create project");
-  await until("document.querySelectorAll('[data-frame]').length===8");
-  await until("document.querySelector('[data-frame]')?.innerText.includes('Start free')");
-  await click("Open Signal");
-  await until("document.querySelector('.sheet')?.innerText.includes('Start free')");
-  console.log("Button study starter passed");
-  await click("Kiln Studio reviews");
-  await click("Review options");
-  await click("New project");
-  await typeText("dialog input[type=text],dialog input:not([type])", "Fjord");
-  await click("Subscription dashboard");
-  await click("Create project");
-  await until("document.querySelectorAll('[data-frame]').length===8");
-  await until("!document.body.innerText.includes('Subscription analytics created')");
-  await shot("subscriptions");
-  await audit("Subscription starter");
+  await tab("canvas");
+  console.log("Gallery, canvas, revocation and direct sign-in passed");
 } catch (error) {
   console.error(error);
   if (!(await evaluate("!!document.querySelector('[data-token]')"))) await shot("failure");

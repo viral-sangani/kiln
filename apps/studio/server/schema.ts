@@ -53,6 +53,9 @@ const threads = z.record(
   safeKey,
   z.strictObject({
     at: z.enum(["desktop", "mobile"]),
+    anchor: z
+      .strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1), region: safeKey })
+      .optional(),
     resolved: z.boolean(),
     comments: z.array(comment(10)).max(100),
   }),
@@ -93,6 +96,7 @@ export const operation = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("patch"), changes }),
   z.strictObject({ action: z.literal("snapshot"), dark: z.boolean(), approve: z.boolean() }),
   z.strictObject({ action: z.literal("branch"), index }),
+  z.strictObject({ action: z.literal("moveZone"), index, final: z.boolean(), dark: z.boolean() }),
   z.strictObject({
     action: z.literal("request"),
     prompt: z.string().trim().min(1).max(4000),
