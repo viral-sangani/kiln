@@ -9,6 +9,7 @@ import {
   Avatar,
   Button,
   CopyButton,
+  Dialog,
   EmptyState,
   DropdownMenu,
   IconButton,
@@ -39,6 +40,7 @@ import { Handoff, WorkingCopy } from "./Review";
 import { Workspace, NewProject } from "./Workspace";
 import { namesOf, promptFor, type Changes, type NewBoard, type Device, type Page, type Project } from "./data";
 import { api, base, report, useWorkspace, type Commit } from "./client";
+import { Connections } from "./Agent";
 import { Brief } from "./Brief";
 import { Auth, Welcome } from "./Auth";
 import type { Design } from "./Pieces";
@@ -55,7 +57,7 @@ function Studio() {
   const [page, go] = useState<Page>(selected ? "layouts" : "projects");
   const [device, setDevice] = useState<Device>("desktop");
   const [dark, setDark] = useState(false);
-  const [dialog, show] = useState<"project" | "board" | null>(null);
+  const [dialog, show] = useState<"project" | "board" | "connect" | null>(null);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
@@ -80,6 +82,16 @@ function Studio() {
     window.addEventListener("hashchange", follow);
     return () => window.removeEventListener("hashchange", follow);
   }, []);
+  // The first incoming presentation opens automatically, including when this
+  // tab was waiting before the agent published. Never interrupt an open board.
+  const sole = data?.user && data.boards.length === 1 ? data.boards[0] : undefined;
+  useEffect(() => {
+    if (!selected && sole && namesOf(sole).length && !dialog && page === "projects") {
+      setKey(sole.key);
+      history.replaceState(null, "", "#" + sole.key);
+      go("layouts");
+    }
+  }, [selected, sole, dialog, page]);
   if (!data)
     return (
       <div className="grid h-full place-items-center">
@@ -127,15 +139,23 @@ function Studio() {
       return false;
     }
   };
-  const modal = dialog && (
-    <NewProject open close={() => show(null)} add={add} parent={dialog === "board" ? p : undefined} />
-  );
-  if (!p)
-    return (
-      <>
-        <Welcome create={create} logout={logout} name={user.name} />
-        {modal}
-      </>
+  const connect = () => show("connect");
+  const unassigned = Object.entries(data.access)
+    .filter(([id]) => !projects.some((board) => board.projectId === id))
+    .flatMap(([, grants]) => grants);
+  const modal =
+    dialog === "connect" ? (
+      <Dialog
+        title="Connect agent"
+        open
+        onOpenChange={(open) => {
+          if (!open) show(null);
+        }}
+      >
+        <Connections access={unassigned} refresh={() => refresh(true)} />
+      </Dialog>
+    ) : (
+      dialog && <NewProject open close={() => show(null)} add={add} parent={dialog === "board" ? p : undefined} />
     );
   if (selected && !linked)
     return (
@@ -151,13 +171,20 @@ function Studio() {
               go("projects");
             }}
           >
-            My projects
+            My reviews
           </Button>
           <Button onClick={logout} variant="ghost">
             Sign out
           </Button>
         </EmptyState>
       </main>
+    );
+  if (!p)
+    return (
+      <>
+        <Welcome connect={connect} logout={logout} name={user.name} />
+        {modal}
+      </>
     );
   const key = p.key;
   const commit: Commit = (op) => save(key, op);
@@ -175,7 +202,7 @@ function Studio() {
       ? (p.task.planned?.filter((n) => !namesOf(p).includes(n) && !p.issues.some((i) => i.name === n)) ?? [])
       : [];
   const navigation: DropdownMenuEntry[] = [
-    { id: "projects", label: "All projects", icon: <Grid2X2 /> },
+    { id: "projects", label: "All reviews", icon: <Grid2X2 /> },
     { id: "new", label: "New project", icon: <Plus /> },
     { id: "new-board", label: "New board in " + p.name, icon: <Plus /> },
     { type: "separator" },
@@ -214,6 +241,7 @@ function Studio() {
             user,
             logout,
             addBoard,
+            connect,
             access,
             commit,
             refresh: () => refresh(true),
@@ -227,8 +255,8 @@ function Studio() {
                 type="button"
                 className="brandlink flex shrink-0 items-center gap-2 rounded-chip"
                 onClick={() => go("projects")}
-                title="All projects"
-                aria-label="Kiln Studio projects"
+                title="All reviews"
+                aria-label="Kiln Studio reviews"
               >
                 <KilnLogo className="size-7" />
                 <span className="wordmark text-body-lg font-semibold tracking-tight">Kiln Studio</span>
@@ -238,7 +266,7 @@ function Studio() {
                 width={236}
                 trigger={
                   <Button
-                    aria-label={p.name + " · Switch project"}
+                    aria-label={p.name + " · Switch review"}
                     variant="ghost"
                     size="sm"
                     className="max-w-44 px-1.5!"
@@ -300,7 +328,7 @@ function Studio() {
                   </button>
                 }
                 items={[
-                  { id: "projects", label: "Your projects", icon: <Files /> },
+                  { id: "projects", label: "Your reviews", icon: <Files /> },
                   { id: "appearance", label: "Themes", icon: <Palette /> },
                   { id: "logout", label: "Sign out", icon: <LogOut /> },
                 ]}

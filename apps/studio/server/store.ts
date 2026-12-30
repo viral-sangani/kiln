@@ -8,7 +8,7 @@ import { knownTheme } from "./source.ts";
 // the historical revisions and the frozen React handoff exactly as approved.
 function readBoard(doc: unknown): Project {
   const board = JSON.parse(String(doc)) as Project;
-  const current = (theme: string) => knownTheme(theme) ? theme : "porcelain";
+  const current = (theme: string) => (knownTheme(theme) ? theme : "porcelain");
   board.defaultTheme = current(board.defaultTheme);
   board.design.theme = current(board.design.theme);
   if (board.task) board.task.design.theme = current(board.task.design.theme);
@@ -47,7 +47,7 @@ const credentials = z.strictObject({
   remember: z.boolean().optional(),
 });
 type Owner = User & { salt: string; password: string };
-type Grant = { project: string; owner: string; client: string; id: string };
+export type Grant = { project: string; owner: string; client: string; id: string };
 
 type Value = string | number | null;
 export interface Database {
@@ -72,6 +72,7 @@ export class Store {
       CREATE TABLE IF NOT EXISTS grants (id TEXT PRIMARY KEY, project TEXT REFERENCES projects, hash TEXT UNIQUE, client TEXT, used INTEGER);
       CREATE TABLE IF NOT EXISTS approvals (board TEXT REFERENCES boards, revision INTEGER, artifact TEXT, PRIMARY KEY(board,revision));
       CREATE TABLE IF NOT EXISTS batches (board TEXT REFERENCES boards, batch TEXT, hash TEXT, response TEXT, PRIMARY KEY(board,batch));
+      CREATE TABLE IF NOT EXISTS presentations (project TEXT REFERENCES projects, batch TEXT, board TEXT REFERENCES boards, screen TEXT, theme TEXT, PRIMARY KEY(project,batch));
       CREATE TABLE IF NOT EXISTS invitations (digest TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY, start INTEGER, count INTEGER);
     `);
@@ -90,7 +91,8 @@ export class Store {
   }
   async login(register: boolean, input: unknown, ip: string, invitation?: string) {
     const { email, password, name, remember } = credentials.parse(input);
-    if (register) requireThat(name && password.length >= 12, "Use a name and a password of at least 12 characters.");
+    if (register)
+      requireThat(name && password.length >= 12, "Use a name and a password of at least 12 characters.");
     const now = Date.now();
     this.db.prepare("DELETE FROM attempts WHERE start<?").run(now - 900000);
     for (const [key, limit] of [
@@ -98,7 +100,9 @@ export class Store {
       [hash("ip" + ip), 75],
     ] as const) {
       const row = this.db
-        .prepare("INSERT INTO attempts VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count")
+        .prepare(
+          "INSERT INTO attempts VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count",
+        )
         .get(key, now)!;
       requireThat(Number(row.count) <= limit, "Too many attempts. Try again in 15 minutes.", 429);
     }
@@ -142,7 +146,9 @@ export class Store {
   }
   session(token: string) {
     return this.db
-      .prepare("SELECT id,name,email FROM users JOIN sessions ON users.id=sessions.owner WHERE hash=? AND expires>?")
+      .prepare(
+        "SELECT id,name,email FROM users JOIN sessions ON users.id=sessions.owner WHERE hash=? AND expires>?",
+      )
       .get(hash(token), Date.now()) as User | undefined;
   }
   logout(token: string) {
@@ -151,7 +157,9 @@ export class Store {
   create(user: string, form: NewBoard) {
     const key = randomUUID();
     if (form.projectId) {
-      const parent = this.db.prepare("SELECT name FROM projects WHERE id=? AND owner=?").get(form.projectId, user);
+      const parent = this.db
+        .prepare("SELECT name FROM projects WHERE id=? AND owner=?")
+        .get(form.projectId, user);
       requireThat(parent, "Project not found.", 404);
       form = { ...form, name: String(parent.name) };
     } else this.db.prepare("INSERT INTO projects VALUES(?,?,?)").run(key, user, form.name);
@@ -232,7 +240,9 @@ export class Store {
     return g;
   }
   artifact(board: string, revision: number) {
-    const row = this.db.prepare("SELECT artifact FROM approvals WHERE board=? AND revision=?").get(board, revision);
+    const row = this.db
+      .prepare("SELECT artifact FROM approvals WHERE board=? AND revision=?")
+      .get(board, revision);
     requireThat(row, "That revision has not been approved.", 404);
     return JSON.parse(String(row.artifact));
   }

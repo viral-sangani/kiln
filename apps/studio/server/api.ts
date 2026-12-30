@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { hash, type Store, requireThat, Problem } from "./store.ts";
 import { board, client, mutation } from "./schema.ts";
@@ -119,6 +120,34 @@ export async function handle(db: Store, request: Request, options: Options): Pro
       const { data, etag } = db.workspace(user, request.headers.get("if-none-match") ?? undefined);
       if (!data) return new Response(null, { status: 304, headers: { ...noStore, etag } });
       return send(data, 200, { etag });
+    }
+    // Remote clients can pair before any boards exist. Each new connection
+    // starts in its own scope and cannot see the owner's other designs.
+    if (post && path === "/api/connections") {
+      const { client: name } = z.strictObject({ client }).parse(value);
+      return send(
+        db.transaction(() => {
+          const projectId = randomUUID();
+          db.db.prepare("INSERT INTO projects VALUES(?,?,?)").run(projectId, user.id, name);
+          return { projectId, token: db.grant(projectId, name) };
+        }),
+        201,
+      );
+    }
+    if (post && path === "/api/connections/revoke") {
+      const { id } = z.strictObject({ id: z.uuid() }).parse(value);
+      return send(
+        db.transaction(() => {
+          const grant = db.db
+            .prepare(
+              "SELECT project FROM grants JOIN projects ON grants.project=projects.id WHERE grants.id=? AND owner=?",
+            )
+            .get(id, user.id);
+          requireThat(grant, "Connection not found.", 404);
+          db.revoke(String(grant.project), id);
+          return { ok: true };
+        }),
+      );
     }
     if (post && path === "/api/boards")
       return send(

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button, EmptyState, Input } from "@kilnui/react/porcelain";
+import { Button, EmptyState, Input, IconButton } from "@kilnui/react/porcelain";
+import { LogOut, Plug } from "lucide-react";
 import { SignIn, SignUp } from "@kilnui/react/porcelain/blocks";
 import { KilnLogo } from "../../playground/src/gallery/KilnLogo";
 import { api, base } from "./client";
@@ -82,24 +83,24 @@ export function Auth({
   );
 }
 
-export function Welcome({ create, logout, name }: { create: () => void; logout: () => void; name: string }) {
+export function Welcome({ connect, logout, name }: { connect: () => void; logout: () => void; name: string }) {
   return (
-    <main className="canvas scroll grid h-full place-items-center overflow-auto p-5">
-      <div className="flex w-full max-w-lg flex-col items-center gap-5">
-        <div className="flex items-center gap-2 text-title font-semibold">
-          <KilnLogo className="size-7" /> Kiln Studio
-        </div>
-        <div className="rounded-panel bg-panel p-7 shadow-resting">
-          <EmptyState
-            title="No projects yet"
-            description="Start with a blank board or an example."
-          >
-            <Button onClick={create}>New project</Button>
-          </EmptyState>
-        </div>
-        <Button variant="ghost" size="sm" onClick={logout}>
-          Sign out · {name}
+    <main className="canvas flex min-h-0 flex-1 flex-col">
+      <header className="flex items-center gap-3 border-b border-line-soft bg-panel px-4 py-3">
+        <KilnLogo className="size-7" />
+        <h1 className="mr-auto text-body-lg font-semibold">Kiln Studio</h1>
+        <Button variant="ghost" size="sm" leadingIcon={<Plug />} onClick={connect}>
+          Connect agent
         </Button>
+        <IconButton variant="ghost" size="sm" aria-label={"Sign out · " + name} title="Sign out" onClick={logout}>
+          <LogOut />
+        </IconButton>
+      </header>
+      <div className="grid flex-1 place-items-center p-6">
+        <EmptyState
+          title="Waiting for your first review"
+          description="Ask your agent to show a design in Kiln. It will open here automatically."
+        />
       </div>
     </main>
   );

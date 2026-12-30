@@ -5,6 +5,7 @@ import {
   Card,
   Dialog,
   IconButton,
+  DropdownMenu,
   Input,
   RadioGroup,
   SearchInput,
@@ -12,7 +13,7 @@ import {
   toast,
 } from "@kilnui/react/porcelain";
 import { AppShell } from "@kilnui/react/porcelain/blocks";
-import { ArrowRight, FolderOpen, Grid2X2, Moon, Palette, Plug, Plus, LogOut, Sun } from "lucide-react";
+import { ArrowRight, Ellipsis, FolderOpen, Grid2X2, Moon, Palette, Plug, Plus, LogOut, Sun } from "lucide-react";
 import {
   alternative,
   namesOf,
@@ -138,6 +139,7 @@ type WorkspaceProps = {
   open: (key: string) => void;
   go: (page: Page) => void;
   create: () => void;
+  connect: () => void;
   dark: boolean;
   toggle: () => void;
   update: (p: Changes) => void;
@@ -148,7 +150,7 @@ type WorkspaceProps = {
   refresh: () => Promise<void>;
   commit: Commit;
 };
-function Projects({ projects, p, open, go, addBoard }: WorkspaceProps) {
+function Projects({ projects, p, open, go }: WorkspaceProps) {
   const [search, filter] = useState("");
   const query = search.trim().toLowerCase();
   // The current board already has a preview with its own actions. Search covers every board.
@@ -159,12 +161,12 @@ function Projects({ projects, p, open, go, addBoard }: WorkspaceProps) {
   return (
     <div className="grid gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-display-sm font-semibold tracking-tight">Projects</h1>
+        <h1 className="text-display-sm font-semibold tracking-tight">Reviews</h1>
         <div className="max-w-52">
           <SearchInput
             size="sm"
-            aria-label="Search projects"
-            placeholder="Search projects"
+            aria-label="Search reviews"
+            placeholder="Search reviews"
             onValueChange={filter}
           />
         </div>
@@ -212,9 +214,6 @@ function Projects({ projects, p, open, go, addBoard }: WorkspaceProps) {
               >
                 {p.approved ? "View handoff" : layouts.length ? "Review draft" : "Connect agent"}
               </Button>
-              <Button size="sm" variant="ghost" onClick={addBoard}>
-                New board
-              </Button>
             </div>
           </div>
         </div>
@@ -238,11 +237,11 @@ function Projects({ projects, p, open, go, addBoard }: WorkspaceProps) {
                     onClick={() => open(project.key)}
                     className="kiln-card-target text-start after:absolute after:inset-0 hover:underline"
                   >
-                    {project.name}
+                    {project.screen}
                   </button>
                 </h2>
                 <p className="mt-1 wrap-anywhere text-label text-ink-muted">
-                  {project.screen} · {themeName(project.design.theme)}
+                  {project.name} · {themeName(project.design.theme)}
                 </p>
               </div>
               {project.approved ? (
@@ -255,7 +254,7 @@ function Projects({ projects, p, open, go, addBoard }: WorkspaceProps) {
         ))}
         {query && !shown.length && (
           <p role="status" className="col-span-full py-10 text-center text-ink-muted">
-            No matching projects.
+            No matching reviews.
           </p>
         )}
       </div>
@@ -310,7 +309,7 @@ function Appearance({ p, update }: WorkspaceProps) {
 export function Workspace(props: WorkspaceProps) {
   const { page, p, projects, create, open, go, dark, toggle } = props;
   const dest = [
-    { id: "projects", label: "Projects", icon: <Grid2X2 /> },
+    { id: "projects", label: "Reviews", icon: <Grid2X2 /> },
     { id: "appearance", label: "Themes", icon: <Palette /> },
     { id: "connections", label: "Project agent", icon: <Plug /> },
   ];
@@ -347,9 +346,19 @@ export function Workspace(props: WorkspaceProps) {
             {dark ? <Sun /> : <Moon />}
           </IconButton>
           {page === "projects" ? (
-            <Button size="sm" leadingIcon={<Plus />} onClick={create}>
-              New project
-            </Button>
+            <DropdownMenu
+              align="end"
+              trigger={
+                <IconButton aria-label="Review options" variant="ghost" size="sm">
+                  <Ellipsis />
+                </IconButton>
+              }
+              items={[
+                { id: "connect", label: "Connect agent", icon: <Plug /> },
+                { id: "project", label: "New project", icon: <Plus /> },
+              ]}
+              onAction={(id) => (id === "connect" ? props.connect() : create())}
+            />
           ) : (
             <Button size="sm" trailingIcon={<ArrowRight />} onClick={() => open(p.key)}>
               Open board

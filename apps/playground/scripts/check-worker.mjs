@@ -38,16 +38,39 @@ try {
   await call("api/register", { ...account, invite: "invalid" }, 403);
   await call("api/register", { ...account, invite });
   await call("api/register", { ...account, email: "second@example.com", invite }, 403);
-  const p = await call("api/boards", { name: "Samples", kind: "buttons", theme: "glass", screen: "Study" }, 201);
-  assert.equal(p.directions.length, 8);
-  const { token } = await call("api/boards/" + p.key + "/grant", { client: "T3 Code" });
+  const { token, projectId } = await call("api/connections", { client: "T3 Code" }, 201);
+  assert.equal((await call("api/workspace")).boards.length, 0);
+  const auth = { accept: "application/json, text/event-stream", authorization: "Bearer " + token };
+  const first = {
+    jsonrpc: "2.0",
+    id: 0,
+    method: "tools/call",
+    params: {
+      name: "kiln_present",
+      arguments: {
+        screen: "Study",
+        theme: "glass",
+        batch: "first",
+        sections: [{ id: "cta", type: "Controls", title: "Call to action", controls: ["Button"] }],
+        directions: Array.from({ length: 8 }, (_, i) => ({
+          name: "Variant " + (i + 1),
+          placements: [{ id: "cta" }],
+          treatments: { Button: i },
+        })),
+      },
+    },
+  };
+  const shared = (await call("mcp", first, 200, auth)).result.structuredContent;
+  const p = { key: shared.board, projectId };
+  assert.equal(shared.url, origin + "/studio/#" + p.key);
+  assert.equal((await call("mcp", first, 200, auth)).result.structuredContent.url, shared.url);
+  assert.equal((await call("api/workspace")).boards.length, 1);
   const rpc = {
     jsonrpc: "2.0",
     id: 1,
     method: "tools/call",
     params: { name: "kiln_board", arguments: { board: p.key } },
   };
-  const auth = { accept: "application/json, text/event-stream", authorization: "Bearer " + token };
   const response = await call("mcp", rpc, 200, auth);
   assert.equal(response.result.structuredContent.directions.length, 8);
   const live = response.result.structuredContent;

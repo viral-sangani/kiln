@@ -103,27 +103,33 @@ export function Connections({
   refresh,
   commit,
 }: {
-  p: Project;
-  update: (v: { agent: Project["agent"] }) => void;
+  p?: Project;
+  update?: (v: { agent: Project["agent"] }) => void;
   access: Access[];
   refresh: () => Promise<void>;
-  commit: Commit;
+  commit?: Commit;
 }) {
+  const [selected, select] = useState<Project["agent"]>("T3 Code");
+  const agent = p?.agent ?? selected;
+  const [issued, issuedFor] = useState("");
+  const aliasId = (p?.projectId ?? issued).slice(0, 8);
   const [secret, reveal] = useState("");
   const [busy, set] = useState(false);
   const endpoint = location.origin + base + "mcp";
-  const variable = "KILN_" + p.projectId.slice(0, 8).toUpperCase() + "_TOKEN";
-  const alias = "kiln-" + p.projectId.slice(0, 8);
+  const variable = "KILN_" + aliasId.toUpperCase() + "_TOKEN";
+  const alias = "kiln-" + aliasId;
   const command =
-    p.agent === "T3 Code"
+    agent === "T3 Code"
       ? "Connect Kiln Studio to this T3 project only. Use request_secret to collect my project token privately. Use t3_mcp_server_update with this project ID, name " +
         alias +
         ", URL " +
         endpoint +
-        " and an Authorization header using the secret reference with prefix 'Bearer '. Verify with kiln_project. Open board " +
-        p.key +
-        " with kiln_board, guide enabled. Wait for my brief before publishing or editing files."
-      : p.agent === "Claude Code"
+        " and an Authorization header using the secret reference with prefix 'Bearer '. Verify with kiln_project. " +
+        (p
+          ? "Open board " + p.key + " with kiln_board, guide enabled. "
+          : "Use kiln_present for the first review and give me its URL. ") +
+        "Wait for my brief before publishing or editing files."
+      : agent === "Claude Code"
         ? "claude mcp add --transport http --scope local " +
           alias +
           " " +
@@ -131,18 +137,23 @@ export function Connections({
           ' --header "Authorization: Bearer $' +
           variable +
           '"'
-        : p.agent === "Codex"
+        : agent === "Codex"
           ? "codex mcp add " + alias + " --url " + endpoint + " --bearer-token-env-var " + variable
           : endpoint;
   const change = async (id?: string) => {
     set(true);
     try {
       if (id) {
-        await api("boards/" + p.key + "/revoke", { id });
+        await api(p ? "boards/" + p.key + "/revoke" : "connections/revoke", { id });
         reveal("");
-        toast.success("Project token revoked");
+        issuedFor("");
+        toast.success("Connection revoked");
       } else {
-        const data = await api<{ token: string }>("boards/" + p.key + "/grant", { client: p.agent });
+        const data = await api<{ token: string; projectId?: string }>(
+          p ? "boards/" + p.key + "/grant" : "connections",
+          { client: agent },
+        );
+        if (data.projectId) issuedFor(data.projectId);
         reveal(data.token);
       }
       await refresh();
@@ -160,15 +171,21 @@ export function Connections({
         ) : (
           <Badge>{access.length ? "Awaiting first call" : "No connection"}</Badge>
         )}
-        <p className="wrap-anywhere text-label text-ink-muted">Access is limited to the boards in {p.name}.</p>
+        <p className="wrap-anywhere text-label text-ink-muted">
+          {p
+            ? "Access is limited to " + p.name + "."
+            : "Each token can access only the designs published through its connection."}
+        </p>
       </div>
       <div className="grid items-start gap-5 @3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 gap-4">
           <RadioGroup
             layout="cards"
             label="MCP client"
-            value={p.agent}
-            onValueChange={(agent) => update({ agent: agent as Project["agent"] })}
+            value={agent}
+            onValueChange={(value) =>
+              update ? update({ agent: value as Project["agent"] }) : select(value as Project["agent"])
+            }
             options={[
               { value: "T3 Code", label: "T3 Code", icon: <PanelsTopLeft /> },
               { value: "Claude Code", label: "Claude Code", icon: <Terminal /> },
@@ -178,7 +195,7 @@ export function Connections({
           />
           <Card className="min-w-0 gap-4! px-5">
             <h2 className="text-lead font-semibold">
-              {p.agent === "Other MCP client" ? "Connect a client" : `Connect ${p.agent}`}
+              {agent === "Other MCP client" ? "Connect a client" : `Connect ${agent}`}
             </h2>
             <p className="text-label text-ink-muted">Keep the token private and out of version control.</p>
             {secret ? (
@@ -196,34 +213,38 @@ export function Connections({
               </div>
             ) : (
               <Button size="sm" disabled={busy} onClick={() => change()} leadingIcon={<Plug />}>
-                Create project token
+                {p ? "Create project token" : "Create agent token"}
               </Button>
             )}
-            <p className="wrap-anywhere text-label leading-5 text-ink-muted">
-              {p.agent === "T3 Code"
-                ? "Paste the setup prompt in your T3 project thread. Enter the token only in the private prompt."
-                : p.agent === "Other MCP client"
-                  ? "Use Streamable HTTP. Send the bearer token in the Authorization header."
-                  : `Set ${variable} to the token in the shell you use for ${p.agent}. Run this in the project folder and reopen the chat.`}
-            </p>
-            <pre
-              tabIndex={0}
-              className="whitespace-pre-wrap break-all rounded-control bg-inset p-3 text-caption leading-5"
-            >
-              {command}
-            </pre>
-            <CopyButton
-              label={
-                p.agent === "T3 Code"
-                  ? "Copy setup prompt"
-                  : p.agent === "Other MCP client"
-                    ? "Copy MCP URL"
-                    : "Copy command"
-              }
-              value={command}
-              size="sm"
-              variant="secondary"
-            />
+            {aliasId && (
+              <>
+                <p className="wrap-anywhere text-label leading-5 text-ink-muted">
+                  {agent === "T3 Code"
+                    ? "Paste the setup prompt in your T3 project thread. Enter the token only in the private prompt."
+                    : agent === "Other MCP client"
+                      ? "Use Streamable HTTP. Send the bearer token in the Authorization header."
+                      : `Set ${variable} to the token in the shell you use for ${agent}. Run this in the project folder and reopen the chat.`}
+                </p>
+                <pre
+                  tabIndex={0}
+                  className="whitespace-pre-wrap break-all rounded-control bg-inset p-3 text-caption leading-5"
+                >
+                  {command}
+                </pre>
+                <CopyButton
+                  label={
+                    agent === "T3 Code"
+                      ? "Copy setup prompt"
+                      : agent === "Other MCP client"
+                        ? "Copy MCP URL"
+                        : "Copy command"
+                  }
+                  value={command}
+                  size="sm"
+                  variant="secondary"
+                />
+              </>
+            )}
           </Card>
           {access.map((a) => (
             <Card key={a.id} className="min-w-0 px-5">
@@ -243,30 +264,32 @@ export function Connections({
             </Card>
           ))}
         </div>
-        <div className="grid min-w-0 gap-4">
-          <Card className="min-w-0 px-5">
-            <h2 className="text-lead font-semibold">{p.screen}</h2>
-            <RequestPanel p={p} commit={commit} showStatus />
-          </Card>
-          <Card className="px-5">
-            <h2 className="text-lead font-semibold">Project access</h2>
-            {[
-              "Search the Kiln catalog",
-              "Read boards and comments",
-              "Publish layouts and replies",
-              "Fetch approved source",
-            ].map((s) => (
-              <p className="flex items-center gap-2 text-label" key={s}>
-                <Check size={16} className="text-positive-ink" />
-                {s}
+        {p && commit && (
+          <div className="grid min-w-0 gap-4">
+            <Card className="min-w-0 px-5">
+              <h2 className="text-lead font-semibold">{p.screen}</h2>
+              <RequestPanel p={p} commit={commit} showStatus />
+            </Card>
+            <Card className="px-5">
+              <h2 className="text-lead font-semibold">Project access</h2>
+              {[
+                "Search the Kiln catalog",
+                "Read boards and comments",
+                "Publish layouts and replies",
+                "Fetch approved source",
+              ].map((s) => (
+                <p className="flex items-center gap-2 text-label" key={s}>
+                  <Check size={16} className="text-positive-ink" />
+                  {s}
+                </p>
+              ))}
+              <p className="flex items-center gap-2 text-label">
+                <LockKeyhole size={16} />
+                Only you can approve
               </p>
-            ))}
-            <p className="flex items-center gap-2 text-label">
-              <LockKeyhole size={16} />
-              Only you can approve
-            </p>
-          </Card>
-        </div>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );

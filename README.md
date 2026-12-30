@@ -50,7 +50,7 @@ Kiln is built to be found by a coding agent:
 
 ## Kiln Studio
 
-Run `pnpm studio` after installing dependencies in a checkout with Node 24. Open [Studio](http://127.0.0.1:4174) to create a private workspace. Connect your T3 Code thread or another project agent over MCP, arrange artboards, compare designs and approve React code for a screen, section or control. The [Studio guide](apps/studio/README.md) covers local setup, storage and project access.
+Run `pnpm studio` after installing dependencies in a checkout with Node 24. Sign in to [Studio](http://127.0.0.1:4174) and ask your project agent to present a design. Its private link opens the review directly. Compare layouts, leave comments and approve React code for a screen, section or control. The [Studio guide](apps/studio/README.md) covers local setup, storage and project access.
 
 ## Working on Kiln
 

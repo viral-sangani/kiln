@@ -2,8 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { DatabaseSync } from "node:sqlite";
 import kiln from "@kilnui/react/package.json" with { type: "json" };
 import { studio } from "../server/http.ts";
@@ -20,7 +22,7 @@ async function fixture(t) {
     url,
     cookie = "";
   async function start() {
-    server = studio(join(dir, "test.db"), undefined, true);
+    server = studio(join(dir, "studio.sqlite"), undefined, true);
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     url = "http://127.0.0.1:" + server.address().port;
   }
@@ -84,7 +86,7 @@ test("private board, idempotent eight-up publish, review, reply, locks, pinned a
   const { client } = await grant(p);
   const board = p.key;
   const list = (await client.listTools()).tools;
-  assert.equal(list.length, 10);
+  assert.equal(list.length, 11);
   assert.ok(!list.some((t) => /approve|grant|revoke/.test(t.name)));
   const batch = example(board);
   const first = await call(client, "kiln_publish", batch);
@@ -156,7 +158,7 @@ test("retired themes reopen in Porcelain without rewriting approved files or his
   p = await change(p, { action: "request", prompt: "Adjust spacing" });
   const { client } = await grant(p);
   // Simulate a board persisted by an earlier release. The current API rejects retired IDs.
-  const db = new DatabaseSync(join(dir, "test.db"));
+  const db = new DatabaseSync(join(dir, "studio.sqlite"));
   try {
     p.defaultTheme = "terracotta";
     p.design.theme = "raku";
@@ -519,4 +521,74 @@ test("catalog examples and approved parts stay inside the project", async (t) =>
   }
   await api("boards/" + board + "/handoff/1?part=section:unknown", undefined, 404);
   await assert.rejects(call(client, "kiln_handoff", { board, part: "section:unknown" }), /Unknown approved part/);
+});
+
+function presentation() {
+  const { board, ...batch } = example("");
+  return { ...batch, screen: "Weekly report" };
+}
+
+test("an agent can present to an empty account and retry safely across restarts", async (t) => {
+  const { api, dir, request } = await fixture(t);
+  const connectLocal = async (folder) => {
+    const client = new Client({ name: "T3 Code", version: "1" });
+    await client.connect(
+      new StdioClientTransport({
+        command: process.execPath,
+        args: [resolve("server/local-agent.ts"), resolve(folder), "http://localhost:5174/studio/"],
+        env: { STUDIO_DATA: resolve(dir) },
+      }),
+    );
+    t.after(() => client.close());
+    return client;
+  };
+  const data = presentation();
+  const client = await connectLocal(dir);
+  assert.deepEqual((await call(client, "kiln_project")).boards, []);
+  await assert.rejects(
+    call(client, "kiln_present", { ...data, directions: [{ name: "Missing", placements: [{ id: "unknown" }] }] }),
+  );
+  assert.deepEqual((await api("workspace")).access, {});
+  const first = await call(client, "kiln_present", data);
+  assert.equal(first.url, "http://localhost:5174/studio/#" + first.board);
+  const inbox = await api("workspace");
+  assert.equal(inbox.boards.length, 1);
+  assert.equal(inbox.boards[0].directions.length, 8);
+  assert.equal(inbox.boards[0].design.theme, "porcelain");
+  const again = await connectLocal(dir);
+  assert.deepEqual(await call(again, "kiln_present", data), first);
+  await assert.rejects(call(again, "kiln_present", { ...data, screen: "Different review" }), /Batch/);
+  await assert.rejects(call(again, "kiln_present", { ...data, labels: { Button: "Retry" } }), /Batch/);
+  const second = await call(again, "kiln_present", { ...data, batch: "next", theme: "glass" });
+  assert.notEqual(first.board, second.board);
+  assert.equal((await api("workspace")).boards.length, 2);
+  const another = await connectLocal(".");
+  assert.equal((await call(another, "kiln_project")).boards.length, 0);
+  await assert.rejects(call(another, "kiln_board", { board: first.board }));
+  await call(another, "kiln_present", data);
+  await assert.rejects(call(another, "kiln_board", { board: first.board }));
+  await api("boards/" + first.board + "/revoke", { id: inbox.access[inbox.boards[0].projectId][0].id });
+  await assert.rejects(call(again, "kiln_project"), /revoked/);
+  const reopened = await connectLocal(dir);
+  await assert.rejects(call(reopened, "kiln_present", { ...data, batch: "later" }), /revoked/);
+  await api("logout", {});
+  assert.equal((await request("/api/boards/" + first.board + "/handoff/1")).status, 401);
+  await api("register", { email: "second@sample.test", name: "Another user", password: randomUUID() });
+  const unbound = await connectLocal("src");
+  await assert.rejects(call(unbound, "kiln_present", data), /Multiple Studio accounts/);
+  assert.deepEqual((await api("workspace")).boards, []);
+});
+
+test("pairing an HTTP agent requires the owner's session, with no project form", async (t) => {
+  const { api, request } = await fixture(t);
+  assert.equal((await request("/api/connections", { client: "T3 Code" }, { cookie: "" })).status, 401);
+  const { token, projectId } = await api("connections", { client: "T3 Code" }, 201);
+  const workspace = await api("workspace");
+  assert.deepEqual(workspace.boards, []);
+  const grant = workspace.access[projectId][0];
+  assert.equal(grant.client, "T3 Code");
+  assert.ok(token.startsWith("kiln_"));
+  await api("connections/revoke", { id: grant.id });
+  assert.deepEqual((await api("workspace")).access, {});
+  await api("connections/revoke", { id: grant.id }, 404);
 });

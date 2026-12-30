@@ -15,29 +15,38 @@ pnpm install --frozen-lockfile
 pnpm studio
 ```
 
-For the combined homepage, run `pnpm dev` instead and open the printed address. For standalone use, open [Studio](http://127.0.0.1:4174), create an account, then choose **New project**. The email is your local sign-in identifier. This version has no email verification or password recovery.
+For the combined homepage run `pnpm dev` and use the printed address with `/studio/` appended. The standalone address is [local Studio](http://127.0.0.1:4174). Sign in once or register locally. Studio has no email verification or password recovery.
 
-- **Subscription dashboard**, **Button study**, **Portfolio dashboard** and **Retreat landing page** each start with eight interactive examples. You can try every review step without an agent.
-- **Blank board** starts with your screen name and theme. Use **Connect agent** to publish your own designs. A project can have several boards. Use the project picker to add a board with the same project access.
+## Open an agent review
 
-## Use a T3 Code thread
+Ask your project agent to show a design in Kiln. Follow the private link it returns. Signing in takes you straight to that board. An empty inbox opens the first published design automatically. Use **Reviews** to return to earlier work.
 
-Your existing project thread is the conversation. Studio displays the work, collects feedback and stores approved code. Studio has no model credentials or repository access.
+For example, “Show eight ways to review subscription revenue. Reuse the same numbers. Include a chart-first view, a renewals table and a report. Wait for my review before changing files.”
 
-1. Create a project and open **Project agent**. Choose **T3 Code**. Select **Create project token**. Keep the token somewhere private until setup is complete. It is displayed once.
-2. Copy **Setup prompt** to the T3 Code thread in the project where you plan to implement the design. This prompt contains the server URL and board ID. The token stays out of the prompt.
-3. Supply the token in the private secret prompt. The agent sets up a project-scoped MCP connection. Check that Studio shows **Agent verified** after the first call. If you change machines, make sure the agent can reach the Studio URL.
-4. Ask for alternatives in T3. For example, “Show eight ways to review subscription revenue. Reuse the same numbers. Include a chart-first view, a renewals table and a report. Wait for my review before changing files.”
-5. Follow the board link. The link opens that board after sign-in and grants no access by itself. Open **Design brief** to send your selection, locked sections and unresolved notes back to the project.
+Use the brief and the pins on the canvas for feedback. Your existing project thread is the conversation. Studio has no model credentials or repository access. Manual starters are optional under **Reviews → Review options → New project**.
+
+## Local T3 Code connection
+
+Ask the agent to register the following stdio server for the current T3 project only, using `t3_mcp_server_update` with the project ID. Use the absolute paths to Node 24, this checkout's launcher and the target workspace. The last two arguments are the local Studio root URL and the display name.
+
+```sh
+node /path/to/kiln/apps/studio/server/local-agent.ts /path/to/workspace http://127.0.0.1:4174/ "My app"
+```
+
+For a combined server use its actual URL, for example `http://localhost:5174/studio/`. Run Studio and the launcher under the same OS user and with the same `STUDIO_DATA` directory. The launcher uses that user's private SQLite store. On first publish it binds the workspace's canonical path to the single local Studio account. It refuses to guess if several accounts exist. Each workspace gets its own grant, with no password or bearer token passed to the agent. Use **Project agent → Revoke** to disable it. Revocation survives restarts. To reconnect after revocation, pair over HTTP.
+
+## Hosted or remote T3 Code connection
+
+Choose **Connect agent** in the empty inbox or under **Review options**, select **T3 Code** and create an agent token. Paste the setup prompt into the project thread and enter the token only in the private secret prompt. The new connection starts with no boards and cannot see any existing designs. For access to an existing set of boards use its **Project agent** page.
 
 The board refreshes about every two seconds while visible. An active agent can use `kiln_wait_for_review` to wait up to 25 seconds for a change. A disconnected or idle thread needs **Copy resume prompt**. A timeout never grants approval.
 
 ## Other MCP clients
 
-1. Go to **Project agent**, choose the client and select **Create project token**. Copy it before leaving. A token grants access to every board in that project.
+1. Use **Connect agent** to issue a token for new reviews, or **Project agent** for an existing project. Choose your client. Copy the token before leaving.
 2. Set the environment variable shown under the token. The name includes a project-specific suffix. Use your shell's secret prompt or a local secret manager. Keep the token out of chat, commits and shared MCP configuration.
 3. Copy Studio's command into a terminal in the target project. Run it once in the environment with the token. Claude Code uses local scope and saves the expanded authorization header locally. Codex reads the named environment variable when it starts. For another client, configure Streamable HTTP at `/studio/mcp` on the combined site or `/mcp` on the standalone server with an `Authorization: Bearer <token>` header. The client must be able to reach the Studio server.
-4. Restart the client if needed. Copy **Agent prompt** from Studio into the existing project conversation. The project agent generates the designs. Studio does not need model credentials or repository access.
+4. Restart the client if needed. Ask it to use `kiln_present` for a new review or `kiln_board` for an existing one.
 5. The first authenticated MCP call changes the connection status. **Revoke** disables a token on subsequent calls. Removing a client entry alone leaves its token valid.
 
 For example, ask the agent to “Open my Orders board with kiln_board, read the guide and publish eight ways to review the same orders. Keep the same fixtures across all eight. Wait for my approval before editing any files.”
@@ -59,6 +68,7 @@ Use the comment icon on a layout to add a note on the canvas. Open **Review** to
 | Tool | Purpose |
 | --- | --- |
 | `kiln_project` | List the project's boards, active request IDs, themes and SDK version. |
+| `kiln_present` | Publish a new review with a screen name, batch key, sections and one to eight directions. Returns a private URL. Identical retries reuse the board. |
 | `kiln_create_board` | Start a separate screen in the connected project. |
 | `kiln_board` | Read selections, controls, locks, feedback and section IDs. Set `guide: true` for a sample submission. Pass `layout` for an original. |
 | `kiln_catalog` | Search the generated Kiln catalog by theme, layer and query or fetch an example and API by slug. Use `start` for pagination. |
