@@ -15,6 +15,19 @@ const boardForm = { kind: "agent", name: "Cedar", screen: "Data", theme: "porcel
 const patch = (changes) => ({ action: "patch", changes });
 const approval = { action: "snapshot", approve: true, dark: true };
 
+async function checkToolDiscovery(client) {
+  const { tools } = await client.listTools();
+  assert.equal(tools.length, 11);
+  assert.ok(!tools.some((t) => /approve|grant|revoke/.test(t.name)));
+  for (const name of ["kiln_present", "kiln_publish"]) {
+    const tool = tools.find((t) => t.name === name);
+    const { columns } = tool.inputSchema.properties.sections.items.properties;
+    assert.equal(columns.items.type, "string", name + " must advertise one item schema");
+    assert.equal(columns.minItems, 2);
+    assert.equal(columns.maxItems, 2);
+  }
+}
+
 async function fixture(t) {
   mkdirSync(".cache", { recursive: true });
   const dir = mkdtempSync(".cache/studio-");
@@ -66,6 +79,9 @@ async function fixture(t) {
   await api("register", account);
   return {
     dir,
+    get origin() {
+      return url;
+    },
     account,
     api,
     request,
@@ -85,9 +101,7 @@ test("private board, idempotent eight-up publish, review, reply, locks, pinned a
   let p = await create();
   const { client } = await grant(p);
   const board = p.key;
-  const list = (await client.listTools()).tools;
-  assert.equal(list.length, 11);
-  assert.ok(!list.some((t) => /approve|grant|revoke/.test(t.name)));
+  await checkToolDiscovery(client);
   const batch = example(board);
   const first = await call(client, "kiln_publish", batch);
   assert.equal(first.total, 8);
@@ -528,6 +542,35 @@ function presentation() {
   return { ...batch, screen: "Weekly report" };
 }
 
+test("an HTTP client can discover the first review and append a validated two-column table", async (t) => {
+  const { api, current, origin } = await fixture(t);
+  const { token } = await api("connections", { client: "T3 Code" }, 201);
+  const client = await connect(origin, token);
+  t.after(() => client.close());
+  await checkToolDiscovery(client);
+  const { boards, example } = await call(client, "kiln_project", { guide: true });
+  assert.deepEqual(boards, []);
+  const { board } = await call(client, "kiln_present", example);
+  const table = {
+    ...example.sections[1],
+    id: "stock-table",
+    type: "RecordsTable",
+    columns: ["Item", "In stock"],
+  };
+  const append = {
+    board,
+    batch: "table",
+    sections: [table],
+    directions: [{ name: "Records", placements: [{ id: table.id }] }],
+  };
+  for (const columns of [["Item"], ["Item", "In stock", "Extra"], ["Item", ""], ["Item", 4]]) {
+    await assert.rejects(call(client, "kiln_publish", { ...append, sections: [{ ...table, columns }] }));
+  }
+  const result = await call(client, "kiln_publish", append);
+  assert.equal(result.total, example.directions.length + 1);
+  assert.deepEqual((await current({ key: board })).sections.at(-1).columns, table.columns);
+});
+
 test("an agent can present to an empty account and retry safely across restarts", async (t) => {
   const { api, dir, request } = await fixture(t);
   const connectLocal = async (folder) => {
@@ -544,6 +587,8 @@ test("an agent can present to an empty account and retry safely across restarts"
   };
   const data = presentation();
   const client = await connectLocal(dir);
+  await checkToolDiscovery(client);
+  assert.ok((await call(client, "kiln_project", { guide: true })).example.screen);
   assert.deepEqual((await call(client, "kiln_project")).boards, []);
   await assert.rejects(
     call(client, "kiln_present", { ...data, directions: [{ name: "Missing", placements: [{ id: "unknown" }] }] }),

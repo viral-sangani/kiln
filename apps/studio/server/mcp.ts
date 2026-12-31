@@ -86,16 +86,23 @@ export function studioTools(
     "kiln_project",
     {
       description:
-        "List boards, active revision requests, installed SDK and themes for this one project. Start here.",
+        "List boards, active revision requests, installed SDK and themes for this project. Start here. Set guide=true for a working kiln_present example, even before the first board.",
       annotations: annotations(),
-      inputSchema: z.strictObject({}),
+      inputSchema: z.strictObject({ guide: z.boolean().optional() }),
     },
-    () =>
+    ({ guide }) =>
       result(() => {
         const grant = scope();
         return {
           sdk,
           themes,
+          ...(guide
+            ? {
+                guide:
+                  "Call kiln_present with a new batch key for each review. Reuse the same key only for an identical retry. Give the owner the returned URL. Read kiln_board with guide=true before revising it with kiln_publish.",
+                example: { screen: "Inventory", theme: "porcelain", ...example },
+              }
+            : {}),
           boards: (grant ? db.list(grant.project) : []).map((p) => ({
             board: p.key,
             url: link(p.key),

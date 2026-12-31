@@ -41,6 +41,13 @@ try {
   const { token, projectId } = await call("api/connections", { client: "T3 Code" }, 201);
   assert.equal((await call("api/workspace")).boards.length, 0);
   const auth = { accept: "application/json, text/event-stream", authorization: "Bearer " + token };
+  const list = { jsonrpc: "2.0", id: 10, method: "tools/list", params: {} };
+  await call("mcp", list, 401);
+  const { tools } = (await call("mcp", list, 200, auth)).result;
+  for (const name of ["kiln_present", "kiln_publish"]) {
+    const tool = tools.find((tool) => tool.name === name);
+    assert.equal(tool.inputSchema.properties.sections.items.properties.columns.items.type, "string");
+  }
   const first = {
     jsonrpc: "2.0",
     id: 0,
@@ -95,6 +102,21 @@ try {
     auth,
   );
   assert.equal(review.result.structuredContent.approved, approved.approved);
+  const append = {
+    ...rpc,
+    params: {
+      name: "kiln_publish",
+      arguments: {
+        board: p.key,
+        batch: "second",
+        sections: [{ id: "heading", type: "Heading", title: "Join the team" }],
+        directions: [{ name: "Join", placements: [{ id: "heading" }, { id: "cta" }] }],
+      },
+    },
+  };
+  const revision = (await call("mcp", append, 200, auth)).result.structuredContent;
+  assert.equal(revision.total, 9);
+  assert.equal(revision.url, shared.url);
   await call("api/boards/" + p.key + "/revoke", { id: access.access[p.projectId][0].id });
   await call("mcp", rpc, 401, auth);
   await call("api/logout", {});

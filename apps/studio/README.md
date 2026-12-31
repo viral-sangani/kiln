@@ -37,6 +37,8 @@ For a combined server use its actual URL, for example `http://localhost:5174/stu
 
 ## Hosted or remote T3 Code connection
 
+The hosted MCP endpoint is `https://kiln.sidemaxx.ing/studio/mcp`. It accepts Streamable HTTP with an `Authorization: Bearer <project token>` header. Use the token issued by Studio for this project. Your Studio password and browser session do not authorize MCP requests.
+
 Choose **Connect agent** in the empty inbox or from the avatar menu on **Projects**, select **T3 Code** and create an agent token. Paste the setup prompt into the project thread and enter the token only in the private secret prompt. The new connection starts with no boards and cannot see any existing designs. For an existing project, open its canvas and choose **Project agent** from the avatar menu. The panel shows the most recently active client and when it last called Studio. **Connected** means the client has made an authenticated call. A new token shows **Awaiting first call** until then.
 
 Use **Manage access** to review all connections, add a client or revoke an individual connection. When the project has no connection, choose **Connect agent**. Use **Design request** in the avatar menu to request changes.
@@ -69,7 +71,7 @@ Press **C** or choose the comment tool, then click the design where the feedback
 
 | Tool | Purpose |
 | --- | --- |
-| `kiln_project` | List the project's boards, active request IDs, themes and SDK version. |
+| `kiln_project` | List the project's boards, active request IDs, themes and SDK version. Set `guide: true` to get a ready-to-use `kiln_present` example. |
 | `kiln_present` | Publish a new review with a screen name, batch key, sections and one to eight directions. Returns a private URL. Identical retries reuse the board. |
 | `kiln_create_board` | Start a separate screen in the connected project. |
 | `kiln_board` | Read selections, controls, locks, feedback and section IDs. Set `guide: true` for a sample submission. Pass `layout` for an original. |
@@ -82,6 +84,10 @@ Press **C** or choose the comment tool, then click the design where the feedback
 | `kiln_handoff` | Read an approved artifact. Use an ID from `parts` for a specific `part`. Pin the revision and append the returned source chunks using `next` as `start` until `next` is null. |
 
 ## Publishing a design
+
+Start with `kiln_project({ guide: true })`. This read works before there are boards. Adapt the returned `example` to your task, choose a fresh batch key and pass it to `kiln_present`. The example compares a stacked inventory screen with a split layout using the same records. Share the returned URL. For revisions, call `kiln_board` with the returned board ID and `guide: true`, then use `kiln_publish` to append alternatives.
+
+If a client still lists only nine tools after an upgrade, refresh its MCP tool list or reconnect it. Both `kiln_present` and `kiln_publish` should appear. Existing project tokens work after the upgrade.
 
 The [schema](server/schema.ts) describes the allowed sections and placements. The [renderer](src/Screen.tsx) uses Kiln components and blocks. The [subscription starter](server/subscriptions.ts) shows a complete eight-layout batch.
 

@@ -147,8 +147,12 @@ export const section = z.strictObject({
     .regex(/^[a-z0-9-]+$/)
     .optional()
     .describe("CatalogExample only. Use a Kiln catalog slug, for example records-table."),
+  // A tuple emits an array of schemas in "items", which some MCP clients
+  // reject for the entire tool. Advertise one item type and an exact length.
   columns: z
-    .tuple([label, label])
+    .array(label)
+    .length(2)
+    .transform(([name, value]): [string, string] => [name, value])
     .optional()
     .describe("Optional label and value column titles for RecordsTable."),
   rows: z
