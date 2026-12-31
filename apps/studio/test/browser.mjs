@@ -219,12 +219,19 @@ try {
       });
   };
   const moved = await synced((m) => m.canvas?.[0]?.x > 0 && m.canvas[0].y > 0);
+  // The MCP read can finish before the browser applies the save response.
+  // Check each toolbar state as well as the persisted position.
+  const historyReady = (action) => until(`!!document.querySelector('button[aria-label="${action}"]:enabled')`);
+  await historyReady("Undo");
   await shortcut(2); // Ctrl+Z after a real mouse drag, no focus workaround.
   await synced((m) => !m.canvas?.[0]);
+  await historyReady("Redo");
   await shortcut(2 | 8); // Ctrl+Shift+Z
   await synced((m) => m.canvas?.[0]?.x === moved.canvas[0].x);
+  await historyReady("Undo");
   await click("Undo");
   await synced((m) => !m.canvas?.[0]);
+  await historyReady("Redo");
   await click("Redo");
   await synced((m) => m.canvas?.[0]?.x === moved.canvas[0].x);
   await click("Actions for Overview");

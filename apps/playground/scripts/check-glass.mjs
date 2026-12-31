@@ -228,6 +228,9 @@ async function checkMovingSelection() {
   await until(`${track}?.querySelector('[data-glass-highlight]')`, "missing period highlight");
   const webgl = await evaluate("!!document.createElement('canvas').getContext('webgl2')");
   if (webgl) await until(`${track}.hasAttribute('data-glass-ready')`, "period track never drew");
+  // The static highlight is already in the HTML. With the CSS fallback there
+  // is no first WebGL frame to wait for, so wait for React to wire the radio.
+  await until(`typeof ${track}?.querySelectorAll('[role=radio]')[1]?.onclick === "function"`, "period selector did not hydrate");
   const change = async (index) => {
     await evaluate(`${track}.querySelectorAll('[role=radio]')[${index}].click()`);
     await until(`${track}.querySelectorAll('[role=radio]')[${index}].getAttribute('aria-checked') === "true"`, "selection did not change");
