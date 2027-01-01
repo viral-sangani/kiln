@@ -10,18 +10,21 @@ export function NewProject({
   close,
   add,
   parent,
+  initial = "agent",
 }: {
   open: boolean;
   close: () => void;
   add: (p: NewBoard) => Promise<boolean>;
   parent?: Project;
+  initial?: NewBoard["kind"];
 }) {
   const [name, set] = useState(parent?.name ?? "");
   const [screen, title] = useState("");
   const [busy, setBusy] = useState(false);
-  const [kind, choose] = useState<NewBoard["kind"]>("agent");
+  const [kind, choose] = useState<NewBoard["kind"]>(initial);
   const [theme, pick] = useState(parent?.design.theme ?? "porcelain");
   const defaultScreen = {
+    explain: "How caching works",
     agent: "Overview",
     subscriptions: "Subscription analytics",
     buttons: "Call to action",
@@ -90,16 +93,24 @@ export function NewProject({
           onValueChange={(s) => choose(s as NewBoard["kind"])}
           options={[
             { label: "Blank board", value: "agent" },
+            { label: "Explain · Diagrams and charts", value: "explain" },
             { label: "Subscription dashboard", value: "subscriptions" },
             { label: "Button study", value: "buttons" },
             { label: "Portfolio dashboard", value: "folio" },
             { label: "Retreat landing page", value: "coast" },
           ]}
         />
-        <div className="flex items-center justify-between gap-4 text-body font-medium">
-          Theme
-          <ThemeChooser value={theme} change={pick} />
-        </div>
+        {kind === "explain" ? (
+          <p className="text-body text-ink-muted">
+            Start with an editable cache diagram and chart. Replace the example with your own data or ask your
+            project agent to update it.
+          </p>
+        ) : (
+          <div className="flex items-center justify-between gap-4 text-body font-medium">
+            Theme
+            <ThemeChooser value={theme} change={pick} />
+          </div>
+        )}
       </div>
     </Dialog>
   );

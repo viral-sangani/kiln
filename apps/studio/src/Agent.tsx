@@ -301,7 +301,7 @@ function ClientSetup({ p, refresh, back }: Pick<ConnectionProps, "p" | "refresh"
         " and an Authorization header using the secret reference with prefix 'Bearer '. Verify with kiln_project. " +
         (p
           ? "Open board " + p.key + " with kiln_board, guide enabled. "
-          : "Use kiln_present for the first review and give me its URL. ") +
+          : "Use kiln_present for designs or kiln_explain for diagrams and charts. Give me the board URL. ") +
         "Wait for my brief before publishing or editing files."
       : agent === "Claude Code"
         ? "claude mcp add --transport http --scope local " +

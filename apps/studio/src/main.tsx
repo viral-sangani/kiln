@@ -13,8 +13,21 @@ import {
   Toaster,
   type DropdownMenuEntry,
 } from "@kilnui/react/porcelain";
-import { History, LogOut, MessageCircle, Moon, Plug, Plus, Sun, Send, Monitor, Smartphone } from "lucide-react";
+import {
+  CodeXml,
+  History,
+  LogOut,
+  MessageCircle,
+  Moon,
+  Plug,
+  Plus,
+  Sun,
+  Send,
+  Monitor,
+  Smartphone,
+} from "lucide-react";
 import { KilnLogo } from "../../playground/src/gallery/KilnLogo";
+import { ExplainBoard, ExplainInput } from "./Explain";
 import { Canvas } from "./Canvas";
 import { Projects } from "./Projects";
 import { NewProject } from "./Workspace";
@@ -116,7 +129,9 @@ function Studio() {
     if (!open) show("");
   };
   const modal =
-    dialog === "connect" ? (
+    dialog === "input" && p?.explanation ? (
+      <ExplainInput p={p} commit={commit} close={() => show("")} />
+    ) : dialog === "connect" ? (
       <Connections key={p?.key} p={p} access={access} refresh={() => refresh(true)} onOpenChange={close} />
     ) : dialog === "request" && p ? (
       <Dialog title="Design request" open onOpenChange={close}>
@@ -126,8 +141,14 @@ function Studio() {
       <Dialog title="Version history" size="lg" open onOpenChange={close}>
         <Versions p={p} />
       </Dialog>
-    ) : dialog === "project" || dialog === "board" ? (
-      <NewProject open close={() => show("")} add={add} parent={dialog === "board" ? p : undefined} />
+    ) : dialog === "project" || dialog === "board" || dialog === "explain" ? (
+      <NewProject
+        initial={dialog === "explain" ? "explain" : "agent"}
+        open
+        close={() => show("")}
+        add={add}
+        parent={dialog === "board" ? p : undefined}
+      />
     ) : null;
   if (!p && selected && selected !== "projects")
     return (
@@ -146,23 +167,25 @@ function Studio() {
   if (!projects.length)
     return (
       <>
-        <Welcome name={user.name} connect={() => show("connect")} logout={logout} />
+        <Welcome start={() => show("explain")} name={user.name} connect={() => show("connect")} logout={logout} />
         {modal}
       </>
     );
   const menu: DropdownMenuEntry[] = [
-    ...(p
-      ? [
-          { id: "request", label: "Design request", icon: <Send /> },
-          {
-            id: "device",
-            label: device === "desktop" ? "Phone previews" : "Desktop previews",
-            icon: device === "desktop" ? <Smartphone /> : <Monitor />,
-          },
-          { id: "versions", label: "Version history", icon: <History />, disabled: !p.versions.length },
-          { id: "board", label: "New board", icon: <Plus /> },
-        ]
-      : [{ id: "project", label: "New project", icon: <Plus /> }]),
+    ...(p?.explanation
+      ? [{ id: "board", label: "New board", icon: <Plus /> }]
+      : p
+        ? [
+            { id: "request", label: "Design request", icon: <Send /> },
+            {
+              id: "device",
+              label: device === "desktop" ? "Phone previews" : "Desktop previews",
+              icon: device === "desktop" ? <Smartphone /> : <Monitor />,
+            },
+            { id: "versions", label: "Version history", icon: <History />, disabled: !p.versions.length },
+            { id: "board", label: "New board", icon: <Plus /> },
+          ]
+        : [{ id: "project", label: "New project", icon: <Plus /> }]),
     { id: "connect", label: p ? "Project agent" : "Connect agent", icon: <Plug /> },
     { id: "mode", label: dark ? "Light mode" : "Dark mode", icon: dark ? <Sun /> : <Moon /> },
     { type: "separator" },
@@ -200,6 +223,17 @@ function Studio() {
           {status === "Offline" && (
             <Button size="sm" variant="ghost" onClick={() => refresh(true)}>
               Reconnect
+            </Button>
+          )}
+          {p?.explanation && (
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={<CodeXml />}
+              aria-label="Agent input"
+              onClick={() => show("input")}
+            >
+              <span className="max-sm:hidden">Agent input</span>
             </Button>
           )}
           {p && names.length > 0 && (
@@ -272,9 +306,18 @@ function Studio() {
               </Button>
             </div>
           )}
-          {names.length ? (
+          {p.explanation ? (
+            <ExplainBoard
+              key={p.key}
+              {...{ p, jump, commit }}
+              saving={status === "Saving…"}
+              person={{ id: user.id, name: user.name }}
+              assistant={data.assistant}
+            />
+          ) : names.length ? (
             <Canvas
               key={p.key}
+              assistant={data.assistant}
               saving={status === "Saving…"}
               {...{ p, update, device, setDevice, commit, dark, planned, jump }}
               person={{ id: user.id, name: user.name }}

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { SearchInput } from "@kilnui/react/porcelain";
 import { MessageCircle, Layers } from "lucide-react";
 import { canvasDesign, displayName, namesOf, openThreads, type Project } from "./data";
+import { arrange } from "./ExplainGeometry";
+import { ExplainGraphic } from "./ExplainGraphic";
 import { Thumb } from "./stage";
 import { age, useNow } from "./time";
 
@@ -17,6 +19,29 @@ function Cover({ project, count }: { project: Project; count: number }) {
     observer.observe(ref.current!);
     return () => observer.disconnect();
   }, []);
+  if (project.explanation) {
+    const doc = project.explanation;
+    const layout = visible
+      ? arrange(doc, project.sketch ?? { vertical: false, offsets: {}, strokes: [] })
+      : undefined;
+    const box = layout?.bbox;
+    return (
+      <div
+        className="canvas grid aspect-[1.14] place-items-center overflow-hidden rounded-nested p-3 shadow-hairline"
+        aria-hidden="true"
+        ref={ref}
+      >
+        {layout && box && (
+          <svg
+            viewBox={[box.left, box.top, box.right - box.left, box.bottom - box.top].join(" ")}
+            className="size-full"
+          >
+            <ExplainGraphic doc={doc} layout={layout} strokes={project.sketch?.strokes} />
+          </svg>
+        )}
+      </div>
+    );
+  }
   const countShown = Math.min(count, 3);
   const lead = project.design.primary;
   const indices = Array.from(new Set([lead, ...project.kept, 0, 1, 2]))
@@ -133,7 +158,11 @@ export function Projects({ projects, updated }: { projects: Project[]; updated: 
                   )}
                 </div>
                 <p className="mt-1 px-0.5 text-caption text-ink-muted sm:mt-2 sm:text-body-lg">
-                  {designs ? designs + (designs === 1 ? " design" : " designs") : "Waiting for designs"}
+                  {p.explanation
+                    ? "Explain board"
+                    : designs
+                      ? designs + (designs === 1 ? " design" : " designs")
+                      : "Waiting for designs"}
                   {time && (
                     <>
                       {" "}

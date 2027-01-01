@@ -10,6 +10,7 @@ export default defineConfig({
     exports: { Studio: workerExports.durableObject({ storage: "sqlite" }) },
     env: {
       ASSETS: bindings.assets(),
+      AI: bindings.ai(),
       STUDIO_INVITE_HASH: bindings.secret(),
     },
     // Only the custom domain: no workers.dev address, and no preview addresses for versions.

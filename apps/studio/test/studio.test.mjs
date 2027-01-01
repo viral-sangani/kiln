@@ -17,7 +17,8 @@ const approval = { action: "snapshot", approve: true, dark: true };
 
 async function checkToolDiscovery(client) {
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 11);
+  assert.equal(tools.length, 12);
+  assert.ok(tools.some((t) => t.name === "kiln_explain"));
   assert.ok(!tools.some((t) => /approve|grant|revoke/.test(t.name)));
   for (const name of ["kiln_present", "kiln_publish"]) {
     const tool = tools.find((t) => t.name === name);
@@ -28,14 +29,14 @@ async function checkToolDiscovery(client) {
   }
 }
 
-async function fixture(t) {
+async function fixture(t, settings = {}) {
   mkdirSync(".cache", { recursive: true });
   const dir = mkdtempSync(".cache/studio-");
   let server,
     url,
     cookie = "";
   async function start() {
-    server = studio(join(dir, "studio.sqlite"), undefined, true);
+    server = studio(join(dir, "studio.sqlite"), undefined, true, settings);
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     url = "http://127.0.0.1:" + server.address().port;
   }
@@ -775,4 +776,140 @@ test("undo covers duplicates, theme and comments, without erasing new agent outp
   p = await change(await current(p), { action: "undo" });
   assert.equal(p.directions.length, 11);
   assert.equal(p.directions.at(-1).name, "One more");
+});
+
+test("explain publishes and revises stable targets, preserves pinned conversations and restricts scope", async (t) => {
+  const { create, grant, change, current, restart } = await fixture(t);
+  const parent = await create();
+  const { client } = await grant(parent);
+  const { explainExample } = await call(client, "kiln_project", { guide: true });
+  const publish = (data) => call(client, "kiln_explain", data);
+  const receipt = await publish(explainExample);
+  const { board } = receipt;
+  assert.deepEqual(await publish(explainExample), receipt);
+  await assert.rejects(publish({ ...explainExample, screen: "Different" }), /Batch/);
+  assert.equal((await call(client, "kiln_project")).boards.length, 2);
+  const get = () => call(client, "kiln_board", { board, guide: true });
+  const initial = await get();
+  assert.equal(initial.kind, "explain");
+  assert.equal(initial.explanation.nodes.length, 4);
+  const other = await grant(await create());
+  await assert.rejects(call(other.client, "kiln_board", { board }), /not found/i);
+  await assert.rejects(call(other.client, "kiln_explain", initial.example), /not found/i);
+  await assert.rejects(publish({ ...initial.example, board: parent.key }), /Explain board/);
+  await assert.rejects(call(client, "kiln_publish", example(board)), /kiln_explain/);
+  const p = await current({ key: board });
+  await change(p, approval, 400);
+  await change(p, patch({ sketch: { vertical: true, offsets: { unknown: { x: 0, y: 2 } }, strokes: [] } }), 400);
+  const comments = [
+    {
+      id: "question",
+      body: "Where does the time go?",
+      author: { id: "owner", name: "Sam" },
+      createdAt: "Now",
+    },
+  ];
+  const a = await change(
+    p,
+    patch({
+      sketch: { vertical: false, offsets: { browser: { x: 10, y: 7 }, cache: { x: 12, y: 6 } }, strokes: [] },
+      draftThreads: { slow: { comments, resolved: false, at: "desktop" } },
+    }),
+  );
+  const event = await call(client, "kiln_wait_for_review", { board, after: p.seq, seconds: 0 });
+  const q = event.questions[0];
+  assert.equal(q.target, "slow");
+  assert.equal(q.commentId, "question");
+  await assert.rejects(publish(initial.example), /latest seq/);
+  const next = {
+    ...initial.example,
+    seq: a.seq,
+    explanation: { ...initial.explanation, caption: "Changed" },
+  };
+  await assert.rejects(
+    publish({ ...next, explanation: { ...next.explanation, charts: undefined } }),
+    /commented object/,
+  );
+  const updated = await publish(next);
+  assert.deepEqual(await publish(next), updated);
+  assert.equal((await get()).threads.slow.comments.length, 1);
+  const payload = {
+    board,
+    region: q.region,
+    designKey: q.designKey,
+    commentId: q.commentId,
+    seq: updated.seq,
+    body: "The origin takes 380 ms.",
+  };
+  await call(client, "kiln_reply", payload);
+  const replied = await get();
+  assert.deepEqual(replied.review.questions, []);
+  assert.equal(replied.threads.slow.comments[1].body, payload.body);
+  const revision = structuredClone(replied.explanation);
+  revision.nodes = revision.nodes.filter((n) => n.id !== "browser");
+  revision.edges = revision.edges.filter((e) => e.from !== "browser");
+  await publish({ board, batch: "simplify", seq: replied.seq, explanation: revision });
+  assert.deepEqual((await get()).sketch.offsets, { cache: { x: 12, y: 6 } });
+  await assert.rejects(call(client, "kiln_reply", { ...payload, seq: replied.seq }), /Refresh/);
+  await restart();
+  const saved = await current(p);
+  assert.equal(saved.explanation.caption, "Changed");
+  assert.equal(saved.draftThreads.slow.comments.length, 2);
+});
+
+test("assistant answers only the targeted question, discards stale responses and keeps failures retryable", async (t) => {
+  let run;
+  const { create, grant, change, current, api } = await fixture(t, {
+    assistant: { name: "Test AI", run: (messages) => run(messages) },
+  });
+  const p = await create({ kind: "explain" });
+  const { client } = await grant(p);
+  const { user } = await api("workspace");
+  const author = { id: user.id, name: user.name };
+  const entry = (id, body) => ({ id, body, author, createdAt: "Now" });
+  const one = { at: "mobile", resolved: false, comments: [entry("q1", "What is a hit?")] };
+  const turn = await change(
+    p,
+    patch({
+      draftThreads: { fast: one, miss: { ...one, comments: [entry("side", "Private other thread")] } },
+    }),
+  );
+  const ask = (commentId, status = 200) =>
+    api("boards/" + p.key + "/answer", { layout: 0, region: "fast", commentId }, status);
+  const wait = Promise.withResolvers(),
+    started = Promise.withResolvers();
+  run = (messages) => {
+    started.resolve(messages);
+    return wait.promise;
+  };
+  const pending = ask("q1", 409);
+  const sent = await started.promise;
+  assert.ok(!JSON.stringify(sent).includes("Private other thread"));
+  assert.match(sent[1].content, /Cache hit/);
+  assert.match(sent[1].content, /− 400 ms = -380 ms/);
+  assert.match(sent[1].content, /96 ms/);
+  await call(client, "kiln_reply", { board: p.key, seq: turn.seq, region: "fast", body: "A saved copy." });
+  wait.resolve("Late answer");
+  await pending;
+  const reply = await current(p);
+  assert.equal(reply.draftThreads.fast.comments.length, 2);
+  await ask("q1", 409);
+  reply.draftThreads.fast.comments.push(entry("q2", "And a miss?"));
+  await change(reply, patch({ draftThreads: reply.draftThreads }));
+  run = () => Promise.reject(Error("provider message with sensitive details"));
+  const failure = await ask("q2", 502);
+  assert.ok(!failure.error.includes("sensitive"));
+  run = async (messages) => {
+    assert.deepEqual(
+      messages.slice(-3).map((m) => m.content),
+      ["What is a hit?", "A saved copy.", "And a miss?"],
+    );
+    return "A trip to the origin.";
+  };
+  await ask("q2");
+  await ask("q2", 409);
+  const saved = await current(p);
+  assert.equal(saved.draftThreads.fast.comments.at(-1).author.name, "Test AI");
+  assert.equal(saved.draftThreads.fast.comments.length, 4);
+  assert.equal(saved.draftThreads.miss.comments.length, 1);
 });

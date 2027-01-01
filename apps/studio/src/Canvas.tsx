@@ -36,7 +36,6 @@ import {
 } from "lucide-react";
 import {
   Button,
-  CommentThread,
   Dialog,
   DropdownMenu,
   IconButton,
@@ -75,6 +74,7 @@ import {
   type Positions,
   type Zone,
 } from "./CanvasGeometry";
+import { Discussion } from "./Discussion";
 import type { Commit } from "./client";
 
 type CanvasProps = {
@@ -88,6 +88,7 @@ type CanvasProps = {
   saving: boolean;
   jump: number;
   person: { id: string; name: string };
+  assistant?: string;
 };
 type Pin = { index: number; region: string; anchor?: Thread["anchor"] };
 type Mode = "select" | "hand" | "comment";
@@ -140,6 +141,7 @@ export function Canvas({
   jump,
   planned,
   person,
+  assistant,
   saving,
 }: CanvasProps) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -205,12 +207,16 @@ export function Canvas({
   const editThread = (where: Pin, patch: Partial<Thread>) => {
     const old = threadsAt(p, where.index);
     const t = old[where.region] ?? { at: device, comments: [], resolved: false, anchor: where.anchor };
-    update({
-      pick: [where.index],
-      design: canvasDesign(p, where.index),
-      draftThreads: { ...old, [where.region]: { ...t, ...patch } },
+    const saved = commit({
+      action: "patch",
+      changes: {
+        pick: [where.index],
+        design: canvasDesign(p, where.index),
+        draftThreads: { ...old, [where.region]: { ...t, ...patch } },
+      },
     });
     if (patch.resolved) setPin(undefined);
+    return saved;
   };
   function showNote(next: Pin) {
     setPin(next);
@@ -705,7 +711,7 @@ export function Canvas({
                   className="scroll grid max-h-[min(55dvh,420px)] min-w-0 gap-2 overflow-auto p-1"
                   data-thread=""
                 >
-                  <div className="flex min-w-0 items-center gap-1">
+                  <div className="sticky top-0 z-10 flex min-w-0 items-center gap-1 bg-panel">
                     <span className="ms-1 me-auto truncate text-label font-medium">{label}</span>
                     {thread?.comments.length ? (
                       <IconButton
@@ -744,16 +750,14 @@ export function Canvas({
                       <X />
                     </IconButton>
                   </div>
-                  <CommentThread
-                    className="shadow-none!"
-                    currentUser={person}
-                    comments={thread?.comments ?? []}
-                    resolved={thread?.resolved ?? false}
-                    title=""
-                    placeholder={thread ? "Reply…" : "Add a comment…"}
-                    labels={{ empty: "" }}
-                    onResolvedChange={(resolved) => editThread(note, { resolved })}
-                    onCommentsChange={(comments) => editThread(note, { comments })}
+                  <Discussion
+                    project={p}
+                    layout={i}
+                    region={id}
+                    thread={thread}
+                    person={person}
+                    assistant={assistant}
+                    save={(change) => editThread(note, change)}
                   />
                   {thread?.comments.length &&
                   !locked &&

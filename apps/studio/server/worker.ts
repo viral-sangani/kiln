@@ -3,12 +3,20 @@ import { Store, type Database } from "./store.ts";
 
 type Value = string | number | null;
 interface Storage {
-  sql: { exec(query: string, ...values: Value[]): { toArray(): Record<string, unknown>[]; rowsWritten: number } };
+  sql: {
+    exec(query: string, ...values: Value[]): { toArray(): Record<string, unknown>[]; rowsWritten: number };
+  };
   transactionSync<T>(fn: () => T): T;
 }
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   STUDIO_INVITE_HASH?: string;
+  AI?: {
+    run(
+      model: string,
+      input: { messages: { role: string; content: string }[]; max_tokens: number },
+    ): Promise<{ response: string }>;
+  };
 }
 interface Context {
   exports: { Studio: { getByName(name: string): { fetch(request: Request): Promise<Response> } } };
@@ -45,6 +53,18 @@ export class Studio {
       origin: "https://kiln.sidemaxx.ing",
       registration: !!inviteDigest,
       inviteDigest,
+      assistant: this.env.AI
+        ? {
+            name: "Studio AI",
+            run: async (messages) =>
+              (
+                await this.env.AI!.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+                  messages,
+                  max_tokens: 600,
+                })
+              ).response,
+          }
+        : undefined,
       ip: request.headers.get("CF-Connecting-IP") ?? "unknown",
     });
   }

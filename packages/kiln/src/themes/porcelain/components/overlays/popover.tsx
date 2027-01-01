@@ -385,14 +385,14 @@ function PopoverLayer({
     };
   }, [open, place]);
 
-  // The panel can change height (a row added, a message shown): keep it placed.
+  // A portalled panel may mount after open when its layer host becomes ready.
+  // Follow the actual element so incoming content stays inside the frame.
   useEffect(() => {
-    const c = panel.current;
-    if (!open || !c || typeof ResizeObserver === "undefined") return;
+    if (!open || !panelEl || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => place());
-    ro.observe(c);
+    ro.observe(panelEl);
     return () => ro.disconnect();
-  }, [open, place]);
+  }, [open, panelEl, place]);
 
   // Opened from the trigger: move focus in once the panel is on screen.
   useEffect(() => {

@@ -9,6 +9,8 @@ const draft = ["pick", "design", "overrides", "variations", "draftThreads", "not
 type Field =
   | (typeof draft)[number]
   | "canvas"
+  | "sketch"
+  | "explanation"
   | "frozen"
   | "locks"
   | "kept"
@@ -78,7 +80,7 @@ export function record(db: Store, before: Project, p: Project, op: Operation) {
     fields.add("approved");
   } else if (op.action === "patch") {
     const c = op.changes;
-    for (const k of ["canvas", "frozen", "locks", "kept", "defaultTheme"] as const)
+    for (const k of ["canvas", "sketch", "explanation", "frozen", "locks", "kept", "defaultTheme"] as const)
       if (c[k] !== undefined) fields.add(k);
     // Selecting a preview, panning or opening a pin should never spend a step.
     if (

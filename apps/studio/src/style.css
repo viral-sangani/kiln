@@ -265,3 +265,61 @@ summary {
     font-size: var(--text-label);
   }
 }
+
+[data-explain].canvas {
+  background-color: var(--kiln-page);
+}
+.explain-scene {
+  cursor: grab;
+}
+.explain-scene[data-tool="select"] [data-object] {
+  cursor: pointer;
+}
+.explain-scene[data-tool="draw"],
+.explain-scene[data-tool="ask"] {
+  cursor: crosshair;
+}
+.explain-graphic text {
+  pointer-events: none;
+}
+.explain-graphic .hand {
+  font-family: "Chalkboard SE", "Chalkboard", "Comic Sans MS", system-ui, sans-serif;
+}
+.explain-graphic .halo {
+  stroke: var(--kiln-signal);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  opacity: 0;
+  fill: none;
+}
+.explain-graphic [data-object]:focus {
+  outline: none;
+}
+.explain-graphic [data-object]:is(:focus-visible, [data-selected]) .halo,
+.explain-scene:is([data-tool="select"], [data-tool="ask"]) [data-object]:hover .halo {
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  [data-studio="canvas"]:has([data-explain]) .studio-header {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  [data-studio="canvas"]:has([data-explain]) .studio-header a + a,
+  [data-studio="canvas"]:has([data-explain]) .studio-header a + a + span {
+    display: none;
+  }
+  .explain-dock {
+    gap: 6px;
+  }
+  .explain-dock button {
+    min-width: 30px;
+    height: 32px;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 452px) {
+  .explain-dock [role="toolbar"] {
+    order: -1;
+    margin-inline: 30%;
+  }
+}

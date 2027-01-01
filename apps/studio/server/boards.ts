@@ -1,3 +1,4 @@
+import { objects } from "../src/explanation.ts";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -24,10 +25,41 @@ import type { Placement, Section } from "../src/Screen";
 const catalogSlugs = new Set(search("porcelain", "").map((item) => item.slug));
 export const pending = (p: Project) => p.task?.status === "waiting" || p.task?.status === "acknowledged";
 
+export function checkExplanation(before: Project, next: Project) {
+  requireThat(next.explanation && next.kind === "explain", "Choose an Explain board.");
+  const targets = objects(next.explanation);
+  for (const [region, thread] of Object.entries(next.draftThreads)) {
+    if (!thread.resolved && thread.comments.some((c) => !c.deleted))
+      requireThat(targets.has(region), "Keep the commented object " + region + " or resolve its thread first.");
+  }
+  if (next.sketch) {
+    const nodes = new Set(next.explanation.nodes?.map((n) => n.id));
+    for (const id of Object.keys(next.sketch.offsets)) requireThat(nodes.has(id), "Unknown node " + id + ".");
+  }
+  if (before.explanation) {
+    for (const kind of ["nodes", "edges", "charts"] as const) {
+      const ids = new Set(next.explanation[kind]?.map((row) => row.id));
+      for (const item of before.explanation[kind] ?? [])
+        requireThat(!targets.has(item.id) || ids.has(item.id), "Use a fresh ID for a different kind of object.");
+    }
+  }
+}
+
 // Only the authenticated browser can enter this path. The agent can append but never replace a design or approve one.
 export function edit(db: Store, p: Project, seq: number, op: Operation) {
   requireThat(p.seq === seq, "The board changed in another window. Review the latest version and retry.", 409);
   if (op.action === "undo" || op.action === "redo") return restore(db, p, op.action);
+  if (p.kind === "explain") {
+    requireThat(
+      op.action === "patch" &&
+        Object.keys(op.changes).every((k) => ["explanation", "draftThreads", "sketch"].includes(k)),
+      "Use the Explain board controls.",
+    );
+    const next = apply(p, op.changes);
+    checkExplanation(p, next);
+    record(db, p, next, op);
+    return db.save(next);
+  }
   const before = p;
   const save = (next: Project) => {
     record(db, before, next, op);
@@ -35,6 +67,7 @@ export function edit(db: Store, p: Project, seq: number, op: Operation) {
   };
   const names = namesOf(p);
   if (op.action === "patch") {
+    requireThat(!op.changes.sketch && !op.changes.explanation, "Choose an Explain board.");
     const next = apply(p, op.changes);
     const d = next.design;
     if (op.changes.canvas)
@@ -199,6 +232,7 @@ export function validateLayout(items: Placement[], library: ReadonlyMap<string, 
 }
 
 export function publish(db: Store, p: Project, input: Batch) {
+  requireThat(p.kind !== "explain", "Use kiln_explain for explanations.");
   const digest = hash(JSON.stringify(input));
   const existing = db.db
     .prepare("SELECT hash,response FROM batches WHERE board=? AND batch=?")
@@ -394,6 +428,19 @@ export function publish(db: Store, p: Project, input: Batch) {
   return result;
 }
 
+// A question can arrive on a different artboard while a review is pending.
+export function openQuestions(p: Project) {
+  const current = keyOf(p.design);
+  return Object.entries({ ...p.notes, [current]: p.draftThreads }).flatMap(([designKey, threads]) =>
+    Object.entries(threads).flatMap(([region, t]) => {
+      const last = t.comments.at(-1);
+      return last && !last.deleted && !last.author.id.startsWith("agent-") && !t.resolved
+        ? [{ designKey, region, commentId: last.id, target: t.anchor?.region ?? region, question: last.body }]
+        : [];
+    }),
+  );
+}
+
 // The owner can move on while an agent is still working on the requested layout.
 export function feedback(p: Project) {
   const active = pending(p) ? p.task : undefined;
@@ -402,6 +449,7 @@ export function feedback(p: Project) {
   const threads = key === keyOf(p.design) ? p.draftThreads : (p.notes[key] ?? active?.threads ?? {});
   return {
     seq: p.seq,
+    questions: openQuestions(p),
     approved: p.approved,
     finals: finalIds(p),
     selected: p.pick,
@@ -427,6 +475,9 @@ export function context(p: Project) {
     seq: p.seq,
     project: p.name,
     screen: p.screen,
+    kind: p.kind,
+    explanation: p.explanation,
+    sketch: p.sketch,
     sdk,
     defaultTheme: p.defaultTheme,
     overrides: p.overrides,

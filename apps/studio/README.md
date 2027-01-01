@@ -1,6 +1,6 @@
 # Kiln Studio
 
-Studio is a private web app for trying layouts with your existing coding agent. The SDK and its [public documentation](https://kiln.sidemaxx.ing/) work without a Studio account.
+Studio is a private web app for reviewing layouts and exploring diagrams and charts with your coding agent. The SDK and its [public documentation](https://kiln.sidemaxx.ing/) work without a Studio account.
 
 ## Choose a starting point
 
@@ -23,7 +23,48 @@ Ask your project agent to show a design in Kiln. Follow the private link it retu
 
 For example, “Show eight ways to review subscription revenue. Reuse the same numbers. Include a chart-first view, a renewals table and a report. Wait for my review before changing files.”
 
-Use pins on the canvas for feedback or open **Design request** from your avatar. Your existing project thread is the conversation. Studio has no model credentials or repository access. Manual starters are optional under **Projects → avatar → New project**.
+Use pins on the canvas for feedback and follow-up questions. Open **Design request** from your avatar to ask your project agent for a revision. Manual starters are available under **Projects → avatar → New project**.
+
+## Explain a diagram or chart
+
+Choose **Create an explanation** in the empty inbox, or select **Explain · Diagrams and charts** under **New project** or **New board**. The starter shows a cache. Under **Agent input**, change the hit rate to 95%. The paths update together and the weighted response time drops from 96 ms to 39 ms. The JSON editor lets you replace the whole example.
+
+- Click a node, arrow, chart title, bar or point to ask a question. You can also tab to it and press Enter. Press Enter in the composer to send or Shift+Enter for a new line. Keep asking in the same popup. Click the checkmark to resolve a thread and select the object again to reopen it.
+- Choose **V** and drag a node or move a focused node with the arrow keys. Pan with **H**, sketch with **P**, or choose **Ask** with **C**. Pinch or use Ctrl/Command and the wheel to zoom. Press **0** to fit the drawing. Undo and redo work across reloads.
+- Ask your connected project agent to call `kiln_project` with `guide: true`, adapt `explainExample` and pass it to `kiln_explain`. Studio arranges the objects. For example, this input publishes a flow and a chart together.
+
+```json
+{
+  "batch": "orders-v1",
+  "explanation": {
+    "title": "How do orders reach the warehouse?",
+    "caption": "Example data",
+    "nodes": [
+      { "id": "shop", "label": "Shop", "icon": "browser" },
+      { "id": "warehouse", "label": "Warehouse", "icon": "box" }
+    ],
+    "edges": [{ "id": "send", "from": "shop", "to": "warehouse", "label": "Send order" }],
+    "charts": [{
+      "id": "volume", "title": "Orders sent", "type": "line",
+      "points": [
+        { "id": "mon", "label": "Monday", "value": 85 },
+        { "id": "tue", "label": "Tuesday", "value": 114 }
+      ]
+    }]
+  }
+}
+```
+
+Provide nodes, charts, or both. Charts accept `bar` and `line` with an optional `unit`. Set a `weight` on every point to compute a weighted mean. A weighted point can name an `edge` to show its percentage on the diagram. Use unique IDs across the entire drawing. To revise, get the latest `board` and `seq` from `kiln_board`, then submit both with a fresh batch and the complete explanation. Retain IDs for the same objects. Resolve open questions before removing their objects.
+
+## Replies inside pins
+
+Each new comment on a design or explanation asks the available assistant for a reply in that pin. Studio supplies the current diagram and chart data or the selected design section and controls, plus up to 12 recent messages from that thread. The assistant cannot access the repository or edit a board. A failed request leaves the question saved. Choose **Retry reply** to try again.
+
+- Local Studio and the combined dev server use the Mac's on-device model when Apple Intelligence, Foundation Models and Swift are available. It uses a shorter context window.
+- To use an OpenAI-compatible chat endpoint, set `STUDIO_CHAT_URL` to the full chat completions URL and `STUDIO_CHAT_MODEL` to the model ID before starting Studio. Optionally set `STUDIO_CHAT_KEY` on the server. This endpoint takes priority and receives the context above. Set `STUDIO_CHAT_DISABLED=1` to disable automatic replies locally.
+- The hosted Worker uses Cloudflare Workers AI when its AI binding is present.
+- Without an automatic assistant, a connected project agent can answer using `kiln_reply`. It must be actively checking for feedback. **Copy prompt** gives you a message to resume a paused agent. The agent can use `kiln_wait_for_review` to listen for follow-ups and `kiln_board` to check which questions still need answers.
 
 ## Local T3 Code connection
 
@@ -71,7 +112,8 @@ Press **C** or choose the comment tool, then click the design where the feedback
 
 | Tool | Purpose |
 | --- | --- |
-| `kiln_project` | List the project's boards, active request IDs, themes and SDK version. Set `guide: true` to get a ready-to-use `kiln_present` example. |
+| `kiln_project` | List the project's boards, active request IDs, themes and SDK version. Set `guide: true` to get examples for `kiln_present` and `kiln_explain`. |
+| `kiln_explain` | Create or update a diagram or chart from structured data. Share the private URL. |
 | `kiln_present` | Publish a new review with a screen name, batch key, sections and one to eight directions. Returns a private URL. Identical retries reuse the board. |
 | `kiln_create_board` | Start a separate screen in the connected project. |
 | `kiln_board` | Read selections, controls, locks, feedback and section IDs. Set `guide: true` for a sample submission. Pass `layout` for an original. |
@@ -80,14 +122,14 @@ Press **C** or choose the comment tool, then click the design where the feedback
 | `kiln_wait_for_review` | Pass the last board sequence as `after`. The response includes open notes, references, the current request and approval. |
 | `kiln_request_status` | Acknowledge a request with optional planned layout names, or explain a failure. |
 | `kiln_report_issue` | Show an unpublished direction's error. Publishing that name clears the issue. |
-| `kiln_reply` | Reply to an existing thread at a specific board sequence number. |
+| `kiln_reply` | Answer in the original popup. Pass `board`, `seq`, `body` and the `designKey`, `region` and `commentId` from `review.questions`. |
 | `kiln_handoff` | Read an approved artifact. Use an ID from `parts` for a specific `part`. Pin the revision and append the returned source chunks using `next` as `start` until `next` is null. |
 
 ## Publishing a design
 
 Start with `kiln_project({ guide: true })`. This read works before there are boards. Adapt the returned `example` to your task, choose a fresh batch key and pass it to `kiln_present`. The example compares a stacked inventory screen with a split layout using the same records. Share the returned URL. For revisions, call `kiln_board` with the returned board ID and `guide: true`, then use `kiln_publish` to append alternatives.
 
-If a client still lists only nine tools after an upgrade, refresh its MCP tool list or reconnect it. Both `kiln_present` and `kiln_publish` should appear. Existing project tokens work after the upgrade.
+If a client is missing `kiln_explain` after an upgrade, refresh its MCP tool list or reconnect it. Existing project tokens work after the upgrade.
 
 The [schema](server/schema.ts) describes the allowed sections and placements. The [renderer](src/Screen.tsx) uses Kiln components and blocks. The [subscription starter](server/subscriptions.ts) shows a complete eight-layout batch.
 

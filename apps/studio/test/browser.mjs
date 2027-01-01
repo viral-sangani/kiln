@@ -6,6 +6,20 @@ import { studio } from "../server/http.ts";
 import { approved, connect, call, example } from "./helpers.mjs";
 const invitation = randomUUID();
 const server = studio(":memory:", undefined, true, {
+  assistant: {
+    name: "Studio AI",
+    async run(messages) {
+      const turn = messages.at(-1).content;
+      if (
+        turn === "And the extra time?" &&
+        messages.some((m) => m.role === "assistant" && m.content === "A miss fetches from origin.")
+      )
+        return "The extra trip takes 380 ms.";
+      if (turn === "Why slower?" && messages[1].content.includes('"target":"slow"'))
+        return "A miss fetches from origin.";
+      return "I see your comment.";
+    },
+  },
   inviteDigest: createHash("sha256").update(invitation).digest("hex"),
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -326,6 +340,7 @@ try {
   const withPin = await synced((m) => m.review.notes.length === 1);
   const first = withPin.review.notes[0];
   assert.ok(Math.abs(first.anchor.x - 0.5) < 0.02 && Math.abs(first.anchor.y - 0.5) < 0.02);
+  await until("document.querySelector('[data-thread]')?.innerText.includes('I see your comment.')");
   await shot("pin");
   await audit("Comment pin");
   await click("Request revision");
@@ -397,6 +412,90 @@ try {
   await until(`document.querySelector('[data-project="${board}"]')?.innerText.includes("open comment")`);
   await click("Cedar");
   await tab("canvas");
+  const guide = await call(client, "kiln_project", { guide: true });
+  const explained = await call(client, "kiln_explain", guide.explainExample);
+  await run((url) => (location.href = url), explained.url);
+  await until("!!document.querySelector('[data-object=slow]')");
+  await shot("explain");
+  await audit("Explain board");
+  const objectPoint = async (id) =>
+    run((id) => {
+      const rect = document.querySelector('[data-object="' + id + '"]').getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    }, id);
+  await click("Ask");
+  await mouse(await objectPoint("slow"));
+  await until("!!document.querySelector('[data-thread] textarea')");
+  await until("document.activeElement.matches('[data-thread] textarea')");
+  await typeText("[data-thread] textarea", "Why slower?");
+  await click("Send");
+  await until("document.querySelector('[data-thread]')?.innerText.includes('A miss fetches from origin.')");
+  await typeText("[data-thread] textarea", "And the extra time?");
+  await click("Send");
+  await until("document.querySelector('[data-thread]')?.innerText.includes('The extra trip takes 380 ms.')");
+  await shot("explain-conversation");
+  const fitsPopup = async () =>
+    assert.ok(
+      await evaluate(`(() => {
+    const panel = document.querySelector("[data-thread]").closest("[data-popover-panel]").getBoundingClientRect();
+    return panel.left>=0 && panel.right<=innerWidth && panel.top>=0 && panel.bottom<=innerHeight;
+  })()`),
+      "The full conversation popup must stay on screen as replies arrive.",
+    );
+  await fitsPopup();
+  await audit("Explain conversation");
+  const updated = await call(client, "kiln_board", { board: explained.board });
+  assert.equal(updated.threads.slow.comments.length, 4);
+  assert.equal(updated.review.questions.length, 0);
+  await click("Close comment");
+  await click("Agent input");
+  await until("!!document.querySelector('dialog input[type=number]')");
+  await run(() => {
+    const el = document.querySelector("dialog input[type=number]");
+    el.focus();
+    el.select();
+  });
+  await send("Input.insertText", { text: "95" });
+  await click("Update board");
+  await until(
+    "document.querySelector('[data-object=hit]')?.textContent.includes('95%') && document.querySelector('[data-object=time]')?.textContent.includes('39 ms')",
+  );
+  assert.ok(await evaluate("!!document.querySelector('[data-pin=slow]')"));
+  await click("Draw (P)");
+  const ink = await objectPoint("cache");
+  await mouse(ink, { x: ink.x + 45, y: ink.y + 30 });
+  await until(
+    "document.querySelector('.explain-scene polyline') && !document.querySelector('[aria-label=Undo]').disabled",
+  );
+  await click("Undo");
+  await until("!document.querySelector('.explain-scene polyline')");
+  await click("Select or move (V)");
+  const beforeNode = await objectPoint("browser");
+  await mouse(beforeNode, { x: beforeNode.x + 35, y: beforeNode.y + 12 });
+  await until("!document.querySelector('[aria-label=Undo]').disabled");
+  await loadPage();
+  await until("!!document.querySelector('[data-object=browser]')");
+  await wait(250);
+  assert.ok((await objectPoint("browser")).x > beforeNode.x + 8);
+  await click("Undo");
+  await width(390);
+  await shot("explain-phone");
+  await click("Workspace menu");
+  await click("Dark mode");
+  await shot("explain-phone-dark");
+  await css("[data-pin=slow]");
+  await until("document.querySelector('[data-thread]')?.innerText.includes('The extra trip takes 380 ms.')");
+  assert.equal(await evaluate("document.querySelector('[data-messages]').tabIndex"), 0);
+  await shot("explain-popup-phone-dark");
+  await fitsPopup();
+  await audit("Phone explanation in dark mode");
+  await click("Resolve comment");
+  await until("!document.querySelector('[data-pin=slow]')");
+  await click("Workspace menu");
+  await click("Light mode");
+  await width(1440);
+  await run((url) => (location.href = url), reviewUrl);
+  await until("document.querySelectorAll('[data-frame]').length===9");
   await click("Workspace menu");
   await click("Project agent");
   const status = "dialog [data-agent-status]";

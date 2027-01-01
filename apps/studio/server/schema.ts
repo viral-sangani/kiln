@@ -18,12 +18,110 @@ const piece = z.enum(["Button", "Input", "Badge"]);
 const choice = z.strictObject({ label: z.string().trim().min(1).max(64), choice: z.int().min(0).max(7) });
 export const elements = z.strictObject({ Button: choice, Input: choice, Badge: choice });
 export const client = z.enum(["T3 Code", "Claude Code", "Codex", "Other MCP client"]);
+const tone = z.enum(["blue", "green", "violet", "orange", "gold"]).optional();
+const object = { id, tone };
+const node = z.strictObject({
+  ...object,
+  label: label.max(48),
+  icon: z
+    .enum([
+      "browser",
+      "server",
+      "database",
+      "bolt",
+      "cloud",
+      "person",
+      "file",
+      "box",
+      "code",
+      "mail",
+      "lock",
+      "cpu",
+    ])
+    .optional(),
+});
+const edge = z.strictObject({ ...object, from: id, to: id, label: label.max(36).optional() });
+const point = z.strictObject({
+  ...object,
+  label: label.max(40),
+  value: z.number().min(-1e12).max(1e12),
+  edge: id.optional().describe("Show the point's share of chart weight on this diagram edge."),
+  weight: z
+    .number()
+    .min(0)
+    .max(1e12)
+    .optional()
+    .describe("Supply weights for every point to show a weighted average."),
+});
+export const explanation = z
+  .strictObject({
+    title: label,
+    caption: label.optional(),
+    nodes: z.array(node).min(1).max(40).optional(),
+    edges: z.array(edge).max(72).optional(),
+    charts: z
+      .array(
+        z.strictObject({
+          id,
+          title: label,
+          type: z.enum(["bar", "line"]),
+          unit: label.max(12).optional(),
+          points: z.array(point).min(1).max(32),
+        }),
+      )
+      .min(1)
+      .max(6)
+      .optional(),
+  })
+  .superRefine((doc, ctx) => {
+    const problem = (message: string) => ctx.addIssue({ code: "custom", message });
+    if (!doc.nodes && !doc.charts) problem("Supply nodes, charts or both.");
+    const nodes = new Set(doc.nodes?.map((n) => n.id));
+    const seen = new Set<string>();
+    for (const item of [
+      ...(doc.nodes ?? []),
+      ...(doc.edges ?? []),
+      ...(doc.charts ?? []).flatMap((c) => [c, ...c.points]),
+    ]) {
+      if (seen.has(item.id)) problem("Duplicate object id " + item.id);
+      seen.add(item.id);
+    }
+    for (const e of doc.edges ?? []) {
+      if (!nodes.has(e.from) || !nodes.has(e.to) || e.from === e.to)
+        problem("Connect two different nodes for " + e.id);
+    }
+    const links = new Set<string>();
+    for (const chart of doc.charts ?? []) {
+      for (const p of chart.points)
+        if (p.edge) {
+          if (links.has(p.edge) || p.weight === undefined || !doc.edges?.some((e) => e.id === p.edge))
+            problem("Link a weighted point to a unique, existing edge.");
+          links.add(p.edge);
+        }
+      if (chart.type === "line" && chart.points.length < 2) problem("A line needs at least two points.");
+      if (
+        chart.points.some((p) => p.weight !== undefined) &&
+        (chart.points.some((p) => p.weight === undefined) || !chart.points.some((p) => p.weight))
+      )
+        problem("Supply all weights and at least one positive weight.");
+    }
+  });
+export type Explanation = z.infer<typeof explanation>;
+const coord = z.number().min(-100000).max(100000);
+const sketch = z.strictObject({
+  offsets: z.record(id, z.strictObject({ x: coord, y: coord })),
+  strokes: z.array(z.array(z.array(coord).length(2)).min(1).max(800)).max(100),
+  vertical: z.boolean(),
+});
+export type Sketch = z.infer<typeof sketch>;
+
 export const board = z.strictObject({
   name: label,
-  kind: z.enum(["agent", "folio", "coast", "buttons", "subscriptions"]),
+  kind: z.enum(["agent", "folio", "coast", "buttons", "subscriptions", "explain"]),
   screen: label,
   theme,
   projectId: z.uuid().optional(),
+  explanation: explanation.optional(),
 });
 const comment = (depth: number): z.ZodType<CommentThreadComment> =>
   z.strictObject({
@@ -86,6 +184,8 @@ export const changes = z
     kept: indices,
     canvas: z.record(z.string().regex(/^(?:[0-9]|[1-8][0-9]|9[0-5])$/), position),
     draftThreads: threads,
+    sketch,
+    explanation,
     locks: z.array(piece).max(3),
     agent: client,
     request: z.string().max(4000),

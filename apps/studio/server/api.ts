@@ -1,3 +1,4 @@
+import { answer, question, type Assistant } from "./answers.ts";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { hash, type Store, requireThat, Problem } from "./store.ts";
@@ -12,6 +13,7 @@ export type Options = {
   registration: boolean;
   ip: string;
   inviteDigest?: string;
+  assistant?: Assistant;
 };
 export const MAX_BODY = 512 * 1024;
 const noStore = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -27,7 +29,15 @@ export function failure(error: unknown) {
     );
   if (error instanceof z.ZodError) {
     const issue = error.issues[0];
-    return send({ error: issue.path.join(".") + " " + issue.message }, 400);
+    const path = issue.path.join(".");
+    if (path.startsWith("operation.changes.explanation")) {
+      const field = issue.path
+        .slice(3)
+        .map((k) => (typeof k === "number" ? "[" + k + "]" : "." + String(k)))
+        .join("");
+      return send({ error: "Check " + (field.slice(1) || "the board data") + ". " + issue.message }, 400);
+    }
+    return send({ error: path + " " + issue.message }, 400);
   }
   console.error(error);
   return send({ error: "Studio could not complete the request." }, 500);
@@ -119,7 +129,7 @@ export async function handle(db: Store, request: Request, options: Options): Pro
     if (!post && path === "/api/workspace") {
       const { data, etag } = db.workspace(user, request.headers.get("if-none-match") ?? undefined);
       if (!data) return new Response(null, { status: 304, headers: { ...noStore, etag } });
-      return send(data, 200, { etag });
+      return send({ ...data, assistant: options.assistant?.name }, 200, { etag });
     }
     // Remote clients can pair before any boards exist. Each new connection
     // starts in its own scope and cannot see the owner's other designs.
@@ -153,6 +163,7 @@ export async function handle(db: Store, request: Request, options: Options): Pro
       return send(
         db.transaction(() => {
           const form = board.parse(value);
+          requireThat(!form.explanation || form.kind === "explain", "Choose an Explain board.");
           const p = db.create(user.id, form);
           if (form.kind === "buttons") publish(db, p, buttonStudy(p.key));
           if (form.kind === "subscriptions") publish(db, p, subscriptions(p.key));
@@ -160,9 +171,13 @@ export async function handle(db: Store, request: Request, options: Options): Pro
         }),
         201,
       );
-    const match = path.match(/^\/api\/boards\/([\w-]+)(?:\/(grant|revoke|handoff)(?:\/(\d+))?)?$/);
+    const match = path.match(/^\/api\/boards\/([\w-]+)(?:\/(grant|revoke|handoff|answer)(?:\/(\d+))?)?$/);
     requireThat(match, "Route not found.", 404);
     const [, key, action, id] = match;
+    if (post && action === "answer" && !id) {
+      requireThat(options.assistant, "No assistant configured. Ask your project agent.", 503);
+      return send(await answer(db, user.id, key, question.parse(value), options.assistant));
+    }
     const response = db.transaction(() => {
       const p = db.owned(user.id, key);
       if (!post && action === "handoff" && id) {

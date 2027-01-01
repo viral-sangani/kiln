@@ -90,7 +90,7 @@ export function useWorkspace() {
       return Promise.resolve(false);
     }
     if (!sequences.current.has(key)) sequences.current.set(key, p.seq);
-    if (op.action === "patch") replace(apply(p, op.changes as Changes));
+    if (op.action === "patch" && !op.changes.explanation) replace(apply(p, op.changes as Changes));
     ++clock.current;
     // A failed write can leave an optimistic view in memory. On reconnect force the
     // authoritative document even if its sequence has not changed.

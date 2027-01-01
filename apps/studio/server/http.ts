@@ -38,7 +38,7 @@ export function studio(
   file: string,
   origin?: string,
   registration = true,
-  settings: Pick<Options, "inviteDigest"> = {},
+  settings: Pick<Options, "inviteDigest" | "assistant"> = {},
 ) {
   const { serve, close } = studioHandler(file, origin, registration, settings);
   return createServer(serve).on("close", close);
@@ -48,7 +48,7 @@ export function studioHandler(
   file: string,
   origin?: string,
   registration = true,
-  settings: Pick<Options, "inviteDigest"> = {},
+  settings: Pick<Options, "inviteDigest" | "assistant"> = {},
 ) {
   const publicUrl = origin ? new URL(origin) : null;
   if (publicUrl && (publicUrl.protocol !== "https:" || publicUrl.origin !== origin))

@@ -2,7 +2,9 @@ import type { CommentThreadComment } from "@kilnui/react/porcelain";
 import type { Design, Piece } from "./Pieces";
 import type { Section, Placement } from "./Screen";
 
-export type Kind = "folio" | "coast" | "agent";
+import type { Explanation, Sketch } from "../server/schema.ts";
+import { sample } from "./explanation.ts";
+export type Kind = "folio" | "coast" | "agent" | "explain";
 export type Device = "desktop" | "mobile";
 export type User = { id: string; name: string; email: string };
 export type Access = { id: string; client: string; used: number | null };
@@ -49,6 +51,8 @@ export type CanvasPosition = { x: number; y: number; group?: string };
 export type Project = {
   history?: { undo: boolean; redo: boolean };
   canvas?: Record<string, CanvasPosition>;
+  explanation?: Explanation;
+  sketch?: Sketch;
   finals?: Record<number, number>;
   key: string;
   projectId: string;
@@ -76,6 +80,7 @@ export type Project = {
   issues: { name: string; message: string }[];
 };
 export type WorkspaceData = {
+  assistant?: string;
   updated: Record<string, number>;
   user: User;
   boards: Project[];
@@ -84,6 +89,7 @@ export type WorkspaceData = {
 export type NewBoard = {
   name: string;
   kind: Kind | "buttons" | "subscriptions";
+  explanation?: Explanation;
   theme: string;
   screen: string;
   projectId?: string;
@@ -101,6 +107,7 @@ export const layouts: Record<Kind, string[]> = {
   ],
   coast: ["First light", "Island", "Manifesto", "Panorama", "The journal", "After dark", "Centered", "Diptych"],
   agent: [],
+  explain: ["Explanation"],
 };
 export const namesOf = (p: Project) => [...layouts[p.kind], ...p.directions.map((d) => d.name)];
 const original = (p: Project, index: number): Direction | undefined =>
@@ -117,7 +124,7 @@ export const direction = (p: Project, index: number): Direction | undefined => {
 export const letter = (i: number): string =>
   (i >= 26 ? letter(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + (i % 26));
 export const fallback = (kind: Kind, i: number) =>
-  i >= layouts[kind].length ? i : kind === "coast" ? 8 : i === 1 ? 0 : 1;
+  kind === "explain" || i >= layouts[kind].length ? i : kind === "coast" ? 8 : i === 1 ? 0 : 1;
 export const keyOf = (d: Design) =>
   d.primary +
   "-" +
@@ -189,6 +196,7 @@ export function makeBoard(key: string, values: NewBoard): Project {
     name,
     kind,
     screen,
+    ...(kind === "explain" ? { explanation: values.explanation ?? sample } : {}),
     design: {
       project: name,
       primary: 0,
@@ -219,6 +227,8 @@ export type Changes = Partial<
   Pick<
     Project,
     | "canvas"
+    | "explanation"
+    | "sketch"
     | "defaultTheme"
     | "pick"
     | "kept"

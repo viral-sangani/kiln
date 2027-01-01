@@ -83,7 +83,17 @@ export function Auth({
   );
 }
 
-export function Welcome({ connect, logout, name }: { connect: () => void; logout: () => void; name: string }) {
+export function Welcome({
+  connect,
+  logout,
+  name,
+  start,
+}: {
+  start: () => void;
+  connect: () => void;
+  logout: () => void;
+  name: string;
+}) {
   return (
     <main className="canvas flex min-h-0 flex-1 flex-col">
       <header className="flex items-center gap-3 border-b border-line-soft bg-panel px-4 py-3">
@@ -99,8 +109,10 @@ export function Welcome({ connect, logout, name }: { connect: () => void; logout
       <div className="grid flex-1 place-items-center p-6">
         <EmptyState
           title="Waiting for your first review"
-          description="Ask your agent to show a design in Kiln. It will open here automatically."
-        />
+          description="Ask your agent to show a design or explanation in Kiln, or start a board yourself."
+        >
+          <Button onClick={start}>Create an explanation</Button>
+        </EmptyState>
       </div>
     </main>
   );
