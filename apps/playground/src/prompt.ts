@@ -48,7 +48,7 @@ Work out the job, data, interaction and constraints. Search for those in a few s
 Use the first of these you can:
 
 1. In projects with node_modules/@kilnui/react, use the installed CLI (\`pnpm exec kiln\`, \`npx --no -- kiln\`, \`yarn kiln\` or \`bun run kiln\`), or read its llms.txt and catalog/${id}/README.md. Follow that index to the shared or theme-specific API page.
-2. With Node, the newest release's CLI, without installing it: \`npx -y ${LATEST}\` followed by the command.
+2. With Node, the newest release's CLI, without installing it: \`npx -y ${LATEST}\` followed by the command. With npm 12, add \`--allow-remote=root\` after \`npx -y\` for this download and the install command below.
 3. On the web, read ${SITE}/llms.txt and ${SITE}/catalog/${id}/<slug>.md.
 4. None of these: shortlist from the inventory below, then ask me to paste the page of your first choice.
 

@@ -639,6 +639,14 @@ describe("kiln CLI", () => {
       expect(pkg.files).toContain("renamed.json");
       expect(Array.isArray(JSON.parse(readFileSync(join(PKG, "renamed.json"), "utf8")))).toBe(true);
     });
+
+    it("never redirects a current catalog slug to a replacement", () => {
+      const renamed = JSON.parse(readFileSync(join(PKG, "renamed.json"), "utf8")) as { from: string }[];
+      const { items } = JSON.parse(readFileSync(join(PKG, "catalog/catalog.json"), "utf8")) as { items: Item[] };
+      // Markdown links use the slug alone, even if the component changed categories.
+      const live = new Set(items.map((item) => item.slug));
+      expect(renamed.filter(({ from }) => live.has(from.split("/")[1]!))).toEqual([]);
+    });
   });
 
   it("knows the repo it belongs to", () => {

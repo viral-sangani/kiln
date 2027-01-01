@@ -180,7 +180,10 @@ function Install({ theme }: { theme: ThemeDemos }) {
           <span className="sr-only">(opens in a new tab)</span>
         </a>
       </div>
-      <p className="mt-2 text-label leading-5 text-ink-muted">Run the install command in your project root. Requires React 19 and Tailwind CSS 4.</p>
+      <p className="mt-2 text-label leading-5 text-ink-muted">
+        Run the install command in your project root. Requires React 19 and Tailwind CSS 4.
+        {" "}With npm 12, add <code>--allow-remote=root</code> after <code>npx -y</code> to allow the GitHub release download.
+      </p>
       <ol className="mt-4 flex flex-col gap-3">
         {steps.map((step, i) => (
           <li key={step.command} className="rounded-panel bg-panel p-1.5 shadow-resting">

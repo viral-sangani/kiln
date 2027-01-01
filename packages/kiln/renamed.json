@@ -18,7 +18,6 @@
   {"from":"blocks/parts","name":"Panel, Delta, Sparkline","to":"data-display/card","how":"Use <Card> for a titled panel, <StatCard> for a figure with its change, and the Sparkline chart."},
   {"from":"text-entry/time-input","name":"TimeInput","to":"date-time/time-picker","how":"Use <TimePicker typeable>: the same hour and minute boxes, with the picker's list as the suggestions."},
   {"from":"choice/morph-select","name":"MorphSelect","to":"choice/select","how":"Use <Select opening=\"morph\">: the same props, plus Select's hint, error, sizes and labels. Its options' meta and keywords carry over."},
-  {"from":"actions/action-bar","name":"ActionBar","to":"actions/toolbar","how":"Use <Toolbar reveal=\"hover\" variant=\"floating\">; an item's onClick is onSelect, activeId is the item's pressed, and onAction gets the id."},
   {"from":"actions/expanding-button-group","name":"ExpandingButtonGroup","to":"actions/toolbar","how":"Use <Toolbar reveal=\"one\" variant=\"outline\">; defaultExpanded is restingId."},
   {"from":"actions/floating-button-group","name":"FloatingButtonGroup","to":"actions/toolbar","how":"Use <Toolbar shape=\"rounded\">; tooltipPlacement is tooltipSide."},
   {"from":"actions/bookmark-button","name":"BookmarkButton","to":"actions/icon-toggle","how":"Use <IconToggle icon=\"bookmark\" showLabel>; saved is pressed, savedLabel is pressedLabel."},

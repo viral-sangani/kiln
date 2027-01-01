@@ -19,6 +19,8 @@ In the root of a React 19 project:
 npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install porcelain
 ```
 
+With npm 12, add `--allow-remote=root` after `npx -y` to allow the GitHub release download for this command.
+
 It installs Kiln with your package manager (npm, pnpm, Yarn or Bun), pinned to that release's address in your lockfile, and:
 
 - adds `motion` and `lucide-react` if your project lacks them, because your code imports them alongside Kiln;

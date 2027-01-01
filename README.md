@@ -19,6 +19,8 @@ In the root of a React 19 project:
 npx -y https://github.com/viral-sangani/kiln/releases/latest/download/kiln-ui.tgz install porcelain
 ```
 
+With npm 12, add `--allow-remote=root` after `npx -y` to allow the GitHub release download for this command.
+
 It installs Kiln with your package manager, pinned to that release, sets up Tailwind CSS 4 if a Vite or Next.js app lacks it, imports the theme's stylesheet, and tells your project's agents about Kiln in AGENTS.md. It is safe to run again, and explains what is missing when it can't go on. [packages/kiln/README.md](packages/kiln/README.md) has the details.
 
 ```tsx

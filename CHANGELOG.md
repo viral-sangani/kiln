@@ -2,6 +2,13 @@
 
 What changed in each release of Kiln, newest first. What has changed since the last release is in [.changes/](.changes/), one file per area, until the next release gathers it here (`node scripts/changelog.mjs <version>`).
 
+## 0.3.1 (2027-01-01)
+
+### Fixed
+
+- Action bar now opens its own demo and API page in every theme. The CLI no longer reports it as removed.
+- The install instructions explain how to allow the GitHub release download on npm 12.
+
 ## 0.3.0 (2027-01-01)
 
 ### Breaking

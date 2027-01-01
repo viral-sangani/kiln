@@ -2,7 +2,7 @@
 
 > Kiln (`@kilnui/react`) is an open source (MIT) React component kit: ready-made components and page blocks, grouped in themes, built on React 19, Tailwind CSS v4 and Motion. A project uses one theme. Every theme files its components under the same categories and styles them with the same token vocabulary.
 
-Version 0.3.0. Generated from the source by scripts/catalog.mjs; do not edit by hand.
+Version 0.3.1. Generated from the source by scripts/catalog.mjs; do not edit by hand.
 
 ## Using it in a project
 
