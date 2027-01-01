@@ -91,4 +91,11 @@ export default [
     keywords: ["voice recorder", "audio message", "record button", "voice input", "dictation", "push to talk", "waveform recorder", "whatsapp voice note"],
     span: "normal",
   },
+  {
+    slug: "dot-waveform",
+    name: "Dot waveform",
+    origin: "original",
+    summary: "A voice level as rising and falling hills of dots, for a listening or dictation screen.",
+    keywords: ["audio visualizer", "voice visualizer", "listening", "sound wave", "equalizer", "dot matrix", "microphone level", "speech", "waveform"],
+  },
 ] satisfies DemoEntry[];

@@ -197,4 +197,11 @@ export default [
     keywords: ["more actions", "overflow menu", "kebab", "action group", "expandable buttons", "secondary actions"],
     span: "wide",
   },
+  {
+    slug: "action-bar",
+    name: "Action bar",
+    origin: "original",
+    summary: "A dark pill that states one live fact, like four apps being open, with the one button that changes it.",
+    keywords: ["bottom bar", "sticky action", "floating bar", "status bar", "lock all", "contextual bar", "snackbar action", "persistent banner"],
+  },
 ] satisfies DemoEntry[];

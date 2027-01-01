@@ -80,7 +80,21 @@
     "./glass/styles.css": "./dist/themes/glass/styles.css",
     "./glass/theme.json": "./dist/themes/glass/theme.json",
     "./catalog.json": "./catalog/catalog.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./bisque": {
+      "types": "./dist/themes/porcelain/index.d.ts",
+      "default": "./dist/themes/porcelain/index.js"
+    },
+    "./bisque/blocks": {
+      "types": "./dist/themes/porcelain/blocks/index.d.ts",
+      "default": "./dist/themes/porcelain/blocks/index.js"
+    },
+    "./bisque/components/*": {
+      "types": "./dist/themes/porcelain/components/*.d.ts",
+      "default": "./dist/themes/porcelain/components/*.js"
+    },
+    "./bisque/styles.css": "./dist/themes/bisque/styles.css",
+    "./bisque/theme.json": "./dist/themes/bisque/theme.json"
   },
   "engines": {
     "node": ">=20"

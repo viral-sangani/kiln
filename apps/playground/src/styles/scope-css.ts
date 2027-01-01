@@ -10,7 +10,7 @@ import postcss from "postcss";
  * files are: token blocks on :root and .dark, and rules hung off Kiln's utility classes.
  *
  *   :root { --kiln-page: ... }      ->  :is(<scope>) { ... }                   (the theme's token values)
- *   .dark { ... }                   ->  .dark :is(<scope>), :is(<scope>).dark { ... }
+ *   .dark { ... }                   ->  .dark :is(<scope>), :is(<scope>).dark, :is(<scope>) .dark { ... }
  *   .bg-float { ... }               ->  :where(<scope>) .bg-float, .bg-float:where(<scope>) { ... }
  *
  * :where() adds no specificity and at-rules (@layer, @media) are kept, so every rule keeps its place in the cascade:
@@ -45,7 +45,8 @@ export function scopeSelectors(list: string, scope: string, dark = ".dark"): str
   return splitList(list)
     .flatMap((sel) => {
       if (sel === ":root" || sel === "html") return [s];
-      if (sel === dark) return [`${dark} ${s}`, `${s}${dark}`];
+      // A preview can include its own dark surface, such as a payment card in a light phone screen.
+      if (sel === dark) return [`${dark} ${s}`, `${s}${dark}`, `${s} ${dark}`];
       if (sel.includes(":root")) return [sel.replaceAll(":root", s)];
       const inside = `:where(${scope}) ${sel}`;
       // The scope element itself can carry the class too (the stage is a bg-backdrop). Not after a pseudo-element.

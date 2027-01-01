@@ -48,8 +48,9 @@ Components come from `@kilnui/react/<theme>`, page sections from `@kilnui/react/
 | --- | --- | --- |
 | Porcelain | `@kilnui/react/porcelain` | Calm product UI: white panels on a warm page, hairline borders, soft shadows, one accent colour |
 | Liquid Glass | `@kilnui/react/glass` | Refracting controls, moving lenses and frosted panels |
+| Bisque | `@kilnui/react/bisque` | Flat white surfaces, near-black pill buttons, generous corners and a fired-clay orange accent |
 
-A project uses one theme. Both have the same component names and props. Switch the import path and stylesheet together. Liquid Glass needs one wrapper at the root of the app.
+A project uses one theme. All three have the same component names and props. Switch the import path and stylesheet together. Liquid Glass needs one wrapper at the root of the app.
 
 ```tsx
 import { GlassSurfaces } from "@kilnui/react/glass";

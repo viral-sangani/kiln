@@ -95,7 +95,7 @@ function themeParts(theme) {
   return { styles: [...styles], modules: [...modules] };
 }
 // Resolve manifest entries once per theme, not once for each of its hundreds of pages. Both addresses of the
-// overview need the skins' styles too. Its CSS-only samples have their own small stylesheet in Overview.tsx.
+// overview need the skins' styles too. Overview.tsx inlines the tokens for its CSS-only samples.
 const parts = new Map(server.THEME_IDS.map((id) => [id, themeParts(id)]));
 const sampleStyles = [...parts.values()].flatMap(({ styles, modules }) => modules.length ? styles : []);
 

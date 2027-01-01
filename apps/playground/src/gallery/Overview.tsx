@@ -1,7 +1,7 @@
 import { Button, Card, CopyButton, Switch } from "@kilnui/react/porcelain";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { Suspense } from "react";
-import "virtual:kiln-samples.css";
+import sampleStyles from "virtual:kiln-samples.css?inline";
 import { CATEGORIES, THEMES, type Demo, type ThemeDemos } from "../demos";
 import { installSteps, REPO } from "../install";
 import { FAILED_MESSAGE, useCopyPrompt } from "./CopyPrompt";
@@ -24,6 +24,8 @@ export function Overview({ theme }: { theme: ThemeDemos }) {
   const categories = CATEGORIES.filter((c) => demosIn(theme, c.id).length > 0);
   return (
     <>
+      {/* Keep the few tokens for the theme chooser with this page, including on first paint. */}
+      {sampleStyles && <style>{sampleStyles}</style>}
       <Hero theme={theme} />
 
       <section aria-labelledby="catalog-title">

@@ -48,4 +48,18 @@ export default [
     keywords: ["file tree", "resource tree", "drag and drop tree", "project explorer", "chat history sidebar", "folders", "sortable tree", "workspace files"],
     span: "normal",
   },
+  {
+    slug: "access-request",
+    name: "Access request",
+    origin: "original",
+    summary: "Choose which permissions to grant an assistant and how long access lasts.",
+    keywords: ["permissions", "oauth consent", "scopes", "app permissions", "connect app", "grant access", "permission sheet", "agent permissions", "authorize"],
+  },
+  {
+    slug: "action-log",
+    name: "Action log",
+    origin: "original",
+    summary: "What an assistant did on your behalf, newest first, with Undo on what can still be taken back.",
+    keywords: ["activity log", "undo", "audit log", "history", "agent history", "done today", "recent actions", "activity list"],
+  },
 ] satisfies DemoEntry[];

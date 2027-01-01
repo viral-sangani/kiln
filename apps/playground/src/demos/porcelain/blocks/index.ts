@@ -360,4 +360,11 @@ export default [
     keywords: ["admin dashboard", "SaaS dashboard", "KPI cards", "metrics overview", "compare periods", "reporting page", "sidebar layout", "newsletter stats", "data table"],
     span: "full",
   },
+  {
+    slug: "agent-home",
+    name: "Agent home",
+    origin: "original",
+    summary: "Connect apps, try a voice request, approve a simulated payment and undo recent actions on one mobile screen.",
+    keywords: ["mobile app", "phone screen", "ai assistant app", "agent permissions", "approve payment", "voice assistant", "app screen", "agent dashboard"],
+  },
 ] satisfies DemoEntry[];

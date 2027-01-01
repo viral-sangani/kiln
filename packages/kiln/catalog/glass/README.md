@@ -4,7 +4,7 @@ Glass controls and panels that refract the content behind them.
 
 Best for: consumer apps and media players; dashboards and widgets over imagery or colour; AI assistants and chat overlays; settings, control centres and floating toolbars; marketing pages that want depth and motion.
 
-267 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`.
+275 of its items are Porcelain's implementations, re-exported, with the same slugs, names, exports, props and examples. Switching a project between the two means changing the import path and the stylesheet, and adding or removing `<GlassSurfaces>`.
 
 ## Look
 
@@ -193,6 +193,7 @@ Buttons and other things you press to make something happen.
 - [Resend button](resend-button.md) (ResendButton) · recipe · Resend code: waits out a cooldown before it can send again, as on a sign-in screen.
 - [Back to top](back-to-top.md) (BackToTop) · recipe · A round scroll-to-top button with a progress ring that shows once the reader is partway down.
 - [Overflow actions](overflow-actions.md) (OverflowActions) · recipe · A few main actions as buttons, with the rest sliding out of a More button in the same row instead of a menu.
+- [Action bar](action-bar.md) (ActionBar) · recipe · A dark pill that states one live fact, like four apps being open, with the one button that changes it.
 
 ### Text entry
 
@@ -352,6 +353,8 @@ Showing data and people: tables and tree tables, filters, JSON, avatars, numbers
 - [Data grid](data-grid.md) (DataGrid) · primitive · A spreadsheet-like table that draws only the rows in view and loads more as you scroll, with editable cells, renamable, resizable and reorderable columns, and row and column menus; Data table is lighter for a page of records.
 - [Bracket](bracket.md) (Bracket) · recipe · A knockout tournament as columns of match cards you page through, or as a wheel around the final.
 - [Seat map](seat-map.md) (SeatMap) · recipe · A 3D aircraft cabin for choosing a seat for each passenger on a booking, with prices, taken seats and a total.
+- [Amount](amount.md) (Amount) · primitive · A sum of money set large, with a small raised currency symbol and quieter cents, in any currency and locale.
+- [Connection stack](connection-stack.md) (ConnectionStack) · recipe · Connected apps as overlapping cards in their own colours, each with its state and a Connect button.
 
 ### Charts
 
@@ -379,6 +382,7 @@ Charts for dashboards and reports: lines, bars, sparklines, donuts, gauges, funn
 - [Brush chart](brush-chart.md) (BrushChart) · recipe · A detail line chart over an overview of the whole series, with a window you drag or resize to zoom.
 - [Pixel chart](pixel-chart.md) (PixelChart) · recipe · Stacked columns drawn as a grid of small square pixels, with a crosshair, a tooltip per group and a total.
 - [Link graph](link-graph.md) (LinkGraph) · recipe · A network of nodes around a few hubs, such as stations on a rail map, with zoom, a 3D view, search, filters and a selection card.
+- [Dot tally](dot-tally.md) (DotTally) · primitive · A count out of a total as one dot per thing, with the newest in the accent, to sit beside a big number.
 
 ### AI chat
 
@@ -396,6 +400,7 @@ Pieces of AI chat and generation screens: the prompt box, messages, streaming te
 - [Message status](message-status.md) (MessageStatus) · recipe · The ticks under a chat message that go from sending to sent, delivered and read, with an optional word.
 - [Image generation](image-generation.md) (ImageGeneration) · recipe · A placeholder for an image a model is making, with a moving dot field, a status line and the prompt.
 - [Voice note](voice-note.md) (VoiceNote) · recipe · A mic button that springs open into a recording bar with a timer, a live waveform, discard and send, and folds back into the mic when you finish.
+- [Dot waveform](dot-waveform.md) (DotWaveform) · recipe · A voice level as rising and falling hills of dots, for a listening or dictation screen.
 
 ### AI agents
 
@@ -407,6 +412,8 @@ Pieces of AI agent screens: approvals, tool calls, file diffs, run activity, to-
 - [Agent activity](agent-activity.md) (AgentActivity) · recipe · What an AI agent is doing, step by step and as it happens, that folds into a one-line summary when the run ends.
 - [Todo list](todo-list.md) (TodoList) · recipe · An agent's plan as a checklist whose tasks move from to do to in progress to done, with a running count.
 - [AI sidebar](ai-sidebar.md) (AiSidebar) · recipe · A tree of an agent's projects, folders, files and bookmarks that you can drag into place, move with the keyboard, rename in place and act on from a row menu.
+- [Access request](access-request.md) (AccessRequest) · recipe · Choose which permissions to grant an assistant and how long access lasts.
+- [Action log](action-log.md) (ActionLog) · recipe · What an assistant did on your behalf, newest first, with Undo on what can still be taken back.
 
 ### Marketing
 
@@ -498,6 +505,7 @@ Whole page sections built from components: an app shell and sidebar, dashboard p
 - [Empty scenes](empty-scenes.md) (EmptyScenes) · block · One animated drawing for four empty states, no results, offline, caught up and not found, whose shapes morph as the scene or its action changes.
 - [Not found](not-found.md) (NotFound) · block · A 404 page with the code drawn five ways, scrambling, magnetic, spotlight, a fanned deck or a terminal, plus a title and ways back.
 - [Analytics dashboard](analytics-dashboard.md) (AnalyticsDashboard) · block · A reporting page from your daily numbers: a folding sidebar, a range control, metrics that pick what the chart draws against the period before, and a table of your rows with filters and search.
+- [Agent home](agent-home.md) (AgentHome) · block · Connect apps, try a voice request, approve a simulated payment and undo recent actions on one mobile screen.
 
 ## Sources
 

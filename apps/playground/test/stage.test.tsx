@@ -66,13 +66,13 @@ describe("scopeCss", () => {
     expect(scopeSelectors(".bg-float", "[s]")).toBe(":where([s]) .bg-float,\n.bg-float:where([s])");
     expect(scopeSelectors(".a::before", "[s]")).toBe(":where([s]) .a::before");
     expect(scopeSelectors(":root", "[s]")).toBe(":is([s])");
-    expect(scopeSelectors(".dark", "[s]")).toBe(".dark :is([s]),\n:is([s]).dark");
+    expect(scopeSelectors(".dark", "[s]")).toBe(".dark :is([s]),\n:is([s]).dark,\n:is([s]) .dark");
     expect(scopeSelectors('.x:is(.a, .b), [class*="bg-scrim/"]', "[s]").split(",\n")).toHaveLength(4);
   });
 
-  it("keeps the theme's Light and Dark apart: .dark values go only to stages under .dark", () => {
+  it("scopes dark tokens to the stage, including a dark panel inside a light stage", () => {
     const scoped = scopeCss(read("tokens.css"), scope);
-    for (const sel of selectorsOf(scoped).filter((s) => s.includes(".dark"))) expect(sel).toMatch(/^\.dark :is\(|\)\.dark$/);
+    for (const sel of selectorsOf(scoped).filter((s) => s.includes(".dark"))) expect(sel).toMatch(/^\.dark :is\(|\) ?\.dark$/);
   });
 
   it("paints no gradient behind Liquid Glass: a flat page, black in Dark, and a photograph for each mode behind its previews", () => {

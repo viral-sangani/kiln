@@ -255,4 +255,18 @@ export default [
     keywords: ["seat picker", "seat selection", "flight seats", "cabin map", "seating chart", "venue seats", "booking seats"],
     span: "full",
   },
+  {
+    slug: "amount",
+    name: "Amount",
+    origin: "original",
+    summary: "A sum of money set large, with a small raised currency symbol and quieter cents, in any currency and locale.",
+    keywords: ["price", "money", "currency", "big number", "payment amount", "price display", "total", "cents superscript"],
+  },
+  {
+    slug: "connection-stack",
+    name: "Connection stack",
+    origin: "original",
+    summary: "Connected apps as overlapping cards in their own colours, each with its state and a Connect button.",
+    keywords: ["integrations", "connected apps", "wallet cards", "stacked cards", "app list", "linked accounts", "card stack", "connectors"],
+  },
 ] satisfies DemoEntry[];

@@ -1,0 +1,16 @@
+/*
+ * Kiln · Bisque theme stylesheet. Import it once, right after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "@kilnui/react/bisque/styles.css";
+ *
+ * It brings Kiln's shared Tailwind mapping and dark variant (core/theme.css), Bisque's token values (tokens.css)
+ * and the few controls that need a token of their own (controls.css). The package exports point straight to Porcelain's
+ * modules, so Tailwind scans those (sources.mjs).
+ */
+
+@import "../../core/theme.css";
+@import "./tokens.css";
+@import "./controls.css";
+
+@config "../porcelain/sources.mjs";

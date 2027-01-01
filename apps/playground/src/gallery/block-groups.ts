@@ -54,7 +54,7 @@ export const BLOCK_GROUPS: readonly BlockGroup[] = [
     slugs: ["records-table", "task-table", "company-record", "contact-record", "designer-profile", "approval-with-history"],
   },
   { id: "calendars", label: "Calendars", slugs: ["planner-calendar", "appointment-calendar"] },
-  { id: "app", label: "App screens", slugs: ["chat-panel", "appearance-settings", "empty-scenes", "not-found"] },
+  { id: "app", label: "App screens", slugs: ["agent-home", "chat-panel", "appearance-settings", "empty-scenes", "not-found"] },
 ];
 
 export const DEFAULT_GROUP = "featured";

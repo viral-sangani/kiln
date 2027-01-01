@@ -1,0 +1,182 @@
+/*
+ * Kiln · Bisque tokens: the values of Kiln's token vocabulary for this theme.
+ *
+ * Flat and high contrast, for apps people hold in one hand: a white page, neutral grey groups instead of shadows,
+ * near-black pill controls, and one fired-clay orange for whatever is on, selected or in focus. Depth is kept for the
+ * layers that really float.
+ *
+ * Light is the default; a `dark` class on any ancestor (usually <html>) switches the subtree. Override any token in
+ * your own CSS after importing @kilnui/react/bisque/styles.css, or on any element to retheme only that subtree.
+ * Colours are OKLCH. `pnpm check:contrast --theme bisque` checks every pair the components use against WCAG 2.2 AA.
+ */
+
+:root {
+  /* Surfaces, back to front. White on white: a panel shows by its hairline on the page, and by its fill on the backdrop. */
+  --kiln-page: oklch(1 0 0); /* app background */
+  --kiln-backdrop: oklch(0.968 0.001 60); /* area behind a group of panels */
+  --kiln-panel: oklch(1 0 0); /* cards, fields, sheets */
+  --kiln-sheet: oklch(1 0 0); /* a card lying on other cards */
+  --kiln-float: oklch(1 0 0); /* menus and popovers that sit over a panel */
+  --kiln-inset: oklch(0.962 0.001 60); /* a grouped list or well inside a panel */
+  --kiln-tint: oklch(0.945 0.001 60); /* neutral control fill, hover wells */
+  --kiln-rail: oklch(0.92 0.002 60); /* tracks for bars, sliders, meters */
+  --kiln-rail-strong: oklch(0.85 0.003 60); /* off-state tracks, emphasised rails */
+
+  /* Ink (text and glyphs): almost black, with hardly any hue */
+  --kiln-ink: oklch(0.17 0.003 60);
+  --kiln-ink-muted: oklch(0.44 0.004 60); /* secondary text */
+  --kiln-ink-faint: oklch(0.51 0.004 60); /* hints and placeholders */
+
+  /* Lines */
+  --kiln-line: oklch(0.9 0.002 60); /* control outlines, dividers */
+  --kiln-line-soft: oklch(0.17 0.003 60 / 0.08); /* outline buttons, subtle separators */
+  --kiln-line-faint: oklch(0.17 0.003 60 / 0.06); /* hairlines on floating layers */
+
+  /* Signal: selection, focus and the first data series. Nothing else. A fired-clay orange, as bright as 3:1 on white
+     allows. Greens and blues read lighter at the same value, so the clamp() darkens that arc. Turn --kiln-signal-hue (a plain number of degrees, 0 to 360, no unit) to re-hue all of it. After a change
+     here, `pnpm check:contrast --theme bisque --hue <deg>`. */
+  --kiln-signal-hue: 41;
+  --kiln-signal: oklch(calc(0.645 - 0.075 * clamp(0, min(var(--kiln-signal-hue) - 45, 290 - var(--kiln-signal-hue)) / 50, 1)) 0.205 var(--kiln-signal-hue));
+  --kiln-signal-wash: oklch(0.96 0.03 calc(var(--kiln-signal-hue) + 8));
+  --kiln-signal-ink: oklch(calc(0.5 - 0.03 * clamp(0, min(var(--kiln-signal-hue) - 45, 290 - var(--kiln-signal-hue)) / 50, 1)) 0.15 var(--kiln-signal-hue));
+
+  /* Status: a solid, a translucent wash and an ink that reads on the wash. Red leans to crimson and amber to yellow, so
+     neither passes for the clay accent. */
+  --kiln-positive: oklch(0.62 0.16 150);
+  --kiln-positive-wash: oklch(0.62 0.16 150 / 0.11);
+  --kiln-positive-ink: oklch(0.46 0.12 150);
+  --kiln-caution: oklch(0.73 0.155 80);
+  --kiln-caution-wash: oklch(0.73 0.155 80 / 0.13);
+  --kiln-caution-ink: oklch(0.48 0.1 78);
+  --kiln-critical: oklch(0.57 0.22 17);
+  --kiln-critical-wash: oklch(0.57 0.22 17 / 0.09);
+  --kiln-critical-ink: oklch(0.5 0.195 17);
+  --kiln-critical-solid: oklch(0.54 0.215 17);
+
+  /* Contrast: the near-black of primary buttons and tooltips, flat */
+  --kiln-contrast: oklch(0.17 0.003 60);
+  --kiln-on-contrast: oklch(1 0 0);
+  --kiln-button-primary-fill: linear-gradient(oklch(0.17 0.003 60), oklch(0.17 0.003 60));
+
+  /* Spotlight: a dark feature surface that stays dark in both modes */
+  --kiln-spotlight: oklch(0.17 0.003 60);
+  --kiln-on-spotlight: oklch(1 0 0);
+  --kiln-scrim: oklch(0.12 0.003 60 / 0.38);
+  --kiln-shade: oklch(0.17 0.003 60);
+  --kiln-glint: oklch(1 0 0);
+
+  /* AI: generated content and model activity. Plain ink on purpose; give these three a hue of your own to set it apart. */
+  --kiln-ai: var(--kiln-ink);
+  --kiln-ai-wash: oklch(0.945 0.001 60);
+  --kiln-ai-ink: var(--kiln-ink);
+
+  /* Data visualisation: the accent first, then sky, ochre, violet and teal. Sky follows clay because the two are the
+     furthest apart to every kind of colour vision. Series 1 is the accent itself unless its hue sits in 170 to 347,
+     where it would read as sky or violet: there it steps to a deep tone. The clamp() is that step. */
+  --kiln-viz-1: oklch(calc(0.635 - 0.06 * clamp(0, min(var(--kiln-signal-hue) - 45, 290 - var(--kiln-signal-hue)) / 50, 1) - 0.2 * clamp(0, min(var(--kiln-signal-hue) - 169, 348 - var(--kiln-signal-hue)) * 100, 1)) calc(0.2 - 0.08 * clamp(0, min(var(--kiln-signal-hue) - 169, 348 - var(--kiln-signal-hue)) * 100, 1)) var(--kiln-signal-hue));
+  --kiln-viz-2: oklch(0.64 0.12 236);
+  --kiln-viz-3: oklch(0.64 0.115 96);
+  --kiln-viz-4: oklch(0.52 0.15 295);
+  --kiln-viz-5: oklch(0.6 0.1 190);
+
+  /* Code */
+  --kiln-code-keyword: oklch(0.5 0.16 295);
+  --kiln-code-string: oklch(0.48 0.11 152);
+
+  /* Elevation. Cards lie flat behind a hairline; only floating layers cast a shadow. Secondary buttons and fields are
+     grey fills rather than outlines: the wide inset shadow is that fill, laid over the component's own surface. */
+  --kiln-shadow-resting: 0 0 0 1px oklch(0.17 0.003 60 / 0.07);
+  --kiln-shadow-floating: 0 0 0 1px var(--kiln-line-faint), 0 8px 20px -6px oklch(0.17 0.003 60 / 0.1), 0 28px 56px -16px oklch(0.17 0.003 60 / 0.2);
+  --kiln-shadow-control: inset 0 0 0 1px oklch(0.17 0.003 60 / 0.07), inset 0 0 0 999px oklch(0.17 0.003 60 / 0.035);
+  --kiln-shadow-hairline: 0 0 0 1px var(--kiln-line-faint);
+  --kiln-shadow-button: inset 0 0 0 999px oklch(0.17 0.003 60 / 0.085);
+  --kiln-shadow-button-primary: 0 0 0 0 oklch(0.17 0.003 60 / 0);
+
+  /* Shape: half a control's height, so buttons and fields are pills, and large soft panels. One dial scales them all:
+     1 is the default, 0 is square. */
+  --kiln-roundness: 1;
+  --kiln-radius-micro: calc(3px * var(--kiln-roundness));
+  --kiln-radius-mini: calc(5px * var(--kiln-roundness));
+  --kiln-radius-key: calc(7px * var(--kiln-roundness));
+  --kiln-radius-chip: calc(10px * var(--kiln-roundness));
+  --kiln-radius-control-xs: calc(14px * var(--kiln-roundness));
+  --kiln-radius-control-sm: calc(16px * var(--kiln-roundness));
+  --kiln-radius-control: calc(20px * var(--kiln-roundness));
+  --kiln-radius-control-lg: calc(24px * var(--kiln-roundness));
+  --kiln-radius-menu: calc(22px * var(--kiln-roundness));
+  --kiln-radius-nested: calc(22px * var(--kiln-roundness));
+  --kiln-radius-panel: calc(28px * var(--kiln-roundness));
+  --kiln-radius-panel-lg: calc(36px * var(--kiln-roundness));
+
+  /* Motion (CSS side; the Motion springs live in @kilnui/react) */
+  --kiln-duration-instant: 100ms;
+  --kiln-duration-fast: 150ms;
+  --kiln-duration-base: 220ms;
+  --kiln-duration-slow: 320ms;
+  --kiln-ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --kiln-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.dark {
+  --kiln-page: oklch(0.13 0.002 60);
+  --kiln-backdrop: oklch(0.13 0.002 60);
+  --kiln-panel: oklch(0.195 0.003 60);
+  --kiln-sheet: oklch(0.235 0.003 60);
+  --kiln-float: oklch(0.235 0.003 60);
+  --kiln-inset: oklch(0.245 0.003 60); /* lighter than the panel: a group is raised out of the dark, not sunk into it */
+  --kiln-tint: oklch(1 0 0 / 0.075); /* a translucent wash, so a hover well shows on panel and float alike */
+  --kiln-rail: oklch(0.32 0.003 60);
+  --kiln-rail-strong: oklch(0.4 0.004 60);
+
+  --kiln-ink: oklch(0.97 0.001 60);
+  --kiln-ink-muted: oklch(0.77 0.003 60);
+  --kiln-ink-faint: oklch(0.69 0.003 60);
+
+  --kiln-line: oklch(0.32 0.003 60);
+  --kiln-line-soft: oklch(1 0 0 / 0.09);
+  --kiln-line-faint: oklch(1 0 0 / 0.08);
+
+  --kiln-signal: oklch(calc(0.665 - 0.085 * clamp(0, min(var(--kiln-signal-hue) - 45, 290 - var(--kiln-signal-hue)) / 50, 1)) 0.2 var(--kiln-signal-hue));
+  --kiln-signal-wash: oklch(0.3 0.06 var(--kiln-signal-hue));
+  --kiln-signal-ink: oklch(0.81 0.11 calc(var(--kiln-signal-hue) + 8));
+
+  --kiln-positive: oklch(0.79 0.15 152);
+  --kiln-positive-wash: oklch(0.79 0.15 152 / 0.14);
+  --kiln-positive-ink: oklch(0.85 0.13 152);
+  --kiln-caution: oklch(0.83 0.15 88);
+  --kiln-caution-wash: oklch(0.83 0.15 88 / 0.14);
+  --kiln-caution-ink: oklch(0.87 0.12 88);
+  --kiln-critical: oklch(0.68 0.19 16);
+  --kiln-critical-wash: oklch(0.68 0.19 16 / 0.16);
+  --kiln-critical-ink: oklch(0.77 0.14 16);
+  --kiln-critical-solid: oklch(0.58 0.21 17);
+
+  --kiln-contrast: oklch(0.97 0.001 60);
+  --kiln-on-contrast: oklch(0.15 0.003 60);
+  --kiln-button-primary-fill: linear-gradient(oklch(0.97 0.001 60), oklch(0.97 0.001 60));
+
+  --kiln-spotlight: oklch(0.235 0.003 60);
+  --kiln-scrim: oklch(0 0 0 / 0.62);
+  --kiln-shade: oklch(0 0 0);
+
+  --kiln-ai: var(--kiln-ink);
+  --kiln-ai-wash: oklch(0.29 0.003 60);
+  --kiln-ai-ink: var(--kiln-ink);
+
+  --kiln-viz-1: oklch(calc(0.67 + 0.2 * clamp(0, min(var(--kiln-signal-hue) - 169, 348 - var(--kiln-signal-hue)) * 100, 1)) calc(0.2 - 0.12 * clamp(0, min(var(--kiln-signal-hue) - 169, 348 - var(--kiln-signal-hue)) * 100, 1)) var(--kiln-signal-hue));
+  --kiln-viz-2: oklch(0.72 0.115 236);
+  --kiln-viz-3: oklch(0.72 0.12 98);
+  --kiln-viz-4: oklch(0.64 0.14 295);
+  --kiln-viz-5: oklch(0.72 0.1 190);
+
+  --kiln-code-keyword: oklch(0.82 0.09 295);
+  --kiln-code-string: oklch(0.85 0.11 152);
+
+  --kiln-shadow-resting: 0 0 0 1px oklch(1 0 0 / 0.06);
+  --kiln-shadow-floating: 0 0 0 1px var(--kiln-line-faint), 0 12px 24px oklch(0 0 0 / 0.38), 0 28px 56px oklch(0 0 0 / 0.36);
+  --kiln-shadow-control: inset 0 0 0 1px oklch(1 0 0 / 0.1), inset 0 0 0 999px oklch(1 0 0 / 0.045);
+  --kiln-shadow-button: inset 0 0 0 999px oklch(1 0 0 / 0.08);
+  --kiln-shadow-button-primary: 0 0 0 0 oklch(0 0 0 / 0);
+
+  color-scheme: dark;
+}

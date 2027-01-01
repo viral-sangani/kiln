@@ -1,0 +1,26 @@
+/*
+ * Kiln · Bisque controls: where one token value can't serve two parts. Each rule only re-scopes tokens on an
+ * element, so the components keep their own utilities and a caller's utilities still win.
+ */
+
+@layer components {
+  /* A secondary button is a grey fill, which comes from shadow-button. The thumb that slides under a chosen segment or
+     tab wears the same token, and has to stay white on its grey track. */
+  .absolute.shadow-button {
+    --kiln-shadow-button: 0 0 0 1px oklch(0.17 0.003 60 / 0.05), 0 1px 3px oklch(0.17 0.003 60 / 0.1);
+  }
+  .absolute.shadow-button:where(.dark, .dark *) {
+    --kiln-shadow-button: inset 0 0 0 999px oklch(1 0 0 / 0.14), 0 1px 3px oklch(0 0 0 / 0.3);
+  }
+
+  /* Segmented controls sit on a near-black track with a white thumb. Dark keeps the quiet track: a white bar there would
+     outshine the page. */
+  [role="radiogroup"].bg-tint:where(:not(.dark, .dark *)) {
+    --kiln-tint: var(--kiln-contrast);
+    --kiln-ink-muted: oklch(0.82 0.002 60);
+    --kiln-ink-faint: oklch(0.68 0.002 60);
+  }
+  [role="radiogroup"].bg-tint:where(:not(.dark, .dark *)) > [role="radio"][aria-checked="false"] {
+    --kiln-ink: oklch(1 0 0);
+  }
+}

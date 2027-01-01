@@ -173,4 +173,11 @@ export default [
     keywords: ["network graph", "force graph", "node link diagram", "site map", "backlinks graph", "knowledge graph", "obsidian graph"],
     span: "full",
   },
+  {
+    slug: "dot-tally",
+    name: "Dot tally",
+    origin: "original",
+    summary: "A count out of a total as one dot per thing, with the newest in the accent, to sit beside a big number.",
+    keywords: ["dot grid", "progress dots", "count", "unit chart", "tally", "habit tracker", "dot matrix", "tasks done"],
+  },
 ] satisfies DemoEntry[];

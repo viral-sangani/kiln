@@ -1,6 +1,6 @@
 # Add a Kiln theme
 
-Kiln ships Porcelain and Liquid Glass. A new theme should have a distinct visual treatment. For a colour change, use the existing theme’s tokens.
+Kiln ships Porcelain, Liquid Glass and Bisque. A new theme should have a distinct visual treatment. For a colour change, use the existing theme’s tokens.
 
 ## Start from Porcelain
 

@@ -79,7 +79,7 @@ const thirdPartyNotices = (): Plugin => ({
 // (src/styles/scope-css.ts). Read from the package as it resolves, so KILN_FROM=dist scopes the compiled files.
 const STAGE_PREFIX = "virtual:kiln-stage/";
 const INHERITED = "virtual:kiln-inherited-themes";
-const SAMPLES = "virtual:kiln-samples.css";
+const SAMPLES = "virtual:kiln-samples.css?inline";
 const kilnStages = (): Plugin => ({
   name: "kiln-stages",
   enforce: "pre",
@@ -107,6 +107,8 @@ const kilnStages = (): Plugin => ({
       const files = ownImports(readFileSync(stylesPath, "utf8")).map((file) => join(dirname(stylesPath), file));
       const scope = samples ? `[data-kiln-sample][data-kiln-stage="${theme}"]` : stageScope(theme);
       for (const file of files) {
+        // The overview sample needs the palette and shape tokens, not overrides for other controls.
+        if (samples && file !== join(dirname(stylesPath), "tokens.css")) continue;
         this.addWatchFile(file);
         scoped.push(scopeCss(readFileSync(file, "utf8"), scope));
       }

@@ -4,6 +4,9 @@ Kiln's own code is MIT licensed (see LICENSE). Kiln also contains code from the 
 licenses. Those licenses require that the copyright notice and the permission notice travel with every copy, so this
 file ships inside the `@kilnui/react` package, and any copy of Kiln must keep it.
 
+Bisque (`src/themes/bisque/`) uses Porcelain's modules directly. Their notices apply to Bisque too.
+Its tokens and control styles are original Kiln work.
+
 The Liquid Glass theme (`src/themes/glass/`) re-exports most of Porcelain's components and blocks, so the notices for
 Porcelain's sources cover them through the files they point to. Its WebGL glass comes from Liquid Glass UI, below.
 Its tokens, its CSS material layer and the skin that puts the glass on Kiln's components (`src/core/skin.tsx`

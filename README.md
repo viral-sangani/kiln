@@ -29,7 +29,7 @@ import { Button } from "@kilnui/react/porcelain";
 
 ## What you get
 
-- **Two themes, one API.** [Porcelain and Liquid Glass](packages/kiln/README.md#themes) share the same component names and props.
+- **Three themes, one API.** [Porcelain, Liquid Glass and Bisque](packages/kiln/README.md#themes) share the same component names and props.
 - **Primitives, recipes and blocks.** Start with a reusable control, a specialized interaction or a whole page section. Search by layer or filter a category in the gallery.
 - **Explore variations** on the Button, Badge and Input pages. Try different labels, keep favourites and copy the TSX in your theme.
 - **Light and Dark**, with the `dark` class on `<html>`, and token utilities (`bg-panel`, `text-ink-muted`) for your own markup.
