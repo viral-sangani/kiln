@@ -15,11 +15,11 @@
     "test:worker": "node scripts/check-worker.mjs"
   },
   "dependencies": {
-    "@floating-ui/dom": "^1.8.0",
+    "@floating-ui/dom": "^1.8.1",
     "@kilnui/react": "workspace:*",
-    "@paper-design/shaders-react": "0.0.82",
-    "lucide-react": "^1.77.0",
-    "motion": "^14.14.0",
+    "@paper-design/shaders-react": "0.0.84",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "uqr": "^0.1.3"
