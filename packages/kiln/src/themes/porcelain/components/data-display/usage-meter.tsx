@@ -362,7 +362,7 @@ export function UsageMeter({
   const highlight = (id: string) => (active ? (active === id ? "on" : "off") : undefined);
 
   return (
-    <div {...rest} role="group" aria-labelledby={titleId} data-status={status} className={`grid min-w-0 gap-4 text-ink ${className}`}>
+    <div {...rest} role="group" aria-labelledby={titleId} data-status={status} className={`@container/meter grid min-w-0 gap-4 text-ink ${className}`}>
       <div className="flex min-h-7 min-w-0 items-center justify-between gap-3">
         <span id={titleId} className="min-w-0 text-body-lg font-medium leading-6 text-ink text-balance">
           {label}
@@ -407,7 +407,7 @@ export function UsageMeter({
         </div>
         <motion.span aria-hidden className="pointer-events-none absolute -left-px bottom-0 top-0 w-0.5 rounded-[1px] bg-ink" style={{ x: limitX, opacity: markerOpacity }} />
       </div>
-      <div ref={legend} role="group" aria-label={fillLabel(text.byCategory, { name: label })} onKeyDown={onLegendKey} className="-mx-2 grid grid-cols-[repeat(auto-fit,minmax(108px,1fr))] gap-0.5">
+      <div ref={legend} role="group" aria-label={fillLabel(text.byCategory, { name: label })} onKeyDown={onLegendKey} className="-mx-2 grid grid-cols-1 gap-0.5 @min-[34rem]/meter:grid-cols-[repeat(auto-fit,minmax(108px,1fr))]">
         {items.map((item, index) => {
           const warning = item.id === "free" && status === "over";
           const lit = highlight(item.id);
@@ -433,7 +433,7 @@ export function UsageMeter({
               onPointerLeave={(e) => {
                 if (e.pointerType === "mouse") setHovered(null);
               }}
-              className={`grid min-w-0 justify-items-start gap-0.5 rounded-control-sm p-2 text-start outline-none transition-[background-color,opacity] duration-150 hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal aria-pressed:bg-tint ${lit === "off" ? "opacity-55" : ""}`}
+              className={`grid min-w-0 justify-items-start gap-0.5 rounded-control-sm p-2 @max-[34rem]/meter:grid-cols-[minmax(0,1fr)_auto] @max-[34rem]/meter:items-center text-start outline-none transition-[background-color,opacity] duration-150 hover:bg-tint focus-visible:ring-2 focus-visible:ring-signal aria-pressed:bg-tint ${lit === "off" ? "opacity-55" : ""}`}
             >
               <span className="flex min-w-0 max-w-full items-center gap-2 text-label leading-5 text-ink-muted">
                 <span aria-hidden className="grid size-3 shrink-0 place-items-center">

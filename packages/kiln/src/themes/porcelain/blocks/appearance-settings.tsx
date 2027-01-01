@@ -471,7 +471,7 @@ export function AppearanceSettings({
             layout="cards"
             size="sm"
             orientation="horizontal"
-            columns={3}
+            className="@max-[31rem]:[&>[role=radiogroup]]:flex-col"
             options={(["light", "dark", "system"] as const).map((theme) => ({
               value: theme,
               label: <Picture label={t[theme]}>{<ThemeThumbnail theme={theme} />}</Picture>,
@@ -487,7 +487,7 @@ export function AppearanceSettings({
             layout="cards"
             size="sm"
             orientation="horizontal"
-            columns={3}
+            className="@max-[31rem]:[&>[role=radiogroup]]:flex-col"
             options={(["comfortable", "compact"] as const).map((density) => ({
               value: density,
               label: <Picture label={t[density]}>{<TableThumbnail density={density} />}</Picture>,
@@ -562,7 +562,7 @@ export function AppearanceSettings({
 
 function Row({ heading: H, title, description, id, children }: { heading: "h3" | "h4" | "h5"; title: string; description: string; id?: string; children: ReactNode }) {
   return (
-    <div className="grid gap-3 border-b border-line-faint py-6 last:border-b-0 @2xl:grid-cols-[minmax(0,240px)_minmax(0,1fr)] @2xl:gap-8">
+    <div className="grid gap-3 border-b border-line-faint py-6 last:border-b-0 @min-[50rem]:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] @min-[50rem]:gap-8">
       <div className="min-w-0">
         <H id={id} className="text-body font-medium leading-5 text-ink">
           {title}
@@ -577,8 +577,8 @@ function Row({ heading: H, title, description, id, children }: { heading: "h3" |
 /** A thumbnail and its name, as a radio card's label. */
 function Picture({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <span className="flex flex-col gap-2">
-      <span aria-hidden className="relative block aspect-[16/10] w-full overflow-hidden rounded-chip shadow-hairline">
+    <span className="flex flex-col gap-2 @max-[31rem]:flex-row @max-[31rem]:items-center @max-[31rem]:gap-3">
+      <span aria-hidden className="relative block aspect-[16/10] w-full @max-[31rem]:w-16 @max-[31rem]:shrink-0 overflow-hidden rounded-chip shadow-hairline">
         {children}
       </span>
       <span>{label}</span>
@@ -609,7 +609,7 @@ function Swatches({ labelledBy, swatches, value, onValueChange }: { labelledBy: 
     onValueChange(normalizeHex(swatches[to].value) ?? swatches[to].value);
   };
   return (
-    <div role="radiogroup" aria-labelledby={labelledBy} className="flex flex-wrap gap-2.5">
+    <div role="radiogroup" aria-labelledby={labelledBy} className="flex flex-wrap gap-2.5 @max-[18rem]:gap-2">
       {swatches.map((swatch, i) => {
         const on = i === checked;
         return (
@@ -627,7 +627,7 @@ function Swatches({ labelledBy, swatches, value, onValueChange }: { labelledBy: 
             onClick={() => onValueChange(normalizeHex(swatch.value) ?? swatch.value)}
             onKeyDown={(event) => onKeyDown(event, i)}
             style={{ "--swatch": swatch.value } as CSSProperties}
-            className={`grid size-8 place-items-center rounded-full bg-[var(--swatch)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_16%,transparent)] transition-transform duration-150 motion-safe:hover:scale-110 motion-safe:active:scale-95 ${
+            className={`grid size-8 place-items-center rounded-full bg-[var(--swatch)] @max-[18rem]:size-7 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--kiln-ink)_16%,transparent)] transition-transform duration-150 motion-safe:hover:scale-110 motion-safe:active:scale-95 ${
               on ? "ring-2 ring-ink ring-offset-2 ring-offset-panel" : ""
             } outline-none focus-visible:outline-2 focus-visible:outline-offset-[5px] focus-visible:outline-signal`}
           >

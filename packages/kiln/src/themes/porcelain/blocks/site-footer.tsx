@@ -386,7 +386,7 @@ export function SiteFooter({
         {columns.length > 0 && (
           <nav aria-label={t.footer} className={`grid grid-cols-2 gap-x-4 gap-y-8 @min-[521px]:gap-6 ${COLUMN_GRID[Math.min(columns.length, 4)]}`}>
             {columns.map((column) => (
-              <div key={column.title} className="min-w-0">
+              <div key={column.title} className="min-w-0 @max-[521px]:last:odd:col-span-full @max-[521px]:last:odd:[&>ul]:grid-cols-2 @max-[521px]:last:odd:[&>ul]:gap-x-4">
                 <Heading className="m-0 mb-3 text-body font-medium leading-5 text-ink">{column.title}</Heading>
                 <ul className="m-0 grid list-none gap-2 p-0">
                   {column.links.map((link) => (

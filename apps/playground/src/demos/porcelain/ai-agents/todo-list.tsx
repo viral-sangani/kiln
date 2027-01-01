@@ -30,7 +30,7 @@ export default function TodoListDemo() {
   const finished = step >= PLAN.length;
   return (
     <div className="flex w-full flex-col items-center gap-4">
-      <TodoList title="Fix skipped holds" items={planAt(step)} />
+      <TodoList title="Fix skipped holds" items={planAt(step)} maxHeight={400} />
       <Button size="sm" variant="secondary" leadingIcon={finished ? <RotateCcw /> : undefined} trailingIcon={finished ? undefined : <ArrowRight />} onClick={() => setStep(finished ? 0 : step + 1)}>
         {finished ? "Start over" : "Next task"}
       </Button>

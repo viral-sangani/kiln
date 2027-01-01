@@ -50,7 +50,8 @@ async function visit(path, mode, width, theme = "glass") {
   });
   const timeout = setTimeout(() => loaded.reject(Error("Page load failed " + path)), 20_000);
   try {
-    await send("Page.navigate", { url: "http://127.0.0.1:" + server.port + (theme === "glass" ? "/glass/" : "/") + path });
+    const prefix = theme === "porcelain" ? "/" : `/${theme}/`;
+    await send("Page.navigate", { url: "http://127.0.0.1:" + server.port + prefix + path });
     await loaded.promise;
   } finally {
     clearTimeout(timeout);
@@ -201,6 +202,30 @@ async function checkSpacing(theme, mode, width) {
   console.log(name, "dashboard and menu spacing");
 }
 
+async function checkDashboards(theme, mode, width) {
+  const name = [theme, mode, width].join(" ");
+  await visit("blocks/analytics-dashboard?play=off", mode, width, theme);
+  // Chrome can hide native scrollbars. Measure the strip up to the table section, excluding the dashboard itself.
+  const overflow = await evaluate(`(() => {
+    const tabs = document.querySelector('[data-kiln-preview] [role="tablist"][aria-label="Filter issues"]');
+    if (!tabs) throw Error("Missing issue filters");
+    for (let el = tabs; el && el !== tabs.closest("section"); el = el.parentElement) {
+      if (["auto", "scroll"].includes(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight)
+        return el.scrollHeight - el.clientHeight;
+    }
+    return 0;
+  })()`);
+  assert.equal(overflow, 0, name + " issue filters scroll vertically");
+
+  await visit("blocks/social-dashboard?play=off", mode, width, theme);
+  const rows = await evaluate(`(() => {
+    const list = document.querySelector('[data-kiln-preview] ul[aria-labelledby]');
+    return Array.from(list.querySelectorAll('button[aria-pressed]'), el =>
+      el.offsetWidth >= list.clientWidth && el.scrollWidth <= el.clientWidth + 1);
+  })()`);
+  assert.deepEqual(rows, [true, true, true], name + " platform rows must use the available width without overflowing");
+}
+
 async function checkChartEntrance(theme) {
   // Hydration starts with motion enabled even when the browser asks for reduced motion.
   // The initial hidden SVG paths and the first column of ranks must still become visible.
@@ -259,6 +284,11 @@ try {
   await send("Page.enable");
   await send("Runtime.enable");
   for (const sample of cases) await check(...sample);
+  for (const theme of ["porcelain", "glass", "bisque"]) {
+    await checkDashboards(theme, "dark", 1440);
+    await checkDashboards(theme, "light", 390);
+    await checkDashboards(theme, "dark", 320);
+  }
   for (const theme of ["porcelain", "glass"]) {
     await checkSpacing(theme, "dark", 1440);
     await checkSpacing(theme, "light", 390);

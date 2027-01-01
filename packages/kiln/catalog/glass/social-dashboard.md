@@ -368,7 +368,7 @@ export interface SocialDashboardLabels {
   ofGoal: string;
   /** "Your social platforms". */
   yourPlatforms: string;
-  /** A channel tile's name, "{name}: {followers} followers, {value} {noun} today". */
+  /** A channel row's name, "{name}: {followers} followers, {value} {noun} today". */
   channelSummary: string;
   /** "Followers". */
   followers: string;

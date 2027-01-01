@@ -24,7 +24,7 @@ import { PieChart } from "../components/charts/pie-chart.js";
 import { LineChart } from "../components/charts/line-chart.js";
 import { FilterChips } from "../components/choice/filter-chips.js";
 import { Select } from "../components/choice/select.js";
-import { BrandMark } from "../components/data-display/brand-mark.js";
+import { BrandMark, useBrandLogo } from "../components/data-display/brand-mark.js";
 import { DropdownMenu } from "../components/overlays/dropdown-menu.js";
 import { Popover } from "../components/overlays/popover.js";
 import { Delta, Panel, compact, type HeadingLevel } from "./parts.js";
@@ -169,7 +169,7 @@ export interface SocialDashboardLabels {
   ofGoal: string;
   /** "Your social platforms". */
   yourPlatforms: string;
-  /** A channel tile's name, "{name}: {followers} followers, {value} {noun} today". */
+  /** A channel row's name, "{name}: {followers} followers, {value} {noun} today". */
   channelSummary: string;
   /** "Followers". */
   followers: string;
@@ -459,9 +459,10 @@ function UpNext({ upcoming, channels, t }: { upcoming: SocialDashboardUpcoming[]
       padding="sm"
       width={320}
       title={t.upNext}
+      portal
       labels={{ close: t.close }}
       trigger={
-        <Button variant="secondary" shape="rounded" leadingIcon={<CalendarClock />} className="flex-1 @md:flex-none">
+        <Button variant="secondary" shape="rounded" leadingIcon={<CalendarClock />} className="flex-1 @max-[19rem]:basis-full @md:flex-none">
           {t.postSchedule}
         </Button>
       }
@@ -555,50 +556,59 @@ function OverviewCard({ channels, goals, colorOf, locale, level, t }: { channels
         </svg>
         <div aria-hidden className="absolute inset-x-0 top-[49%] flex flex-col items-center text-center">
           <span className="text-display font-semibold leading-10 tracking-[-0.03em] tabular-nums text-ink">{num(focus ? valueOf(focus) : total)}</span>
-          <span className="mt-1 text-caption leading-4 text-ink-muted">{focus ? fillLabel(t.fromChannel, { name: focusName ?? "" }) : fillLabel(t.ofGoal, { goal: compact(goal?.goal ?? 0, locale), noun: goal?.noun ?? "" })}</span>
+          <span className="mt-1 text-caption leading-4 text-ink-muted @max-[15rem]:mt-3">{focus ? fillLabel(t.fromChannel, { name: focusName ?? "" }) : fillLabel(t.ofGoal, { goal: compact(goal?.goal ?? 0, locale), noun: goal?.noun ?? "" })}</span>
         </div>
       </div>
-      <div className="mt-4 rounded-nested bg-inset px-3 pt-2.5 pb-3">
-        <HeadingSub className="text-label leading-5 text-ink-muted">{t.yourPlatforms}</HeadingSub>
-        <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-1.5">
-          {channels.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={pinned === c.id}
-              aria-label={fillLabel(t.channelSummary, { name: c.name, followers: num(c.followers), value: num(valueOf(c.id)), noun: goal?.noun ?? "" })}
-              onPointerEnter={() => setHovered(c.id)}
-              onPointerLeave={() => setHovered(null)}
-              onFocus={() => setHovered(c.id)}
-              onBlur={() => setHovered(null)}
-              onClick={() => setPinned(pinned === c.id ? null : c.id)}
-              className={`flex min-h-24 min-w-0 cursor-pointer flex-col rounded-control bg-panel p-2 text-start outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-inset ${
-                focus === c.id ? "shadow-control" : "shadow-hairline"
-              } ${pinned === c.id ? "ring-1 ring-signal" : ""}`}
-            >
-              <span className="flex items-center gap-1.5">
-                <BrandMark name={c.name} logo={c.logo} size={14} />
-                <span className="text-label font-semibold leading-4 tabular-nums text-ink">{compact(c.followers, locale)}</span>
-              </span>
-              <span className="mt-1 flex items-center justify-between gap-1 text-caption leading-4 text-ink-muted">
-                {t.followers}
-                <Delta locale={locale} value={c.followersChange} className="text-caption!" />
-              </span>
-              <span className="mt-auto flex justify-between gap-2 border-t border-line pt-1.5">
-                <span className="min-w-0">
-                  <span className="block text-caption font-medium leading-4 tabular-nums text-ink">{compact(c.comments, locale)}</span>
-                  <span className="block text-caption leading-4 text-ink-muted">{t.comments}</span>
-                </span>
-                <span className="min-w-0 text-end">
-                  <span className="block text-caption font-medium leading-4 tabular-nums text-ink">{compact(c.likes, locale)}</span>
-                  <span className="block text-caption leading-4 text-ink-muted">{t.likes}</span>
-                </span>
-              </span>
-            </button>
-          ))}
+      {channels.length > 0 && (
+        <div className="mt-5">
+          <div className="flex items-baseline justify-between gap-3 text-caption leading-4 text-ink-muted">
+            <HeadingSub id={`${uid}-channels`}>{t.yourPlatforms}</HeadingSub>
+            <span className="text-end">{t.followers}</span>
+          </div>
+          <ul aria-labelledby={`${uid}-channels`} className="mt-2 divide-y divide-line border-t border-line">
+            {channels.map((c, i) => (
+              <li key={c.id} className="py-1 last:pb-0">
+                <button
+                  type="button"
+                  aria-pressed={pinned === c.id}
+                  aria-label={fillLabel(t.channelSummary, { name: c.name, followers: num(c.followers), value: num(valueOf(c.id)), noun: goal?.noun ?? "" })}
+                  aria-describedby={`${uid}-stats-${i}`}
+                  onPointerEnter={() => setHovered(c.id)}
+                  onPointerLeave={() => setHovered(null)}
+                  onFocus={() => setHovered(c.id)}
+                  onBlur={() => setHovered(null)}
+                  onClick={() => setPinned(pinned === c.id ? null : c.id)}
+                  className={`-mx-2 grid w-[calc(100%+1rem)] cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 rounded-control-sm px-2 py-2.5 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-signal aria-pressed:ring-1 aria-pressed:ring-signal ${focus === c.id ? "bg-inset" : ""}`}
+                >
+                  <span className="flex min-w-0 items-center gap-2 text-body font-medium leading-5">
+                    <ChannelMark channel={c} color={colorOf(c.id)} />
+                    <span className="wrap-anywhere">{c.name}</span>
+                  </span>
+                  <span className="text-end text-body font-semibold leading-5 tabular-nums">{compact(c.followers, locale)}</span>
+                  <span id={`${uid}-stats-${i}`} className="col-span-2 grid grid-cols-subgrid items-start gap-x-2 text-caption leading-5 text-ink-muted tabular-nums">
+                    <span className="flex min-w-0 flex-wrap gap-x-3 wrap-anywhere">
+                      <span>{t.comments} <span className="font-medium text-ink">{compact(c.comments, locale)}</span></span>
+                      <span>{t.likes} <span className="font-medium text-ink">{compact(c.likes, locale)}</span></span>
+                    </span>
+                    <Delta locale={locale} value={c.followersChange} className="ms-auto text-caption!" />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+      )}
     </Panel>
+  );
+}
+
+/** Use the same colour as the gauge when there is no channel logo. */
+function ChannelMark({ channel, color }: { channel: SocialDashboardChannel; color: string }) {
+  const logo = useBrandLogo(channel.name, 16);
+  return (
+    <span aria-hidden className="grid shrink-0 place-items-center">
+      {channel.logo ?? logo ?? <span className="size-2.5 rounded-full" style={{ background: color }} />}
+    </span>
   );
 }
 
@@ -666,7 +676,7 @@ function HeatGrid({ values, rows, columns, describe, label, t, className = "" }:
   if (!rows.length || !columns.length) return <p className={`grid place-items-center text-label leading-5 text-ink-muted ${className}`}>{t.noActivity}</p>;
   const grid = { gridTemplateColumns: `2.75rem repeat(${columns.length}, minmax(0, 1fr))` };
   return (
-    <div className={`flex min-h-0 flex-col ${className}`}>
+    <div className={`flex min-h-0 flex-col @max-[16rem]:-mx-2 ${className}`}>
       <div
         tabIndex={0}
         role="group"
@@ -676,7 +686,7 @@ function HeatGrid({ values, rows, columns, describe, label, t, className = "" }:
         onFocus={() => setAt(cell)}
         onBlur={() => setAt(null)}
         onPointerLeave={() => setAt(null)}
-        className="relative grid min-h-0 flex-1 gap-x-1.5 gap-y-1.5 rounded-control-xs outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-4 focus-visible:ring-offset-panel"
+        className="relative grid min-h-0 flex-1 gap-x-0.5 gap-y-1.5 @xs:gap-x-1.5 rounded-control-xs outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-4 focus-visible:ring-offset-panel"
         style={{ ...grid, gridTemplateRows: `repeat(${rows.length}, minmax(1.5rem, 1fr))` }}
       >
         {values.map((row, ri) => (
@@ -718,7 +728,7 @@ function HeatGrid({ values, rows, columns, describe, label, t, className = "" }:
           {at ? describe(ar, ac) : ""}
         </p>
       </div>
-      <div aria-hidden className="mt-3 grid gap-x-1.5 border-t border-line pt-2.5" style={grid}>
+      <div aria-hidden className="mt-3 grid gap-x-0.5 border-t border-line pt-2.5 @xs:gap-x-1.5" style={grid}>
         <span />
         {columns.map((c, ci) => (
           <span key={c} className={`text-center text-caption leading-4 transition-colors ${at && at[1] === ci ? "font-medium text-ink" : "text-ink-muted"}`}>

@@ -210,6 +210,10 @@ describe("Social dashboard", () => {
     expect(gauge.querySelectorAll("path")).toHaveLength(3);
 
     const instagram = screen.getByRole("button", { name: "Instagram: 9,000 followers, 200 new followers today" });
+    expect(within(screen.getByRole("list", { name: "Your social platforms" })).getByText("Instagram")).toBeTruthy();
+    const stats = document.getElementById(instagram.getAttribute("aria-describedby")!)!;
+    expect(stats.textContent).toContain("Comments 300");
+    expect(stats.textContent).toContain("Likes 4K");
     expect(instagram.getAttribute("aria-pressed")).toBe("false");
     await click(instagram);
     expect(instagram.getAttribute("aria-pressed")).toBe("true");
@@ -224,6 +228,12 @@ describe("Social dashboard", () => {
     expect(likes.getAttribute("aria-label")).toBe("1,300 of 1,000 likes today: Instagram 900, TikTok 400.");
     expect(likes.querySelectorAll("path")).toHaveLength(2);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("omits the platform list and its heading when no channels are connected", () => {
+    dashboard({ channels: [] });
+    expect(screen.queryByRole("heading", { name: "Your social platforms" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "Your social platforms" })).toBeNull();
   });
 
   it("reads the heat grid with the keyboard, and always keeps one channel in it", async () => {

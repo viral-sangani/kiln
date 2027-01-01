@@ -716,23 +716,20 @@ export function AnalyticsDashboard<T>({
                       </div>
 
                       {(filters.length > 0 || searchText !== false) && (
-                        <div className="flex flex-col gap-3 @2xl/dash:flex-row @2xl/dash:items-center @2xl/dash:justify-between">
-                          {filters.length > 0 ? (
-                            <div className="-mx-1 min-w-0 overflow-x-auto px-1 pb-0.5">
-                              <Tabs
-                                label={t.filter(tableTitle)}
-                                variant="pill"
-                                size="sm"
-                                value={activeFilter ? filter : "all"}
-                                onValueChange={setFilter}
-                                items={[
-                                  { value: "all", label: t.all, count: matching.length },
-                                  ...filters.map((f) => ({ value: f.value, label: f.label, count: matching.filter(f.match).length })),
-                                ]}
-                              />
-                            </div>
-                          ) : (
-                            <span />
+                        <div className="flex flex-col gap-3 @2xl/dash:flex-row @2xl/dash:flex-wrap @2xl/dash:items-center">
+                          {filters.length > 0 && (
+                            <Tabs
+                              label={t.filter(tableTitle)}
+                              className="min-w-0 max-w-full"
+                              variant="pill"
+                              size="sm"
+                              value={activeFilter ? filter : "all"}
+                              onValueChange={setFilter}
+                              items={[
+                                { value: "all", label: t.all, count: matching.length },
+                                ...filters.map((f) => ({ value: f.value, label: f.label, count: matching.filter(f.match).length })),
+                              ]}
+                            />
                           )}
                           {searchText !== false && (
                             <SearchInput
@@ -742,7 +739,7 @@ export function AnalyticsDashboard<T>({
                               shortcut={false}
                               value={query}
                               onValueChange={setQuery}
-                              className="w-full @2xl/dash:w-64"
+                              className="w-full @2xl/dash:ms-auto @2xl/dash:w-64"
                             />
                           )}
                         </div>

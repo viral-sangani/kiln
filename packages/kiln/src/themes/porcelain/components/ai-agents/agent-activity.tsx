@@ -272,9 +272,9 @@ export function AgentActivity({
           aria-expanded={isOpen}
           aria-controls={listId}
           onClick={() => setOpen(!isOpen)}
-          className={`group -mx-1.5 flex h-9 max-w-full items-center gap-1.5 rounded-control-sm px-1.5 text-start text-body font-medium leading-5 text-ink-muted transition-colors hover:text-ink ${ring}`}
+          className={`group -mx-1.5 flex min-h-9 max-w-full items-center gap-1.5 rounded-control-sm px-1.5 text-start text-body font-medium leading-5 text-ink-muted transition-colors hover:text-ink ${ring}`}
         >
-          <span className="truncate">{doneLine}</span>
+          <span className="wrap-anywhere">{doneLine}</span>
           <motion.span aria-hidden className="flex shrink-0" animate={{ rotate: isOpen ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring}>
             <ChevronDown size={16} strokeWidth={1.5} />
           </motion.span>
@@ -292,28 +292,30 @@ export function AgentActivity({
               const body = (
                 <>
                   <Marker step={step} reduce={reduce} />
-                  <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 py-1">
-                    <span className={`min-w-0 text-body leading-5 ${s === "pending" ? "text-ink-muted" : "text-ink"}`}>{step.label}</span>
-                    {step.target && <span className="min-w-0 max-w-full wrap-anywhere rounded-chip bg-inset px-1.5 font-mono text-caption leading-5 text-ink-muted">{step.target}</span>}
-                    <span className="sr-only">, {words[s]}</span>
-                  </span>
-                  {(step.additions !== undefined || step.deletions !== undefined) && (
-                    <span className="flex shrink-0 items-center gap-1.5 font-mono text-caption tabular-nums">
-                      {step.additions !== undefined && (
-                        <span className="text-positive-ink">
-                          <span aria-hidden dir="ltr">+{step.additions}</span>
-                          <span className="sr-only">, {fillLabel(t.added, { count: step.additions })}</span>
-                        </span>
-                      )}
-                      {step.deletions !== undefined && (
-                        <span className="text-critical-ink">
-                          <span aria-hidden dir="ltr">−{step.deletions}</span>
-                          <span className="sr-only">, {fillLabel(t.removed, { count: step.deletions })}</span>
-                        </span>
-                      )}
+                  <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 py-1 @sm:flex @sm:gap-x-3">
+                    <span className="contents min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 @sm:flex">
+                      <span className={`min-w-0 wrap-anywhere text-body leading-5 ${s === "pending" ? "text-ink-muted" : "text-ink"}`}>{step.label}</span>
+                      {step.target && <span className="col-span-full min-w-0 max-w-full justify-self-start wrap-anywhere rounded-chip bg-inset px-1.5 font-mono text-caption leading-5 text-ink-muted">{step.target}</span>}
+                      <span className="sr-only">, {words[s]}</span>
                     </span>
-                  )}
-                  {time && <span className="w-12 shrink-0 text-end text-caption tabular-nums text-ink-muted">{time}</span>}
+                    {(step.additions !== undefined || step.deletions !== undefined) && (
+                      <span className="col-span-full flex shrink-0 flex-wrap items-center gap-1.5 font-mono text-caption tabular-nums">
+                        {step.additions !== undefined && (
+                          <span className="text-positive-ink">
+                            <span aria-hidden dir="ltr">+{step.additions}</span>
+                            <span className="sr-only">, {fillLabel(t.added, { count: step.additions })}</span>
+                          </span>
+                        )}
+                        {step.deletions !== undefined && (
+                          <span className="text-critical-ink">
+                            <span aria-hidden dir="ltr">−{step.deletions}</span>
+                            <span className="sr-only">, {fillLabel(t.removed, { count: step.deletions })}</span>
+                          </span>
+                        )}
+                      </span>
+                    )}
+                    {time && <span className="col-start-2 row-start-1 shrink-0 text-end text-caption tabular-nums text-ink-muted @sm:w-12">{time}</span>}
+                  </span>
                 </>
               );
               return (
@@ -332,7 +334,7 @@ export function AgentActivity({
                       aria-expanded={open}
                       aria-controls={detailId}
                       onClick={() => toggleStep(step.id)}
-                      className={`group flex min-h-9 w-full items-center gap-3 rounded-control-sm py-1 pe-1 text-start transition-colors hover:bg-ink/[0.03] ${ring}`}
+                      className={`group flex min-h-9 w-full items-center gap-1.5 rounded-control-sm py-1 pe-1 @sm:gap-3 text-start transition-colors hover:bg-ink/[0.03] ${ring}`}
                     >
                       {body}
                       <motion.span aria-hidden className="flex shrink-0 text-ink-muted" animate={{ rotate: open ? 180 : 0 }} transition={reduce ? { duration: 0 } : spring}>
@@ -340,7 +342,7 @@ export function AgentActivity({
                       </motion.span>
                     </button>
                   ) : (
-                    <div className="flex min-h-9 items-center gap-3 py-1 pe-1">
+                    <div className="flex min-h-9 items-center gap-1.5 py-1 pe-1 @sm:gap-3">
                       {body}
                       {/* Lines up the times with the rows that have a chevron. */}
                       {steps.some((x) => x.detail) && <span aria-hidden className="w-4 shrink-0" />}

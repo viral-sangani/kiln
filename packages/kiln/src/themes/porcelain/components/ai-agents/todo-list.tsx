@@ -224,7 +224,7 @@ export function TodoList({
           className={`flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-start transition-colors hover:bg-ink/[0.02] ${isOpen ? "rounded-t-panel" : "rounded-panel"} ${ring}`}
         >
           <HeaderMark complete={complete} reduce={reduce} />
-          <span id={headId} className="min-w-0 flex-1 truncate text-body font-medium leading-5 text-ink">
+          <span id={headId} className="min-w-0 flex-1 wrap-anywhere text-body font-medium leading-5 text-ink">
             {title}
           </span>
           <span className={`shrink-0 text-label font-medium leading-5 tabular-nums transition-colors duration-200 ${complete ? "text-positive-ink" : "text-ink-muted"}`}>

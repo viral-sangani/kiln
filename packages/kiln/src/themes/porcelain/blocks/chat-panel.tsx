@@ -253,7 +253,7 @@ export function ChatPanel({
           {suggestions && suggestions.length > 0 && (
             <ul aria-label={t.suggestions} className="grid w-full max-w-xl grid-cols-1 gap-2 @md/chat:grid-cols-2">
               {suggestions.map((s) => (
-                <li key={s.prompt}>
+                <li key={s.prompt} className="min-w-0 wrap-anywhere @md/chat:last:odd:col-span-full">
                   <button
                     type="button"
                     disabled={busy}

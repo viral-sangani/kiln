@@ -180,7 +180,7 @@ export function AccessRequest({
 
       {durations && durations.length > 0 && <SegmentedControl aria-label={text.duration} options={durations} value={lasts} onValueChange={setLasts} size="lg" fullWidth className="mt-3 [&_[role=radio]]:px-2" />}
 
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5rem),1fr))] gap-2">
         <Button size="xl" variant="secondary" onClick={() => onDeny?.()}>
           {text.deny}
         </Button>
