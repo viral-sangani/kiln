@@ -225,7 +225,7 @@ async function checkMovingSelection() {
   const page = "charts/hour-heatmap";
   await visit(page, "dark", 390);
   const track = `document.querySelector('[data-kiln-preview] [role=radiogroup]')`;
-  await until(`${track}?.querySelector('[data-glass-highlight]')`, "missing period highlight");
+  await until(`!!${track}?.querySelector('[data-glass-highlight]')`, "missing period highlight");
   const webgl = await evaluate("!!document.createElement('canvas').getContext('webgl2')");
   if (webgl) await until(`${track}.hasAttribute('data-glass-ready')`, "period track never drew");
   // The static highlight is already in the HTML. With the CSS fallback there
