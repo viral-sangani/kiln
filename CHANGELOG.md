@@ -2,6 +2,57 @@
 
 What changed in each release of Kiln, newest first. What has changed since the last release is in [.changes/](.changes/), one file per area, until the next release gathers it here (`node scripts/changelog.mjs <version>`).
 
+## 0.3.0 (2027-01-01)
+
+### Breaking
+
+- Studio now uses Projects and Canvas in place of the workflow tabs. Open live previews from a design menu, and use the avatar for agent settings and version history. Approved sections and controls remain available through MCP.
+- Studio now uses your project conversation. Use Design brief and pinned comments in place of the built-in AI chat and its board chat endpoint.
+- If you installed Stoneware, Terracotta, Raku, Celadon or Enamel from a checkout, switch the theme in your component, block and stylesheet imports to `porcelain`, then run `kiln install porcelain`.
+
+### Added
+
+- Bisque brings black pill controls, rounded panels and a fired-clay accent to the full Kiln catalog in Light and Dark. Use `@kilnui/react/bisque` and `@kilnui/react/bisque/styles.css`.
+- Build a mobile assistant with Agent home, or use Connection stack, Access request, Dot waveform, Amount, Dot tally, Action log and Action bar separately in any theme.
+- Filter `kiln list` and `kiln search` by `--layer primitive`, `--layer recipe` or `--layer block`. The CLI and catalog report the layer alongside each item.
+- Browse Primitives, Recipes and Blocks in the playground search, filter a category by layer and share the filtered link.
+- Liquid Glass buttons and fields use a frosted surface with light that follows the pointer. Primary actions use the theme accent and destructive actions use red.
+- Segmented controls and pill tabs lift the selection into a lens as it moves. Drag to select an option or use the arrow keys. The resting selection has no extra outline.
+- Liquid Glass now refracts the backdrop in fields, primary actions, floating panels and moving selections. Blocks use frosted panels and rails to keep text, charts and tables readable.
+- Project agent shows the most recently active client, its status and last activity in a single panel. Open Manage access to add or revoke a connection.
+- Undo and redo canvas edits with Ctrl+Z or ⌘Z and Shift, or use the two new canvas buttons.
+- Projects now opens a gallery of fanned previews. Search by project or screen with the slash key, then open a canvas in one click.
+- Comment anywhere on an artboard and reply beside the pin. Drag a design into Final to approve it, or return it to Review without losing previous exports.
+- Agents can publish a private review and return its link in a single MCP call. Local T3 workspaces can connect without manually creating a project or handling a token.
+- Studio opens your first design automatically. Review links take you to the correct board after sign-in.
+- Agents can request a first design example with `kiln_project({ guide: true })` before creating a board.
+- Arrange, zoom, group, duplicate and comment on Studio artboards, or start with eight views of subscription analytics.
+- Use nested layouts and live SDK examples in agent designs, with project-scoped setup for T3 Code.
+- Send selected layouts, section requests and feedback to your project agent through MCP.
+- Export approved screens, sections or controls and compare your implementation with local screenshots.
+- Explore Kiln layouts in a private Studio workspace, connect a project agent over MCP, review alternatives and hand off approved React source. Run `pnpm studio` from a checkout.
+- Start at [Kiln](https://kiln.sidemaxx.ing/) to browse the public [UI SDK](https://kiln.sidemaxx.ing/sdk) or open [Studio](https://kiln.sidemaxx.ing/studio/). Use your project agent to generate layouts and review them on the canvas.
+- Compare eight variations each on the Button, Badge and Input pages. Edit the label, try another theme without losing your selection, keep favourites in your browser and copy TSX with matching imports.
+
+### Fixed
+
+- Apps that use `Button` or `IconButton` can now skip Motion’s animation engine. Both controls use browser animations and still respect reduced motion.
+- The heatmap uses a round table toggle on phones. Select triggers keep a single rim, with a separate outline for keyboard focus and errors.
+- Changing the system's reduced-motion preference now takes effect without a reload.
+- Primary buttons retain their fill when React loads the glass renderer before the application stylesheet. Preview photos turn off with reduced transparency or forced colors.
+- The site's pages come alive sooner on a phone, category pages most of all: what every page shares is one script instead of about fifty, category pages no longer load the Blocks page's code, and scripts and styles are sent without the headers meant for pages.
+- Blocks puts preview controls on one line and uses the site theme switcher. Gallery and Studio pages drop repeated summaries and instructions.
+- Preview frames now keep an even inset around examples when switching between Porcelain and Liquid Glass.
+- Analytics dashboard aligns the sidebar and content, leaves space around the selected metric and keeps its highlight inside the tile. Sticky table headers follow their container corners.
+- Select and Multi-select align labels, chips and menu rows with the field. Keyboard navigation keeps the active option in view above the footer.
+- Dialog keeps its bottom padding when switching between views of different heights.
+- Studio advertises both publishing tools to MCP clients that require one schema per array item. Records tables still require exactly two labels when custom columns are supplied.
+- Controlled Input, PasswordInput, SearchInput and Textarea fields now keep typed characters, including on Studio’s sign-up and sign-in screens.
+- Controls, menus, dashboards and phone layouts now keep more consistent insets and corner radii. Long titles, dates, file names and actions fit narrow screens more reliably.
+- Glass buttons in a dialog or compact header no longer fuse with controls behind them.
+- Sankey flows, labels and the first column of rank markers now appear when reduced motion is enabled.
+- Gallery previews leave room for menus, notifications, search results and dialogs.
+
 ## 0.2.0 (2026-12-27)
 
 ### Breaking
