@@ -26,6 +26,6 @@
     "check:hosted": "pnpm build:hosted && pnpm --filter @kiln/playground test:worker"
   },
   "devDependencies": {
-    "rolldown": "1.3.4"
+    "rolldown": "1.6.0"
   }
 }
