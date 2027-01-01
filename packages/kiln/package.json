@@ -1,6 +1,6 @@
 {
   "name": "@kilnui/react",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "description": "Themed React components and page blocks for React 19, Tailwind CSS 4 and Motion, with a catalog and a CLI that coding agents can search.",
   "keywords": [
